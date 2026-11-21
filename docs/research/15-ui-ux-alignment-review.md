@@ -1,104 +1,107 @@
-# 15. UI/UX alignment review: your 2.0 design requirements against what is built
+# 15. Alignment review against the four final 2.0 documents
 
-Part of the [research pack](00-index.md). Written 21 Nov 2026 after the owner said the UI/UX had drifted from the 2.0 requirements. Everything here was checked this day: the requirement files were re-read in full, the reference prototype was rendered and clicked through in a browser, and the code was inspected. Judgements (the percentages) are mine and are marked as such.
+Part of the [research pack](00-index.md). Written 21 Nov 2026. **Revised the same day** after the owner ruled which files are final.
 
-## 1. The short answer
+**Source of truth (owner ruling, 21 Nov 2026):** the four documents in `PcktP_17-Oct-docs` are the final requirements: 1 Product Guide, 2 Design System and UX Guide, 3 Users, Screens and Page Flows, 4 Delivery Plan and Developer Handoff. Everything else the owner supplied (the reference prototype `PacketPulse 2.0.html`, `packetpulse-tokens.css`, the card-system and moodboard pages, the colour-system page, the inspiration images, the illustrations, the 16 Oct documents A to F, and every document in this research pack) is analysis or reference material. Where they disagree with the four documents, the four documents win.
 
-**The owner's concern is justified, and the cause is a process miss, not a decision.**
+The first version of this review treated some reference files as requirements (the card system, the moodboard colours). That was wrong: Document 1 already says the moodboard and card system are replaced by Signal Grove (DEC-003, CON-02, CON-03, CON-04). Those parts are removed below.
 
-The colour values and the token system follow Document 2 exactly. But Document 2 is only one of the design sources. The owner also supplied a **working reference prototype** (`packetpulse-2.0/PacketPulse 2.0.html`, 32 screens), a **card system**, a **moodboard** and **inspiration images**. Document 3 says its screens are "built in the prototype (PV)". I never opened the prototype or any of the HTML files, so I never matched layouts, hero, dashboard, cards, header or module colours to them. What shipped is the **1.x layouts and copy dressed in 2.0 colours**. That is why it reads as "not what I asked for".
+## 1. What the final documents require, in one page
 
-| Area | Alignment (my judgement) | Short reason |
+- **Product:** one loop, Learn, Practice, Prove, Verify, Connect, Get hired, Grow (DEC-001). Every feature serves it. Evidence over claims; people decide, systems assist; trust by design; accessible and calm.
+- **Look (DEC-003 to DEC-008):** Signal Grove. Light first, dark designed and tested separately. Inter for UI, JetBrains Mono for technical text and numbers, Noto Sans Devanagari for Hindi. Module accents: Community forest, Learning indigo, Recruitment blue, Payments plum. Status always has text and a glyph. Breakpoints 640, 768, 1024, 1280, 1536.
+- **Rules (DES-001 to DES-012):** every flow has entry, recovery, empty and error states; one primary action per view; show where you are, what changed, what to do next; ask only what is needed and say why; work is recoverable.
+- **Layout (Doc 2 section 7):** page container up to 1160 px (1320 at 1536), 232 px sidebar from 1024, sticky header with workspace label, search, language, theme, notifications, account; page header = icon tile + one H1 + short description + at most one primary action; breadcrumbs deeper than two levels; tables become stacked cards below 768 px.
+- **Screens (Doc 3):** 46 screens. The member's home is a dashboard with a loop tracker, next step, completeness and a getting-started list (SCR-004). The public home explains the product loop and links to fees (SCR-001).
+- **Rules with numbers (Doc 1 section 6 and 10, Doc 4):** onboarding fields (PRD-003), resume types (PRD-007), assessment, notification, moderation, retention and authentication defaults. Most numbers in section 10 are marked **[REVIEW]**: recommended, not confirmed, until the owner approves.
+- **How done is judged (Doc 4):** a task is Done only with its acceptance criteria met with evidence, its tests passing, and (for design) components that match Document 2 with every state visible.
+
+## 2. Verdict
+
+The design **tokens** follow Document 2 exactly. The **experience** does not yet follow Documents 2 and 3, for one reason: I applied the colours to the existing 1.x screens instead of rebuilding the screens to the screen register and page rules. I also let a few task briefs drift from the Document 1 and 4 rules (section 5).
+
+Scores are my judgement, not measurements.
+
+| Area (final-document source) | Alignment | Reason |
 | --- | --- | --- |
-| Colour values, light and dark tokens, contrast | **High (about 90%)** | Hex-exact to Document 2 section 4; 77 contrast assertions pass |
-| Accessibility baseline | **High (about 80%)** | axe scan 0 violations on every scanned page; skip link, focus ring, reduced motion; no human screen-reader pass yet |
-| Navigation and shell | **Medium (about 60%)** | 232 px sidebar, role-based items, mobile bar, breadcrumbs, command palette; no workspace label, no language switch |
-| States, dialogs, forms | **Medium (about 60%)** | Loading/empty/error/field errors adopted widely; no unsaved-changes warning, no multi-step indicator pattern |
-| Components and cards | **Low to medium (about 40%)** | Buttons, chips, alerts follow the system; the card system (tinted hero cards, annotated tokens, stat cards) is not built |
-| Typography | **Low (about 30%)** | Inter and JetBrains Mono are named but never loaded; the page renders in the system font |
-| Module identities | **Very low (about 10%)** | The four module colours exist as tokens but `data-module` is used nowhere; every page is the same forest |
-| Public landing page | **Low (about 25%)** | Still the 1.x hero, copy, illustration and "2000+" claim; not the prototype's loop story |
-| Member dashboard | **Very low (about 15%)** | Still the 1.x stat tiles; no loop tracker, next step, checklist or completeness |
-| Screens that exist at all | **Low (about 12 of 46)** | Learn, Practice, Assessments, Jobs, Applications, Reviews, Mentoring, Content, all Recruiter and most Admin 2.0 screens are not built yet (that is milestones M4 to M6) |
+| Colour tokens, light and dark, contrast (Doc 2 s4) | High, about 90% | Hex-exact; 77 contrast assertions pass |
+| Accessibility baseline (Doc 2 s13) | High, about 80% | axe scan 0 violations on scanned pages; no real screen-reader pass (TASK-050) |
+| States and patterns (DES-001, Doc 2 s10, s12) | Medium, about 60% | Loading, empty, error and field errors widely adopted; no leave-warning, no step indicator pattern |
+| Navigation and shell (Doc 2 s7, Doc 3 s2.2) | Medium, about 60% | Role-based navigation, 232 px sidebar, mobile bar, breadcrumbs, command palette; no workspace label, no language switch |
+| Cards (Doc 2 s8) | Low to medium, about 40% | Generic card; the profile, post, job, metric, assessment and badge anatomies are not defined as components |
+| Typography (DEC-004, Doc 2 s5) | Low, about 30% | Inter and JetBrains Mono are named in tokens but never loaded; the app renders in the system font |
+| Module identities (DEC-005, Doc 2 s4.2) | Very low, about 10% | Tokens exist; no screen sets a module, so every page is forest |
+| Public home (SCR-001) | Low, about 25% | Still the 1.x hero and copy; does not explain the loop or link to fees |
+| Member dashboard (SCR-004) | Very low, about 15% | Still the 1.x site-totals tiles; no loop tracker, next step, completeness or getting-started list |
+| Screens that exist (Doc 3, 46) | Low, about 12 of 46 | The rest belong to M4 to M6 or are planned |
 
-## 2. What the owner gave me, and what I used
+## 3. UI/UX gaps against Documents 2 and 3
 
-| Source | What it is | Used? |
-| --- | --- | --- |
-| Doc 2 Design System and UX Guide v3.0 (17 Oct) | The rules: tokens, type, layout, components, states, writing | **Yes**, tokens and rules |
-| Doc 3 Users, Screens and Page Flows | IA, page rules, 46 screens, 32 marked "built in the prototype" | Partly: used for routes and permissions, **not for layouts** |
-| `PacketPulse 2.0.html` (reference prototype) | A working single-page app with 32 screens (dashboard, learn, practice, assessments, jobs, applications, community, thread, profile, recruiter, admin and more), light and dark, English/Hindi switch, command palette | **No. Never opened.** |
-| `packetpulse-tokens.css` | The prototype's own token file | **No** (I re-derived tokens from Doc 2; values match, names differ) |
-| `packetpulse-card-system.html` | One tinted "hero" card per module (Background 200, Border 300, Text 900) plus quiet white stat cards | **No** |
-| `packetpulse-v2-moodboard.html` (13 Oct) | An earlier colour system and typography | **No** (and it conflicts with Doc 2, see section 3) |
-| `Code/packetpulse-color-system.html` | Colour system page | **No** |
-| `Designs/` images (cards with tinted heroes, donut and bar charts, blog list, pale-blue gradient card, palette board with four options) | Visual direction for cards and charts | **No** |
-| `Designs/illustrations/` and `hero-illo.svg` | Illustration set | **No** |
-
-## 3. Conflicts inside the owner's own files (a decision is needed)
-
-These must be settled by the owner, because I cannot know which file wins.
-
-| Item | Moodboard (13 Oct) | Doc 2 v3.0 (17 Oct) | Prototype tokens file | Built |
+| # | Gap | Requirement | Built today | Fix |
 | --- | --- | --- | --- | --- |
-| Brand forest | `#2F6B4F` | `#156152` | `#156152` | `#156152` |
-| Recruitment | Amber `#D99A32` | Blue `#1D4F86` | Blue `#1D4F86` | Blue |
-| Payments | Teal `#168C86` | Plum `#6F2A5F` | Teal `#0F766E` | Plum |
-| Fonts | Instrument Sans and Neue Montreal | Inter, JetBrains Mono | Inter, JetBrains Mono | Named, **not loaded** |
-| Logotype | Therilo / Goodly | Inter semibold until OPEN-02 is decided; mark = lime dot with forest ring | n/a | Old image logo on a dark tile |
-| Success state | `#3FA65B` | `#176B35` | `#176B35` | `#176B35` |
+| G1 | Fonts not loaded | DEC-004; Doc 2 s5 | `--font-inter` is a system stack in `shared/styles/globals.css` | Load Inter, JetBrains Mono, Noto Sans Devanagari with `next/font`, subsetted |
+| G2 | Module accents unused | DEC-005; Doc 2 s4.2: module colours identify function; shell and primary buttons stay the same | `data-module` is set nowhere | Scope Community, Learning (and later Recruitment, Payments) per section; use for progress, icons, active marker |
+| G3 | No page-header pattern | Doc 2 s7: icon tile, one H1, description, at most one primary action | Each page builds its own heading | One `PageHeader`, adopted everywhere |
+| G4 | Card anatomies missing | Doc 2 s8: profile, member, post, job, candidate, assessment/learning, badge, notification, metric, form section, dialog, empty/error panels, with content order and rules | One generic card | Build the card components with their content order; informational cards not clickable |
+| G5 | Dashboard is 1.x | SCR-004: loop tracker, next step, completeness, getting-started list; WF-001 first action | `features/dashboard` is one stat-card file; page shows site totals | Rebuild to SCR-004; show honest not-started states where M4 to M6 data does not exist yet |
+| G6 | Home is 1.x | SCR-001: explain the loop; Join, Sign in, how fees work. Doc 2 voice: no urgency, no scarcity | `Hero.tsx`: old headline, glow blobs, old art, "Join over 2000+ network professionals" (unverified number) | Rebuild to SCR-001; remove the unverified count; add Fees (SCR-002) when the fee text exists |
+| G7 | Header incomplete | Doc 2 s7: workspace label, search, language, theme, notifications, account | Search, theme, notifications, account | Add workspace label per role and the English/Hindi switch (DEC-028, PRD-048, TASK-051) |
+| G8 | Container widths | Doc 2 s7: 1160 px (1320 at 1536), padding 16/24/32-40 | Tailwind container, 2rem padding, 1400 px at 2xl | Set to the Doc 2 values |
+| G9 | Radius scale partly used | Doc 2 s6: 6 tags, 10 controls, 14 cards and dialogs, 20 panels | 54 uses of Grove card radius against 103 `rounded-md` and 43 other generic classes | Replace generic radius with the token classes; add a check |
+| G10 | Tables on phones | Doc 2 s7 and Doc 3 s3: below 768 px a table becomes stacked cards | Some admin tables scroll sideways | Responsive `DataTable` |
+| G11 | Charts | Doc 2 s10: title, unit, text summary, legend or direct labels, data table alternative | Re-tokened, no summary or table | Chart wrapper |
+| G12 | Unsaved work, multi-step | DES-012; Doc 2 s10: step indicator, save and continue later, review before submit | Onboarding resumable; no shared step indicator; no leave-warning | `Stepper` and a leave-guard |
+| G13 | Illustration | Doc 2 s9: subtle network lines and nodes in low-opacity eucalyptus or mint; one small line illustration per empty state | None | Small illustration set; hero network lines |
+| G14 | Brand mark | OPEN-02 (recommended, not confirmed): the name in Inter semibold now; mark = lime dot with forest ring | Old image logo on a dark tile | Owner to approve OPEN-02, then apply |
+| G15 | Vocabulary | Doc 2 s11.2: Member, Jobs/Positions, Forwarded, Verified skill, Evidence | Some 1.x wording ("user") remains | Pass with a banned-words test |
+| G16 | Copy patterns | Doc 2 s11.1: verb buttons, error = what/why/fix, empty = what/why/how to start, confirmations name the effect | Mixed | Copy pass per feature |
+| G17 | Formats | Doc 2 s11.3: dates "17 Oct 2026, 3:30 pm IST", rupee Indian grouping, tabular numbers | Not checked | Shared formatters and tests |
+| G18 | Missing screens | Doc 3 s4 | About 12 of 46 | Built with their milestones, to the page rules |
 
-My working rule was "the newest document wins" (Doc 2, 17 Oct). That is a reasonable default but it is a guess, and the prototype's tokens file disagrees with Doc 2 on Payments.
+## 4. Why it happened
 
-## 4. Gap list, with evidence
+1. I took Document 2 as the whole design brief and did not carry Document 3's screen register into the visual work. The re-skin swapped colour classes on existing screens.
+2. I reported progress against the token system and the accessibility scan, which were real, rather than against SCR-001 and SCR-004, which would have shown the gap.
+3. Visual checks were for breakage, not fidelity to the screen register.
 
-Each row: what the requirement says, what the reference shows, what is built, and the fix.
+## 5. Requirement mismatches found while reading Documents 1 and 4
 
-| # | Gap | Requirement and reference | Built today | Fix |
+These are not visual. They are places where what I built or briefed differs from the final documents.
+
+| # | Final document says | Built | Severity | Fix |
 | --- | --- | --- | --- | --- |
-| G1 | **Prototype never used as the layout reference** | Doc 3 section 4.1 marks 32 screens "PV" | Screens restyled in place on 1.x layouts | Treat the prototype as the visual spec for every screen; capture a screenshot per screen as the acceptance picture |
-| G2 | **Fonts not loaded** | DES/Doc 2 section 5: Inter, JetBrains Mono, Noto Sans Devanagari | `--font-inter` is set to a system stack in `shared/styles/globals.css`; no font is downloaded | Load with `next/font` (self-hosted, `display: swap`), subset, preload |
-| G3 | **Module identities unused** | Doc 2 section 4.2: each module has an accent; shell stays the same; `data-module` scopes it (prototype tokens file) | Tokens exist (`--module-*`), no screen sets a module | Add `data-module` wrappers: Community (forums, blogs), Learning (quizzes, resources, recordings, Packet Lab), Recruitment (later), Payments (later); module icon tint, progress and active-nav marker use it |
-| G4 | **Card system not built** | Card system page: hero card = module tint 200 background, 300 border, 900 text, icon, one call to action; white stat cards beside it; corner arrow button | Plain bordered cards everywhere | Build `HeroCard`, `StatCard`, `ListCard` primitives to the page and use them on dashboard, module landing pages and admin overview |
-| G5 | **No page-header pattern** | Doc 2 section 7: icon tile, one H1, short description, at most one primary action on the right | Each page builds its own heading | One `PageHeader` component, adopted on every page |
-| G6 | **Dashboard is 1.x** | SCR-004: loop tracker (Learn, Practice, Prove, Verify, Connect, Get hired, Grow), next step card, completeness, getting-started list, recruiter readiness, continue learning | `features/dashboard` has one file, a stat card; page shows site totals | Rebuild to the prototype; the data it needs partly exists (profile, skills, quizzes, resume), the rest arrives with M4 to M6 and the dashboard shows honest "not started" states |
-| G7 | **Landing page is 1.x** | SCR-001 / prototype home: "Learn it. Prove it. Get hired.", seven mono chips, four module cards, gradient hero (deep teal to forest to eucalyptus, text kept off the pale end), network-line illustration, lime primary on dark | `Hero.tsx`: "Connect, Learn & Grow Together", blurred glow blobs, old 3D cube art, "Join over 2000+ network professionals" (an unverified number, and Doc 2 forbids pressure and unproven claims) | Rebuild home to the prototype; keep the tagline as brand line; drop the unverified count; use `hero-illo.svg` or the network-line style from Doc 2 section 9 |
-| G8 | **Header lacks items** | Doc 2 section 7: sticky header with workspace label, search (Ctrl/Cmd K), **language**, theme, notifications, account | Search, theme, notifications, account; no workspace label, no language switch | Add the workspace label per role; add language switch and Hindi strings for the key screens (TASK-051); Noto Sans Devanagari, line height at least 1.6 |
-| G9 | **Layout widths** | Content up to 1160 px (1320 at 1536 px), padding 16, 24, then 32 to 40 | Tailwind `container` with 2rem padding and 1400 px at 2xl | Set container max to 1160/1320 and padding per Doc 2 |
-| G10 | **Radius tokens only partly used** | 6 tags, 10 buttons and inputs, 14 cards and dialogs, 20 feature panels | 54 uses of the Grove card radius against 103 `rounded-md`, 30 `rounded-lg`, 13 `rounded-xl` | Replace generic radius classes with the token classes; add a lint rule |
-| G11 | **Logo and brand mark** | Mark is a lime dot with a forest ring; logotype in Inter semibold until OPEN-02 | White-on-transparent image logo placed on a deep-teal tile to survive the light theme | Owner decision on OPEN-02; until then the Doc 2 text mark |
-| G12 | **Illustrations unused** | Doc 2 section 9: subtle network lines and nodes in low-opacity eucalyptus; one small empty-state line illustration | Empty states are text only; no illustration set | Add a small illustration set from `Designs/illustrations` and a network-line background for heroes |
-| G13 | **Charts and data cards** | Inspiration images: donut and stacked bar with direct labels; Doc 2 section 10: title, unit, text summary, data table alternative | Admin activity chart has been re-tokened; no data-table alternative or text summary | Add chart wrapper with summary and table toggle |
-| G14 | **Tables on small screens** | Below 768 px tables become stacked cards | Some admin tables scroll sideways | Add a responsive `DataTable` that stacks |
-| G15 | **Unsaved changes, multi-step flows** | DES-012; Doc 2 section 10 step indicator, save and resume | Onboarding is resumable but there is no shared step indicator or leave-warning | Add `Stepper` and a leave-guard hook |
-| G16 | **Product vocabulary** | Doc 2 section 11.2: Member not User, Jobs/Positions, Forwarded, Verified skill, Evidence | Some screens still say "user" and 1.x wording | Vocabulary pass with a test list of banned words |
-| G17 | **Missing screens** | 46 screens; 32 in the prototype | About 12 exist | M4 (Learn, Practice, Assessments), M5 (evidence, badges), M6 (Jobs, Applications, Recruiter) and admin screens; build each from the prototype |
+| R1 | **PRD-003 / DEC-018:** required for everyone: name, date of birth, years of experience, domain or industry, current or target role, at least one skill, LinkedIn, verified email, WhatsApp. Experienced also give current company, current CTC, notice period. Applying is blocked until complete and the screen lists what is missing | `ONBOARDING_ITEMS` = experience level, date of birth, target role, goals, skills. Not required or not collected: domain or industry, LinkedIn (PRD-005), current company, CTC, notice period. WhatsApp treated as optional. "Goals" is an item the documents do not list | High (it defines "profile ready") | Align the required list to PRD-003 with Fresher/Experienced branching (PRD-002) and the PRD-005 LinkedIn check; WhatsApp format per PRD-006; remove or keep "goals" as optional only |
+| R2 | **PRD-007, API-007:** resume PDF, DOC and DOCX up to 5 MB | PDF and DOCX only. A code comment says "Owner decision (task brief): legacy DOC is not accepted". **That attribution is wrong: the owner never decided it; my task brief asked for PDF and DOCX "per the PRD", which misread the PRD** | Medium | Accept DOC (the file scanner already knows the DOC signature), with the same isolated extraction, or ask the owner; fix the comment either way |
+| R3 | **SCR-038 sample copy:** "The link works for 7 days" | Export link lifetime chosen by the data-rights session (my brief suggested 24 hours) | Low | Change to 7 days, or ask the owner; note the 24-hour figure was my suggestion, not the documents' |
+| R4 | **OPEN-05 / 10.2 (recommended):** 3 attempts in any 90 days; retake gap 7 days; pass mark 70% (60 to 80%); randomised pool; validity 24 months; honesty statement; extra time on request | `maxAttempts` default 3 (no 90-day window), `retakeGapSeconds` default 0, no validity, no honesty statement tick in the attempt flow | Medium (values are [REVIEW], not confirmed) | Apply the 10.2 defaults and add validity and the honesty tick, once the owner approves OPEN-05 |
+| R5 | **OPEN-13 / 10.9 (recommended):** passwords at least 12 characters, breach check, no complexity rules, no forced rotation; MFA for staff and recruiters; lockout 5 wrong codes then 15 minutes | Password rules still have uppercase and special-character complexity (1.x); MFA not built (TASK-044) | Medium | Owner approves OPEN-13 (TASK-006), then change the rules |
+| R6 | **10.7 retention (recommended, counsel):** inactive notice at 2 years and erasure at 3; consent records life plus 3 years; audit at least 3 years; notification logs 12 months; evidence files 12 months | Defaults chosen by the data-rights session; not yet compared line by line with 10.7 | Low | Compare and align in `docs/ops/data-retention.md` |
+| R7 | **PRD-048, DEC-028:** English default, Hindi switch | No switch | Low (Proposed, TASK-051 is P2) | With G7 |
+| R8 | **PRD-054:** guidelines accepted before the first post | Built (TASK-026) | none | n/a |
+| R9 | **PRD-001:** 6-digit code, 10 minutes, 5 attempts, limited resends | Built (TASK-022) | none | n/a |
+| R10 | **PRD-041, 10.3:** quiet hours 21:00 to 08:00 IST, cap 3 a day, critical exempt | Built (TASK-021) | none | n/a |
+| R11 | **SEC-05:** members 30 days idle; staff 30 minutes idle and 8 hours absolute | Built (TASK-009) | none | n/a |
 
-## 5. Why it happened
+Two things I cannot tell from the code and the owner should answer: whether Fresher/Experienced selection exists at all (PRD-002; I found no trace of it), and whether `professionalExperience` is meant to carry it.
 
-1. I read Document 2 as the whole design brief and treated the HTML and images as extras. The prototype was the stronger source, because Document 2 itself says its components were "built in the reference prototype" and its token file "came with" it.
-2. The re-skin was done by swapping colour classes on existing screens, not by rebuilding the screens from the prototype. That gets the palette right and the experience wrong.
-3. I reported progress against the token system and the accessibility scan, which were real, instead of against the prototype's screens, which would have shown the gap at once.
-4. Visual checks were done on public pages and a QA pass of signed-in screens for breakage, not for fidelity to a reference.
+## 6. Recovery plan (nothing started)
 
-## 6. Recovery plan (nothing here is started)
-
-Order matters: foundations first, so every later screen is built once.
+Order matters: fix the foundations and the requirement mismatches first so later screens are built once.
 
 | Step | Work | Needs from owner |
 | --- | --- | --- |
-| 0 | Settle the source of truth (section 3) and OPEN-01, OPEN-02 | **Answers** |
-| 1 | Capture a screenshot of every prototype screen (light, dark, mobile) as the acceptance pictures; store them under `docs/design/reference/` | Permission to store copies of the prototype assets in the repo |
-| 2 | Foundations: load Inter, JetBrains Mono and Noto Sans Devanagari; container widths; radius sweep; module scoping (`data-module`); `PageHeader`, `HeroCard`, `StatCard`, `Stepper`, `DataTable`, chart wrapper, illustration set | none |
-| 3 | Shell: workspace label, language switch, header order, sidebar marker, brand mark | OPEN-02 |
-| 4 | Landing, Fees and Join pages from the prototype (SCR-001 to SCR-003) | Fee text (SCR-002 needs Document 1 numbers) |
-| 5 | Member dashboard from the prototype (SCR-004) with honest empty states | none |
-| 6 | Existing modules in the prototype's pattern: community (SCR-010, 011), profile (SCR-012), notifications (SCR-013), quizzes and certificates as assessments | none |
-| 7 | New screens built from the prototype as their milestones start (M4 to M6) | decisions listed in Doc 14 |
-| 8 | A fidelity check per screen against its acceptance picture, with the owner reviewing a side-by-side sheet | owner time |
+| 0 | Confirm this review. Answer: R2 (accept DOC?), R3 (7 days?), the Fresher/Experienced question | answers |
+| 1 | **Requirement fixes R1, R2, R3** (onboarding to PRD-003 and PRD-002, DOC resumes, export link) with tests (TEST-001, TEST-003, TEST-004) | none |
+| 2 | **UI foundations G1, G2, G3, G4, G8, G9, G10, G11, G12:** fonts, module scoping, `PageHeader`, card components, container and radius, `DataTable`, chart wrapper, `Stepper` and leave-guard | none |
+| 3 | **Shell G7, G14:** workspace label, language switch, brand mark | OPEN-02 for the mark |
+| 4 | **SCR-001 and SCR-004** (home and dashboard) to the screen register; SCR-002 Fees when the fee text exists | fee wording |
+| 5 | **Existing modules to the page rules:** community (SCR-010, 011), profile (SCR-012), notifications (SCR-013), assessments (SCR-007, 034) | none |
+| 6 | **Copy, vocabulary and formats G15 to G17** with tests | none |
+| 7 | **R4 to R6** once OPEN-05, OPEN-13, OPEN-06 are approved | the approvals in Doc 14 |
+| 8 | **M4 to M6 screens** built from the start to the page rules; a fidelity check per screen against its SCR entry (and the prototype as a reference picture) | decisions in Doc 14 |
 
-Estimated size: steps 1 to 3 about 2 sessions; steps 4 to 6 about 4 to 5 sessions; the rest follows the milestones.
+Estimated size: steps 1 to 3 about 3 sessions; steps 4 to 6 about 3 to 4; step 7 about 1.
 
 ## 7. Not verified
 
-Pixel-level comparison of every built screen against the prototype (only the home, dashboard, community, jobs and assessments views of the prototype were rendered this day; the other prototype screens were not opened); how the prototype's Hindi strings look; the prototype's behaviour with real data (it is a demo with fixed data); whether the owner wants the prototype's dark-first home (it follows the browser's colour scheme).
+Pixel-level fit of each built screen to its SCR entry; Doc 2 section 11.3 formats in the built screens; whether any 1.x vocabulary remains outside the screens I opened; assessment validity and honesty tick (searched for fields, did not exercise the flow); the exact export link lifetime in the code; the data-rights defaults against section 10.7 line by line.
