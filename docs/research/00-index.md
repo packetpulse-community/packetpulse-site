@@ -18,6 +18,7 @@ Prepared 22 Oct 2026 from the v2 document set (17 Oct 2026) and a read-only audi
 | 12 | [Session and latency analysis](12-session-and-latency-analysis.md) | Why the public navbar showed Sign In and why the session loads late: measured causes, the fixes made, and ranked options still open |
 | 13 | [UI migration checklist](13-ui-migration-checklist.md) | Which screens are on the Grove theme and which are still legacy |
 | 14 | [Policy review pack](14-policy-review-pack.md) | Every policy text and default the build chose, in plain language, with options, a recommended answer, tick boxes, what needs a lawyer, and an answer sheet for the core admins. Not legal advice |
+| 15 | [UI/UX alignment review](15-ui-ux-alignment-review.md) | The owner's UI/UX requirements (Doc 2, Doc 3, the reference prototype, card system, moodboard, inspiration images) against what is built: alignment by area, 17 gaps with evidence, source conflicts, why it drifted, and a recovery plan |
 
 ## How much to trust this pack
 
