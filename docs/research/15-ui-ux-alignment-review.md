@@ -1,107 +1,678 @@
-# 15. Alignment review against the four final 2.0 documents
+# 15. Alignment and traceability review against the four final 2.0 documents
 
-Part of the [research pack](00-index.md). Written 21 Nov 2026. **Revised the same day** after the owner ruled which files are final.
+Part of the [research pack](00-index.md). Written 21 Nov 2026, revised the same day after the owner's ruling and again to add full traceability. Every ID and requirement text below was extracted from the four documents by script, so nothing is paraphrased or missing. The build status and evidence are my assessment, from the code, the tests and the tracker on 21 Nov 2026.
 
-**Source of truth (owner ruling, 21 Nov 2026):** the four documents in `PcktP_17-Oct-docs` are the final requirements: 1 Product Guide, 2 Design System and UX Guide, 3 Users, Screens and Page Flows, 4 Delivery Plan and Developer Handoff. Everything else the owner supplied (the reference prototype `PacketPulse 2.0.html`, `packetpulse-tokens.css`, the card-system and moodboard pages, the colour-system page, the inspiration images, the illustrations, the 16 Oct documents A to F, and every document in this research pack) is analysis or reference material. Where they disagree with the four documents, the four documents win.
+**Source of truth (owner ruling, 21 Nov 2026):** the four documents in `PcktP_17-Oct-docs` are the final requirements:
 
-The first version of this review treated some reference files as requirements (the card system, the moodboard colours). That was wrong: Document 1 already says the moodboard and card system are replaced by Signal Grove (DEC-003, CON-02, CON-03, CON-04). Those parts are removed below.
-
-## 1. What the final documents require, in one page
-
-- **Product:** one loop, Learn, Practice, Prove, Verify, Connect, Get hired, Grow (DEC-001). Every feature serves it. Evidence over claims; people decide, systems assist; trust by design; accessible and calm.
-- **Look (DEC-003 to DEC-008):** Signal Grove. Light first, dark designed and tested separately. Inter for UI, JetBrains Mono for technical text and numbers, Noto Sans Devanagari for Hindi. Module accents: Community forest, Learning indigo, Recruitment blue, Payments plum. Status always has text and a glyph. Breakpoints 640, 768, 1024, 1280, 1536.
-- **Rules (DES-001 to DES-012):** every flow has entry, recovery, empty and error states; one primary action per view; show where you are, what changed, what to do next; ask only what is needed and say why; work is recoverable.
-- **Layout (Doc 2 section 7):** page container up to 1160 px (1320 at 1536), 232 px sidebar from 1024, sticky header with workspace label, search, language, theme, notifications, account; page header = icon tile + one H1 + short description + at most one primary action; breadcrumbs deeper than two levels; tables become stacked cards below 768 px.
-- **Screens (Doc 3):** 46 screens. The member's home is a dashboard with a loop tracker, next step, completeness and a getting-started list (SCR-004). The public home explains the product loop and links to fees (SCR-001).
-- **Rules with numbers (Doc 1 section 6 and 10, Doc 4):** onboarding fields (PRD-003), resume types (PRD-007), assessment, notification, moderation, retention and authentication defaults. Most numbers in section 10 are marked **[REVIEW]**: recommended, not confirmed, until the owner approves.
-- **How done is judged (Doc 4):** a task is Done only with its acceptance criteria met with evidence, its tests passing, and (for design) components that match Document 2 with every state visible.
-
-## 2. Verdict
-
-The design **tokens** follow Document 2 exactly. The **experience** does not yet follow Documents 2 and 3, for one reason: I applied the colours to the existing 1.x screens instead of rebuilding the screens to the screen register and page rules. I also let a few task briefs drift from the Document 1 and 4 rules (section 5).
-
-Scores are my judgement, not measurements.
-
-| Area (final-document source) | Alignment | Reason |
+| Short name | File | Decides |
 | --- | --- | --- |
-| Colour tokens, light and dark, contrast (Doc 2 s4) | High, about 90% | Hex-exact; 77 contrast assertions pass |
-| Accessibility baseline (Doc 2 s13) | High, about 80% | axe scan 0 violations on scanned pages; no real screen-reader pass (TASK-050) |
-| States and patterns (DES-001, Doc 2 s10, s12) | Medium, about 60% | Loading, empty, error and field errors widely adopted; no leave-warning, no step indicator pattern |
-| Navigation and shell (Doc 2 s7, Doc 3 s2.2) | Medium, about 60% | Role-based navigation, 232 px sidebar, mobile bar, breadcrumbs, command palette; no workspace label, no language switch |
-| Cards (Doc 2 s8) | Low to medium, about 40% | Generic card; the profile, post, job, metric, assessment and badge anatomies are not defined as components |
-| Typography (DEC-004, Doc 2 s5) | Low, about 30% | Inter and JetBrains Mono are named in tokens but never loaded; the app renders in the system font |
-| Module identities (DEC-005, Doc 2 s4.2) | Very low, about 10% | Tokens exist; no screen sets a module, so every page is forest |
-| Public home (SCR-001) | Low, about 25% | Still the 1.x hero and copy; does not explain the loop or link to fees |
-| Member dashboard (SCR-004) | Very low, about 15% | Still the 1.x site-totals tiles; no loop tracker, next step, completeness or getting-started list |
-| Screens that exist (Doc 3, 46) | Low, about 12 of 46 | The rest belong to M4 to M6 or are planned |
+| Doc 1 | `PacketPulse 2.0 — 1. Product Guide Vision, Requirements, Decisions.md` | Vision, PRD, DEC, OPEN, section 10 defaults, RISK |
+| Doc 2 | `PacketPulse 2.0 — 2. Design System and UX Guide.md` | DES rules, tokens, typography, layout, cards, states, copy, accessibility |
+| Doc 3 | `PacketPulse 2.0 — 3. Users, Screens and Page Flows.md` | Roles, navigation, 46 screens (SCR), workflows (WF), state models |
+| Doc 4 | `PacketPulse 2.0 — 4. Delivery Plan and Developer Handoff.md` | Milestones, 56 tasks, acceptance criteria, DB, API, SEC, OPS, TEST |
 
-## 3. UI/UX gaps against Documents 2 and 3
+Everything else (the reference prototype, tokens file, moodboard, card system, inspiration images, the 16 Oct documents, and every document in this research pack) is reference or analysis. Where it disagrees with the four documents, the four documents win. In this review "DOC" in the owner's request is read as the DB data entities (Doc 4 section 4), and the documents themselves are listed above.
 
-| # | Gap | Requirement | Built today | Fix |
+**Status words.** *Met*: built and tested to what the requirement says. *Partly*: some of it is built; the evidence column says what is missing. *Not met*: built, but differently from the requirement, or the requirement is explicitly missing from something that exists. *Not started*: belongs to later milestones; nothing exists. *Decision pending*: an OPEN item the owner has not approved. *Answered*: a question the documents ask that is answered in the docs. *N/A*: deprecated or deferred by the document. Task stages: *Not started*, *Started*, *Built, awaiting review or owner*, *Blocked*. Percentages are my estimate against Doc 4's acceptance criteria, not measurements. By Doc 4's rule no task is Done until its criteria are met with evidence, its tests pass and a second reviewer agrees.
+
+## 1. Verdict
+
+The colour **tokens** follow Document 2 exactly. The **experience** does not yet follow Documents 2 and 3 for one reason: I applied the colours to the existing 1.x screens instead of rebuilding the screens to the screen register and page rules. Several task briefs also drifted from the Document 1 and 4 values (section 7, R1 and R2). The first draft of this review also contained one wrong finding, R3 (export lifetime): the export is available for 7 days as Document 3 says, so R3 is removed.
+
+| Set | Items | Met | Partly | Not met | Not started | Decision pending | Answered | N/A |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PRD requirements | 54 | 6 | 15 | 6 | 27 | 0 | 0 | 0 |
+| DEC decisions | 34 | 13 | 8 | 3 | 9 | 0 | 0 | 1 |
+| DES design rules | 12 | 1 | 9 | 1 | 1 | 0 | 0 | 0 |
+| SCR screens and dialogs | 58 | 5 | 14 | 2 | 36 | 0 | 0 | 1 |
+| WF workflows | 13 | 1 | 5 | 0 | 7 | 0 | 0 | 0 |
+| API capabilities | 53 | 11 | 9 | 0 | 33 | 0 | 0 | 0 |
+| SEC security | 13 | 3 | 7 | 1 | 2 | 0 | 0 | 0 |
+| OPS operations | 3 | 0 | 2 | 1 | 0 | 0 | 0 | 0 |
+| DB data entities | 30 | 10 | 7 | 0 | 13 | 0 | 0 | 0 |
+| TEST acceptance tests | 50 | 11 | 10 | 2 | 27 | 0 | 0 | 0 |
+| OPEN questions | 21 | 0 | 0 | 0 | 0 | 20 | 1 | 0 |
+| RISK register | 12 | 0 | 8 | 0 | 4 | 0 | 0 | 0 |
+| DEV developer questions | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 |
+| CON contradictions | 12 | 0 | 0 | 0 | 0 | 2 | 10 | 0 |
+
+
+Scores by area (my judgement):
+
+| Area (source) | Alignment | Reason |
+| --- | --- | --- |
+| Colour tokens, contrast (Doc 2 s4) | High, about 90% | Hex-exact; 77 contrast assertions pass |
+| Accessibility baseline (Doc 2 s13) | High, about 80% | axe 0 violations on scanned pages; no real screen-reader pass |
+| States and patterns (DES-001, Doc 2 s10, s12) | Medium, about 60% | Widely adopted; no leave-warning or step indicator |
+| Navigation and shell (Doc 2 s7, Doc 3 s2.2) | Medium, about 60% | Role navigation exists; no workspace label, no language switch |
+| Cards (Doc 2 s8) | Low to medium, about 40% | Generic card only |
+| Typography (DEC-004) | Low, about 30% | Fonts never loaded |
+| Module identities (DEC-005) | Very low, about 10% | Tokens only |
+| Public home (SCR-001) | Low, about 25% | 1.x hero and copy |
+| Member dashboard (SCR-004) | Very low, about 15% | 1.x site totals |
+| Screens that exist (Doc 3, 46) | Low, about 12 of 46 | Rest belong to M4 to M6 or are planned |
+
+## 2. What I need from you
+
+Each row is a decision or an action only you can take. Where a document already recommends an answer it is shown, so you can answer "approve".
+
+
+| # | What I need | Why | The document's recommended default (so you can just approve) | Unblocks |
 | --- | --- | --- | --- | --- |
-| G1 | Fonts not loaded | DEC-004; Doc 2 s5 | `--font-inter` is a system stack in `shared/styles/globals.css` | Load Inter, JetBrains Mono, Noto Sans Devanagari with `next/font`, subsetted |
-| G2 | Module accents unused | DEC-005; Doc 2 s4.2: module colours identify function; shell and primary buttons stay the same | `data-module` is set nowhere | Scope Community, Learning (and later Recruitment, Payments) per section; use for progress, icons, active marker |
-| G3 | No page-header pattern | Doc 2 s7: icon tile, one H1, description, at most one primary action | Each page builds its own heading | One `PageHeader`, adopted everywhere |
-| G4 | Card anatomies missing | Doc 2 s8: profile, member, post, job, candidate, assessment/learning, badge, notification, metric, form section, dialog, empty/error panels, with content order and rules | One generic card | Build the card components with their content order; informational cards not clickable |
-| G5 | Dashboard is 1.x | SCR-004: loop tracker, next step, completeness, getting-started list; WF-001 first action | `features/dashboard` is one stat-card file; page shows site totals | Rebuild to SCR-004; show honest not-started states where M4 to M6 data does not exist yet |
-| G6 | Home is 1.x | SCR-001: explain the loop; Join, Sign in, how fees work. Doc 2 voice: no urgency, no scarcity | `Hero.tsx`: old headline, glow blobs, old art, "Join over 2000+ network professionals" (unverified number) | Rebuild to SCR-001; remove the unverified count; add Fees (SCR-002) when the fee text exists |
-| G7 | Header incomplete | Doc 2 s7: workspace label, search, language, theme, notifications, account | Search, theme, notifications, account | Add workspace label per role and the English/Hindi switch (DEC-028, PRD-048, TASK-051) |
-| G8 | Container widths | Doc 2 s7: 1160 px (1320 at 1536), padding 16/24/32-40 | Tailwind container, 2rem padding, 1400 px at 2xl | Set to the Doc 2 values |
-| G9 | Radius scale partly used | Doc 2 s6: 6 tags, 10 controls, 14 cards and dialogs, 20 panels | 54 uses of Grove card radius against 103 `rounded-md` and 43 other generic classes | Replace generic radius with the token classes; add a check |
-| G10 | Tables on phones | Doc 2 s7 and Doc 3 s3: below 768 px a table becomes stacked cards | Some admin tables scroll sideways | Responsive `DataTable` |
-| G11 | Charts | Doc 2 s10: title, unit, text summary, legend or direct labels, data table alternative | Re-tokened, no summary or table | Chart wrapper |
-| G12 | Unsaved work, multi-step | DES-012; Doc 2 s10: step indicator, save and continue later, review before submit | Onboarding resumable; no shared step indicator; no leave-warning | `Stepper` and a leave-guard |
-| G13 | Illustration | Doc 2 s9: subtle network lines and nodes in low-opacity eucalyptus or mint; one small line illustration per empty state | None | Small illustration set; hero network lines |
-| G14 | Brand mark | OPEN-02 (recommended, not confirmed): the name in Inter semibold now; mark = lime dot with forest ring | Old image logo on a dark tile | Owner to approve OPEN-02, then apply |
-| G15 | Vocabulary | Doc 2 s11.2: Member, Jobs/Positions, Forwarded, Verified skill, Evidence | Some 1.x wording ("user") remains | Pass with a banned-words test |
-| G16 | Copy patterns | Doc 2 s11.1: verb buttons, error = what/why/fix, empty = what/why/how to start, confirmations name the effect | Mixed | Copy pass per feature |
-| G17 | Formats | Doc 2 s11.3: dates "17 Oct 2026, 3:30 pm IST", rupee Indian grouping, tabular numbers | Not checked | Shared formatters and tests |
-| G18 | Missing screens | Doc 3 s4 | About 12 of 46 | Built with their milestones, to the page rules |
+| O1 | **Which backend and database serve production**: the Render service name and the Supabase project the live `DATABASE_URL` points at. Today I can only see the database in `apps/backend/.env` | RISK-01, DEV-02, DEV-10; all five pending migrations must reach that database before a backend deploy | none: a fact only you can give | Safe deploys; TASK-001, TASK-049 |
+| O2 | **Access for the restore drill**: Supabase and Render project access (or a staging project to restore into), the plan names, and where backups should be stored | OPS-01, TASK-004 is Blocked | Doc 4 TASK-004: a restore on staging whose time is recorded | M0 close; TASK-049 |
+| O3 | **Approve or change the Doc 14 answers**, especially OPEN-03, 04, 05, 06, 13, 14, 19, 20 (the policy review by your core admins) | Many built defaults are only recommendations until approved | Doc 1 s10 recommended answers | R4, R5, R6, R13; M3 and M5 sign-off |
+| O4 | **OPEN-01**: confirm forest green for primary actions, module accent for progress | M2 sign-off | Doc 1 OPEN-01: forest primary, module accent for progress, blue only for Recruitment | M2 |
+| O5 | **OPEN-02**: logotype. Do I show the name in Inter semibold now (the document's recommendation) and retire the image logo tile, or keep the current logo until a logotype is supplied? | G14 | Name in Inter semibold now; commission a logotype later | G14 |
+| O6 | **Existing members**: how do the 1.x experience levels map to the PRD-002 Fresher/Experienced choice (student, junior, mid, senior, lead)? | R1, TASK-049 rollout | Not in the documents. Suggested: student and junior = Fresher, mid, senior, lead = Experienced, shown once for confirmation | R1, TASK-023 |
+| O7 | **Admin approval gate**: today every new member waits for an admin. WF-001 describes instant onboarding (verify email, then Dashboard). Keep the gate, remove it, or make it a switch? | R15 | The documents do not mention the gate; WF-001 implies none | WF-001, TASK-022 |
+| O8 | **Fee and fees page content**: placement-fee text, worked example, refund window | SCR-002, TASK-054, OPEN-07, OPEN-09 | Doc 1 10.5 safeguards; counsel to confirm | SCR-002, M6 |
+| O9 | **Names for the owners the documents leave blank**: design lead, product lead, tech lead, operations lead, community lead; and a second engineer for reviews | TASK-001, TASK-002, TASK-005 (named alert owners), reviews | none | M0 close; TASK-005 |
+| O10 | **Hindi**: who supplies or reviews the strings | DEC-028, PRD-048, TASK-051 | Proposed in the documents | G7, R7 |
+| O11 | **Assets**: may I use the supplied logos and `Designs/illustrations` in the product, and store screenshots of the reference prototype under `docs/design/reference/` as reference pictures? | G13, G14, acceptance pictures | none | G13, G14 |
+| O12 | **Counsel**: consent wording, age rule (OPEN-20), retention periods (OPEN-06), placement fee (OPEN-07), grievance contact and breach process (PRD-045) | The documents mark these for counsel | Doc 1 s10 | R6, R14, M3 and M7 sign-off |
+| O13 | **Approve TASK-001, TASK-002, TASK-006** (audit, gap analysis and threat model, authentication decision) | M0 can only close with your approval and a second reviewer | Docs 02, 09, 10, 11 | M0 |
+| O14 | **Operational settings only you can make**: Turnstile site and secret keys (together), `TRUST_PROXY` measured, private Supabase bucket, backup secret and storage destination, uptime variables, `CSP_MODE=enforce` after a week of reports, apply the five pending migrations to the live database, promote the next preview | TASK-013, 014, 004, 005, 011; SEC-03, SEC-06, OPS-01, OPS-02 | docs/ops/*.md | M1 close |
+| O15 | **Pause M4 to M6 until the recovery plan steps 1 to 6 are done?** | New screens would otherwise be built twice | I recommend yes | Order of work |
 
-## 4. Why it happened
+## 3. Milestone traceability (Doc 4 section 7)
+
+| Milestone | Tasks | Not started | Started | Awaiting review or owner | Blocked | Average complete (estimate) | Exit criterion (Doc 4 s7) | Exit criterion met? |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| M0 Audit and baseline | 6 | 0 | 2 | 3 | 1 | 61% | Verified architecture and data map; every PRD and SCR classified; restore tried; DEV-01 to DEV-10 answered | Restore not tried; reviews and approvals pending |
+| M1 Foundation | 11 | 0 | 10 | 1 | 0 | 76% | Every route denies unauthorized callers; audit log written; files private; CI green | Mostly met; owner actions (keys, bucket, backups) and CSP enforcement outstanding |
+| M2 Design system and shell | 4 | 0 | 4 | 0 | 0 | 66% | Components with all states; navigation by role; notifications by preference | Not met: tokens and shell exist, components and states incomplete (Doc 15 s3) |
+| M3 Identity, profile and community | 6 | 0 | 6 | 0 | 0 | 68% | A member can register, finish required details, ask and answer | Not met: required details differ from PRD-003; ask and answer works |
+| M4 Learn and practice | 4 | 3 | 1 | 0 | 0 | 5% | Members can enroll, submit labs and get reviews | Not met |
+| M5 Prove and verify | 3 | 2 | 1 | 0 | 0 | 25% | Verified labels only follow evidence | Not met |
+| M6 Careers | 8 | 8 | 0 | 0 | 0 | 0% | A hire can complete end to end in staging | Not met: nothing built |
+| M7 Operations | 6 | 3 | 3 | 0 | 0 | 32% | Staff can run the platform with audit and policy | Not met: moderation and data rights partly built |
+| M8 Release | 6 | 5 | 1 | 0 | 0 | 12% | Rehearsed rollout and rollback; release checklist signed | Not met |
+| M9 Improve | 2 | 2 | 0 | 0 | 0 | 0% | Alerts and dashboards active; backlog by evidence | Not met |
+| **Total** | **56** | **23** | **28** | **4** | **1** | **40%** | | By Document 4's rule none is Done: Done needs acceptance evidence, tests and a second reviewer |
+
+
+Stage counts use my stage labels. A task shown as Not started with a percentage above 0 means a precursor exists but the task itself has not begun.
+
+## 4. Task traceability (Doc 4 section 8): all 56 tasks
+
+
+| Task | Milestone | Priority, size | Depends | Stage | Complete (estimate) | Built so far | Pending | Acceptance criteria (Doc 4) | Tests |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TASK-001 Audit the repository, data and hosting; answer DEV-01 to DEV-10; map routes, data flows, integrations and files | M0 | P0, M | none | Built, awaiting review or owner | 80% | Audit, DEV answers, route inventory (102 endpoints, 43 pages) in Docs 02, 04, 11. | Second engineer review; production comparison. | A verified map and route inventory are stored in the project; no secrets or personal data in them; a second engineer reviews | Review |
+| TASK-002 Gap analysis and documentation update: classify every PRD and SCR as Present, Partial, Missing or Different; produce the threat model and data map | M0 | P0, M | TASK-001 | Built, awaiting review or owner | 70% | Gap analysis of every PRD and SCR; threat model and data map (Doc 10). | Update Docs 1 to 4 where they differ (stack wording, roles, approval rule); approval. | Each requirement has a classification with evidence; Documents 1 to 4 updated; threat model and data map approved | Review |
+| TASK-003 Environments and secrets: local, preview, staging and production configured separately | M0 | P0, S | TASK-001 | Started | 70% | Environments doc, local-only test guard, .env examples. | Real preview and staging environments; proof staging never reads production data. | A new developer starts from the instructions; no secret in the repository; staging never reads production data | TEST-009 |
+| TASK-004 Backups and recovery drill | M0 | P0, S | TASK-001 | Blocked | 30% | Backup and restore-drill scripts, daily workflow, drill on the local database. | Owner access to Supabase and Render, a staging copy, a real restore with its time recorded, plan limits. | A restore on staging succeeds and its time is recorded; plan limits are listed | TEST-010 |
+| TASK-005 Logging, error tracking, uptime checks, alerts and an incident process | M0 | P0, M | TASK-001 | Started | 55% | Incident and monitoring docs, Server-Timing, uptime workflow, alert webhook. | Named owners, error tracking connected, an injected error reaching the owner, workflows run on GitHub. | An injected error reaches the named owner; the incident process is written | TEST-009 |
+| TASK-006 Authentication review and decision (OPEN-13): keep the current method if it meets the baseline, else a plan to close gaps | M0 | P0, S | TASK-001 | Built, awaiting review or owner | 60% | Decision record (Doc 09). | Owner approval; password policy and MFA gaps closed per the decision. | A decision record states the findings and the plan | Review |
+| TASK-007 Reviewable versioned migrations and the background-work approach | M1 | P0, M | TASK-001 | Built, awaiting review or owner | 85% | Migration rehearsal script (empty, drift, fixture data), risk review, CI step. | Rehearsal against a copy of the live data. | Migrations run in order on a copy; background work runs outside web requests | TEST-009 |
+| TASK-008 Permission engine: role matrix, resource and state rules | M1 | P0, L | TASK-001 | Started | 80% | Route inventory, permission matrix e2e, shared checks. | Company-scoped roles and recruiter, mentor roles when they exist. | Every route and action in the inventory denies an unauthorized role; one shared check is used everywhere | TEST-005, TEST-006 |
+| TASK-009 Sessions and step-up | M1 | P0, M | TASK-006, TASK-008 | Started | 60% | Member 30 days and staff 30 min/8 h limits, quiet refresh. | Step-up with reason and fresh code (TEST-038). | Session limits hold; step-up asks for reason and a fresh code | TEST-007, TEST-038 |
+| TASK-010 Validation and error format | M1 | P0, M | TASK-008 | Started | 85% | Global error filter, one body shape, field errors on built forms. | Remaining forms adopt field errors. | Invalid input returns field errors in one shape; no stack traces leak | TEST-011 |
+| TASK-011 Web security hardening: headers, request forgery protection, dependency and secret scanning | M1 | P0, M | TASK-001 | Started | 70% | Security headers, CSP behind a switch, blocking audit gate, secret scan. | Enforce the CSP; two allowlisted high advisories. | Scans report no critical issues; headers present | TEST-011 |
+| TASK-012 Field-level protection for date of birth, compensation, contact details and notes | M1 | P0, M | TASK-008 | Started | 75% | Declarative field policy and test over every GET route. | Compensation, contact details, notes and the recruiter stage when those fields exist. | Each sensitive field is returned only to allowed roles and stages | TEST-034 |
+| TASK-013 Rate limits and bot protection | M1 | P0, S | TASK-008 | Started | 60% | Turnstile verification (fails closed), TRUST_PROXY setting. | Owner sets Turnstile keys and measures TRUST_PROXY; verify limits on uploads and search. | Limits on sign-in, codes, uploads and search hold under test | TEST-013 |
+| TASK-014 Private file pipeline: direct uploads, scanning, short-lived links, open logging | M1 | P0, M | TASK-008 | Started | 75% | Signed direct upload, type/size checks, signature scan, optional ClamAV, 60 s links, access log. | Private Supabase bucket, real scanner configured, real upload run. | A 5 MB resume uploads without passing through the web server; another user cannot open it; every open is logged | TEST-012 |
+| TASK-015 Append-only audit log | M1 | P0, M | TASK-008 | Started | 85% | Append-only trigger, reasons, coverage test, wiring for existing privileged actions. | Entries for future features as they are built. | Every staff action writes who, what, subject, reason, time; entries cannot be edited | TEST-008 |
+| TASK-016 Background work with reliable hand-off (messages, parsing, invoices, expiry checks) | M1 | P0, M | TASK-007 | Started | 85% | Retries, idempotency keys, stall alerts, optional alert webhook. | Alert route to a named owner. | A failed job retries and is never run twice; a stalled job raises an alert | TEST-009 |
+| TASK-017 Build, test and release pipeline | M1 | P0, M | TASK-003 | Started | 80% | Secret scan and migration check blocking, audit gate blocking, branch protection on main. | First PR run of the required checks; deploy gating. | Every change runs lint, tests, build and security checks; a failed check blocks release | TEST-009 |
+| TASK-018 Design tokens and component library with every state shown | M2 | P0, L | TASK-001 | Started | 55% | Signal Grove tokens default light and dark, primitives, 77 contrast assertions, /design-system. | Fonts, module scoping, card components, PageHeader, every state shown, TEST-036. | Components match Document 2; every state visible; no raw color values in components | TEST-036 |
+| TASK-019 App shell and navigation by role | M2 | P0, M | TASK-018, TASK-008 | Started | 65% | Role-based navigation, mobile bar, breadcrumbs, deep links, denied pages. | Workspace label, language, member items per Doc 3 2.2 (Learn, Practice, Jobs, Applications), mentor and recruiter navigation. | Navigation matches Document 3 section 2.2; deep links survive sign-in; denied pages explain | TEST-006 |
+| TASK-020 Loading, empty, error and success patterns; accessibility baseline | M2 | P0, M | TASK-018 | Started | 65% | Not-found/error screens, skeletons, EmptyState, ErrorState, Dialog, skip link, axe 0. | Adoption audit, success states, real screen-reader pass. | Every list and form uses the shared patterns | TEST-036, TEST-037 |
+| TASK-021 Notification service: in-app, email, WhatsApp opt-in, preferences, quiet hours, delivery log | M2 | P0, L | TASK-016 | Started | 80% | Dispatcher, preferences, quiet hours, cap, critical exempt, delivery log, inbox and settings screens. | WhatsApp provider, sender domain, digests, reminders. | Preferences and quiet hours respected; critical events exempt; delivery logged | TEST-032 |
+| TASK-022 Registration and email code | M3 | P0, M | TASK-010, TASK-013 | Started | 75% | 6-digit code, lockout, resend, 18+ attestation, WhatsApp normalisation. | LinkedIn check (PRD-005), Fresher/Experienced (PRD-002), passkey option, date-of-birth age check. | PRD-001, PRD-004 to PRD-006 hold | TEST-001, TEST-002 |
+| TASK-023 Onboarding and required details | M3 | P0, M | TASK-022 | Started | 40% | Resumable onboarding, route guard keeping deep links, missing-items list. | PRD-003 field set with Fresher/Experienced branching (R1); apply-blocking needs M6. | Applying is blocked until PRD-003 is complete and the missing items are listed | TEST-003 |
+| TASK-024 Resume upload and parsing with review | M3 | P1, M | TASK-014, TASK-016 | Started | 70% | Upload, isolated parse, field-by-field review, export and erasure integration. | DOC support (R2), real storage run, browser walk-through. | Parsed values are shown for review; a parse failure never blocks manual entry | TEST-004 |
+| TASK-025 Profile, consent and privacy settings | M3 | P0, M | TASK-023 | Started | 70% | Versioned consent records, history, profile visibility, field policy. | Owner-approved policy texts, recruiter preview that matches sharing (M6). | Consents carry times; withdrawal takes effect; the recruiter preview matches what is shared | TEST-014 |
+| TASK-026 Community Q&A, guidelines and reputation | M3 | P1, L | TASK-025 | Started | 75% | Modes, accepted answer, reports, guidelines, reputation ledger. | Follow, 'useful' vote, appeals (TASK-043), mentor requests. | PRD-024 to PRD-028 and PRD-054 hold | TEST-050 |
+| TASK-027 Skill taxonomy and suggestions | M3 | P1, M | TASK-008 | Started | 80% | Taxonomy, aliases, suggestions with sightings and auto-merge, admin pages, member picker. | Owner review of starter taxonomy; retire-when-in-use check; browser walk-through. | Suggestions merge at the threshold; retire is blocked when in use | TEST-015 |
+| TASK-028 Content catalog and publishing flow | M4 | P1, M | TASK-008, TASK-027 | Started | 20% | Resources and recordings with approval flags. | Draft, In review, Published, Archived states; required metadata; review flow. | Publishing needs required details and review; unpublish hides from learners | TEST-020 |
+| TASK-029 Enrollment and progress | M4 | P1, M | TASK-028 | Not started | 0% | - | Enrollment and progress. | Learning states and moves match Document 1 | TEST-019 |
+| TASK-030 Labs and review | M4 | P1, L | TASK-029 | Not started | 0% | - | Labs and review (Packet Lab is not the PRD-020 lab). | PRD-020 holds; fourth attempt refused | TEST-018 |
+| TASK-031 Mentoring requests | M4 | P2, S | TASK-026 | Not started | 0% | - | Mentor role and requests. | Decline needs a reason shown to the member | TEST-006 |
+| TASK-032 Assessment engine: attempts, autosave, results | M5 | P1, L | TASK-027 | Started | 55% | Attempt cap, retake gap, server deadline, expiry, certificate retention, attempt screen. | Per-answer autosave, 90-day window, validity, honesty tick, pool randomisation, version, result screen details, extra time. | PRD-017 and PRD-018 hold; limits and retake gap enforced | TEST-049 |
+| TASK-033 Evidence submission and verification review | M5 | P0, L | TASK-027, TASK-015 | Not started | 5% | Self-entered certification rows only. | Evidence submission and verification review. | PRD-012 to PRD-015 hold; no verified label without a record | TEST-016, TEST-017 |
+| TASK-034 Badge lifecycle and public verification page | M5 | P1, M | TASK-033 | Not started | 15% | Public certificate verifier (precursor). | Badge lifecycle, labels, expiry, revoke, How verification works. | Expiry, revoke and renewal work; the public page matches Document 1, 10.1 | TEST-017 |
+| TASK-035 Company onboarding and verification | M6 | P0, M | TASK-008, TASK-021 | Not started | 0% | - | Company onboarding and verification. | Pending companies cannot publish; the first position is reviewed | TEST-048 |
+| TASK-036 Positions lifecycle | M6 | P0, L | TASK-035 | Not started | 0% | - | Positions lifecycle. | PRD-031 holds; reopen rules enforced | TEST-022 |
+| TASK-037 Applications and the apply flow with consent and fee declaration | M6 | P0, L | TASK-025, TASK-036 | Not started | 0% | - | Applications and apply flow. | Both fee ticks when a fee applies; experienced-only roles block freshers | TEST-021, TEST-027 |
+| TASK-038 Screening, forwarding and recruiter visibility | M6 | P0, L | TASK-037, TASK-012 | Not started | 0% | - | Screening, forwarding, recruiter visibility. | A person confirms forwarding; recruiters see only forwarded candidates and allowed fields | TEST-025 |
+| TASK-039 Payments: hosted checkout, GST, provider events, sandbox first | M6 | P1, L | TASK-008 | Not started | 0% | - | Payments (hosted checkout, GST). | Price comes from the server; a repeated request does not charge twice; a provider event is handled once | TEST-030 |
+| TASK-040 Offers, joining and placement fee invoices | M6 | P1, L | TASK-038, TASK-039 | Not started | 0% | - | Offers, joining, placement fee invoices. | Fee shown and confirmed on acceptance; invoice only after Joined; none after decline or withdrawal | TEST-026, TEST-028, TEST-029 |
+| TASK-041 Recruiter dashboard, candidate search and compare | M6 | P1, M | TASK-038 | Not started | 0% | - | Recruiter dashboard, candidate search and compare. | Search, filters and compare respect visibility | TEST-025 |
+| TASK-042 Interviews and reminders | M6 | P1, M | TASK-038, TASK-021 | Not started | 0% | - | Interviews and reminders. | Future time, named interviewer, notification and reminder | TEST-024 |
+| TASK-043 Operations queues and moderation | M7 | P1, L | TASK-015, TASK-026 | Started | 35% | Moderator actions, reports API, audit with reasons. | Reports queue UI, appeals by a different admin, service levels, graded actions. | Every moderation action has a reason and an audit entry; appeals go to a different admin | TEST-050 |
+| TASK-044 Admin security: MFA, step-up, lockout, break-glass, access reviews | M7 | P0, L | TASK-006, TASK-009 | Not started | 10% | Lockout and session limits only. | MFA, passkeys, step-up, break-glass, access reviews; remove the shared admin secret. | DEC-020 holds in test | TEST-038, TEST-039, TEST-040 |
+| TASK-045 Analytics events and funnel | M7 | P2, M | TASK-021 | Not started | 5% | Counts on the admin analytics page. | Event set, funnel, no personal data in events. | Events fire once; no personal data; funnel matches Document 1 section 4 | TEST-042 |
+| TASK-046 Data rights and retention: export, erase, schedule | M7 | P0, L | TASK-025 | Started | 75% | Export job, 7-day availability, deletion with 30-day grace, erasure, retention schedule, admin list. | Counsel review; real Supabase login removal run; grievance contact and breach process. | Requests complete within the policy period and are logged | TEST-041 |
+| TASK-047 Feature switches and policy screens (visibility, AI policy) | M7 | P1, M | TASK-008, TASK-015 | Started | 65% | Typed flags, durable storage, audit, admin page, enforcement on built features. | Visibility and AI policy screens, locked rows. | Only SuperAdmin changes; locked rows stay locked; changes audited | TEST-033 |
+| TASK-048 Integrations: ClickUp and n8n, only after scope is agreed (OPEN-12) | M7 | P2, M | TASK-001, TASK-016 | Not started | 0% | - | ClickUp and n8n after OPEN-12. | The application database stays authoritative; no resumes or contact details leave; errors are recoverable | Review |
+| TASK-049 Staged rollout of existing members, with a tested way back | M8 | P0, L | TASK-004, TASK-017 | Not started | 0% | - | Staged rollout and rehearsal; needs TASK-004 and TASK-017. | A rehearsal on a production-like copy passes; counts and relationships match; rollback tested | TEST-043 |
+| TASK-050 Accessibility and device pass with a real screen reader | M8 | P0, M | TASK-020 | Started | 40% | axe component and route scans, 0 violations, manual checklist. | Real screen-reader and device pass; 320, 768, 1024, 200% zoom. | Key flows pass; notes kept | TEST-036, TEST-037 |
+| TASK-051 Localization: English and Hindi | M8 | P2, M | TASK-019 | Not started | 5% | Font stack includes Noto Sans Devanagari. | Language switch, Hindi strings, longer-text layouts. | The switch persists and layouts survive longer text | TEST-045 |
+| TASK-052 Hide from companies (PRD-050) **\[REVIEW\]** | M8 | P1, S | TASK-025, TASK-038 | Not started | 0% | - | Hide from companies. | A hidden company never sees the profile in search or lists | TEST-046 |
+| TASK-053 Recruiter response reminders and candidate status messages (PRD-051, PRD-053) **\[REVIEW\]** | M8 | P1, S | TASK-038, TASK-021 | Not started | 0% | - | Recruiter reminders and candidate status messages. | Reminder after 10 working days; the candidate sees the last update date | TEST-047 |
+| TASK-054 Public trust pages: Fees, How verification works, Community guidelines **\[REVIEW\]** | M8 | P1, S | TASK-034, TASK-026 | Not started | 25% | Community guidelines page; privacy and terms are placeholders. | Fees page, How verification works, trust-page wording, links from badges. | Pages match Document 1 wording and are reachable from every badge and post form | TEST-044 |
+| TASK-055 AI drafting for positions and resume extraction behind review gates | M9 | P2, M | TASK-016, TASK-047 | Not started | 0% | - | AI drafting behind review gates. | Drafts are labelled; nothing forbidden by DEC-019 can run | TEST-035 |
+| TASK-056 Post-launch monitoring and improvement backlog | M9 | P1, S | TASK-005, TASK-045 | Not started | 0% | - | Monitoring and improvement backlog. | Dashboards and alerts are active; the backlog is ordered by evidence | Review |
+
+## 5. Requirement traceability by ID
+
+Every row is one ID from the documents with the document's own text, where it is defined, the document's status and the build status with evidence.
+
+### 5.1 PRD requirements (Doc 1 section 6)
+
+| ID | Requirement (from the document) | Defined in | Doc status | Build status | Evidence and what is pending |
+| --- | --- | --- | --- | --- | --- |
+| PRD-001 | A new member registers with email and a password or passkey and verifies the email with a 6-digit code. The code expires (10 minutes), allows limited attempts (5) and limited resends; the member can change the email | Doc 1 Product Guide s6.1 | Confirmed (code), Proposed (limits) | **Partly** | Email + password, 6-digit code (10 min, 5 attempts, resend cooldown) built. Passkey option not built. Member changing email not verified. |
+| PRD-002 | The member chooses Fresher or Experienced; this decides which fields are required | Doc 1 Product Guide s6.1 | Confirmed | **Not met** | No Fresher/Experienced choice. Registration stores a 1.x level (student, junior, mid, senior, lead); no required-field branching (R1). |
+| PRD-003 | Required for everyone: name, date of birth, years of experience, domain or industry, current or target role, at least one skill, LinkedIn profile, verified email, WhatsApp number. Experienced members also give current company, current CTC and notice period. Applying is blocked until these are complete, and the screen lists what is missing | Doc 1 Product Guide s6.1 | Confirmed (DEC-018) | **Not met** | Onboarding requires: experience level, date of birth, target role, goals, skills. Missing: domain or industry, LinkedIn, current company, CTC, notice period; WhatsApp optional; 'goals' not in the document (R1). Apply-blocking waits for M6. |
+| PRD-004 | Members must be 18 or older; profiles for under-18s are not created | Doc 1 Product Guide s6.1 | Proposed (OPEN-20) | **Partly** | 18+ confirmation stored as a timestamped attestation; date of birth collected in onboarding but optional; OPEN-20 says check from date of birth. |
+| PRD-005 | LinkedIn must match linkedin.com/in/name; a link is not proof of skill or experience | Doc 1 Product Guide s6.1 | Confirmed | **Not met** | LinkedIn stored (social links) but no linkedin.com/in/ pattern check and not required. |
+| PRD-006 | WhatsApp number is a valid 10-digit Indian mobile number (international formats later) | Doc 1 Product Guide s6.1 | Proposed | **Partly** | WhatsApp validated and normalised to E.164 (international). Document: 10-digit Indian mobile, required by PRD-003; built as optional. |
+| PRD-007 | Resume upload accepts PDF, DOC and DOCX up to 5 MB; extracted values are shown for review; nothing is saved until confirmed; a parsing failure never blocks manual entry | Doc 1 Product Guide s6.1 | Confirmed, PV | **Partly** | PDF and DOCX up to 5 MB; DOC missing (R2). Review before save and manual fallback built. |
+| PRD-008 | Profile completeness and recruiter readiness are shown separately; readiness is never a hiring guarantee | Doc 1 Product Guide s6.1 | Confirmed, PV | **Not met** | No completeness percentage or recruiter-readiness indicator anywhere (gap G19). |
+| PRD-009 | Compensation fields are private by default and shared only under DEC-015 | Doc 1 Product Guide s6.1 | Confirmed | **Not started** | No compensation fields yet; field policy ready for them. |
+| PRD-010 | Consent is recorded with a timestamp for terms, resume sharing, recruitment sharing, alerts and visibility; withdrawing is as easy as giving | Doc 1 Product Guide s6.1 | Confirmed | **Met** | Versioned consent records with timestamps, withdrawal, history; policy texts need owner approval. |
+| PRD-011 | Skills come from the taxonomy; unknown skills enter a suggestion queue; Admins add, merge or reject; clear matches with enough sightings (default 10) merge automatically | Doc 1 Product Guide s6.2 | Confirmed (DEC-014), PV | **Met** | Taxonomy, suggestion queue, admin add/merge/reject, auto-merge at 10 sightings. |
+| PRD-012 | Labels: Self declared, Assessment verified, Experience verified, Certification verified, PP verified. A verified label exists only when an evidence record exists. Self declared is never styled as verified | Doc 1 Product Guide s6.2 | Confirmed | **Not started** | Five verification labels not built (TASK-033/034). |
+| PRD-013 | Certification evidence needs name, issuer and credential ID (optional link and expiry); experience evidence needs company, role, start month and a description of at least 20 characters (optional referee shown to reviewers only); an optional file is a PDF or image up to 5 MB; the member confirms accuracy | Doc 1 Product Guide s6.2 | Confirmed, PV | **Not started** | No evidence submission; only self-entered certification rows. |
+| PRD-014 | Only an Admin or SuperAdmin decides. Approval needs two checks ticked; asking for more evidence or rejecting needs a reason of at least 10 characters; the decision records who, when and which policy version | Doc 1 Product Guide s6.2 | Confirmed (DEC-012), PV | **Not started** | No evidence decisions (TASK-033). |
+| PRD-015 | After a rejection the member can appeal once with a reason; an approved item can be revoked with a reason; an approval past its expiry becomes Expired and the label reverts | Doc 1 Product Guide s6.2 | PV, Proposed | **Not started** | No appeal/revoke/expiry for evidence. |
+| PRD-016 | Badge lifecycle: Earned, Displayed, Expiring (within 60 days), then Expired or Revoked, then Renewable | Doc 1 Product Guide s6.2 | Proposed | **Not started** | No badge lifecycle (TASK-034). |
+| PRD-017 | Each assessment defines category, level, version, attempts, pass criteria, retake gap, expiry and visibility (values in section 10, OPEN-05) | Doc 1 Product Guide s6.2 | Confirmed (fields), Open (values) | **Partly** | Quiz has pass mark, time limit, attempts, retake gap, expiry. Missing: category and level fields per document, version, validity 24 months, visibility. |
+| PRD-018 | A result records score, level, attempt, date, version and verification outcome; a pass does not create a verified label without an evidence record | Doc 1 Product Guide s6.2 | Confirmed | **Partly** | Attempt records score, date, attempt number. No version or verification outcome; pass does not feed evidence (M5). |
+| PRD-019 | Shared learning states: Available, Enrolled, In progress, Completed, with Upcoming, Locked, Paused, Expired | Doc 1 Product Guide s6.3 | Confirmed | **Not started** | No enrollment or learning states (TASK-029). |
+| PRD-020 | A lab submission has root cause, evidence, fix and optional prevention. A reviewer scores four areas from 0 to 4 and writes feedback of at least 10 characters. A pass needs every area at 2 or more and an average of 2.5 or more. A member has 3 attempts; a third Needs revision is final | Doc 1 Product Guide s6.3 | PV, Proposed (numbers) | **Not started** | No labs. Packet Lab is not the PRD-020 lab. |
+| PRD-021 | Content records owner, source, created, updated and review dates, status, visibility, topic, skill, difficulty and attribution; resources also need source and usage rights | Doc 1 Product Guide s6.3 | Confirmed, PV | **Partly** | Resources and recordings have approval flags; not the full metadata set (owner, source, review dates, usage rights). |
+| PRD-022 | Content moves Draft, In review, Published, Archived; a reviewer who requests changes gives a reason; unpublishing hides it from learners and keeps the record | Doc 1 Product Guide s6.3 | PV | **Not met** | No Draft, In review, Published, Archived states (TASK-028). |
+| PRD-023 | Services are Free or Paid as in DEC-017; the price and GST are shown before purchase; some roles are for experienced members only | Doc 1 Product Guide s6.3 | Confirmed (principle), Open (prices) | **Not started** | No free/paid services. |
+| PRD-024 | Questions have a mode: Learning, Production issue or Expert design. A question needs a title of at least 8 characters, detail of at least 20 characters, and a confirmation that credentials and customer data were removed | Doc 1 Product Guide s6.4 | Confirmed, PV | **Met** | Modes learning, production, expert; title at least 8, detail at least 20, sensitive-data confirmation (types and tests). |
+| PRD-025 | Members can answer, vote answers useful, follow a question and report it; the asker accepts one answer; reports go to the moderation queue with a reason | Doc 1 Product Guide s6.4 | Confirmed, PV | **Partly** | Answer, accept one answer, report with reason built. Vote 'useful' exists only as reply likes; no follow. |
+| PRD-026 | Reputation rewards helpful and accepted answers, not raw activity | Doc 1 Product Guide s6.4 | Confirmed | **Met** | Append-only reputation ledger from accepted and helpful answers; reversal on removal. |
+| PRD-027 | A member can request a mentor with a topic and a goal of at least 20 characters; a mentor accepts or declines, and a decline needs a reason shown to the member | Doc 1 Product Guide s6.4 | PV, Proposed | **Not started** | No mentor role or requests (TASK-031). |
+| PRD-028 | Moderators dismiss or remove reported posts; every action is audited; the written policy and appeals path are in section 10 (OPEN-14) | Doc 1 Product Guide s6.4 | PV, Open | **Partly** | Moderator actions audited; reports queue API; written policy has graded steps and SLAs in Doc 1 10.4 but appeals by a different admin and SLA tracking not built (TASK-043). |
+| PRD-029 | Application states: Received, Processing, Under review, Shortlisted, Ready to forward, Forwarded, Interview, Selected, Joined, plus Rejected, Withdrawn, Job closed. History is never erased | Doc 1 Product Guide s6.5 | Confirmed | **Not started** | No applications. |
+| PRD-030 | Automation can recommend; an authorized person confirms shortlisting and forwarding; reviewer, time and notes are logged | Doc 1 Product Guide s6.5 | Confirmed | **Not started** | No screening or forwarding. |
+| PRD-031 | A position moves Draft, In review, Published, Paused, Closed (Fulfilled or Unfulfilled) and can be reopened. Reopening needs a future deadline and more openings than were filled. Each position keeps vacancies filled, dates and a hiring history | Doc 1 Product Guide s6.5 | PV, Proposed | **Not started** | No positions. |
+| PRD-032 | Company recruiters see only candidates forwarded to their jobs, and only the fields allowed by DEC-015; date of birth is never shown to companies; every resume open is logged | Doc 1 Product Guide s6.5 | Confirmed | **Not started** | No recruiter views; field policy ready. |
+| PRD-033 | A recruiter review records a decision (Under review, Shortlisted, On hold, Rejected), a scorecard of four areas from 1 to 5, an interview recommendation and a next step. On hold and Rejected need a reason of at least 10 characters; On hold needs a future revisit date | Doc 1 Product Guide s6.5 | PV, Proposed | **Not started** | No recruiter review. |
+| PRD-034 | An interview records round, format, a named interviewer and a future time in IST; the candidate is notified and gets a reminder | Doc 1 Product Guide s6.5 | PV | **Not started** | No interviews. |
+| PRD-035 | An offer records CTC, a future joining date and a validity date before joining. The candidate accepts, or declines with a reason; a declined offer lowers the filled count | Doc 1 Product Guide s6.5 | PV | **Not started** | No offers. |
+| PRD-036 | Roles marked experienced-only block freshers with an explanation | Doc 1 Product Guide s6.5 | Confirmed (DEC-017), PV | **Not started** | No experienced-only roles. |
+| PRD-037 | The placement fee applies only to roles that carry it and is shown on the role and on the public fees page. When applying, the candidate ticks a declaration and gives explicit permission; accepting an offer shows the exact amount and needs a second confirmation | Doc 1 Product Guide s6.6 | Confirmed (DEC-016), PV | **Not started** | No placement fee. |
+| PRD-038 | The fee is a percentage of the annual offer (default 1%, configurable from 0.1% to 5%). The invoice is created only after the candidate joins and is due in 15 days; a declined offer or a withdrawn application owes nothing | Doc 1 Product Guide s6.6 | Confirmed (default), Proposed (timing) | **Not started** | No placement fee invoice. |
+| PRD-039 | Refunds need a reason; a refund requested by an Admin needs a SuperAdmin's approval | Doc 1 Product Guide s6.6 | PV, Confirmed by delegation | **Not started** | No refunds. |
+| PRD-040 | Payments use a provider-hosted checkout; no card data is stored; provider confirmations are verified and processed once | Doc 1 Product Guide s6.6 | Proposed | **Not started** | No payments. |
+| PRD-041 | A central notification service sends in-app messages, email and (opt-in) WhatsApp, respects preferences and quiet hours, logs delivery, and lets critical events (interviews, offers, security) through | Doc 1 Product Guide s6.7 | Confirmed (service), values in section 10 (OPEN-04) | **Partly** | Central dispatcher, preferences, quiet hours 21:00-08:00 IST, cap 3 a day, critical exempt, delivery log. WhatsApp provider not connected. |
+| PRD-042 | Admin accounts meet DEC-020: required MFA, passkeys preferred, no SMS codes, no temporary passwords, session limits, step-up with reason and fresh code, lockout after repeated failures, break-glass with a second SuperAdmin, periodic access review | Doc 1 Product Guide s6.7 | Confirmed by delegation | **Not met** | No MFA, passkeys or step-up (TASK-044). Lockout and session limits exist. |
+| PRD-043 | The audit log is append-only and records actor, subject, reason and time for screening, moderation, settings, access, verification, practice, content and recruitment actions | Doc 1 Product Guide s6.7 | Confirmed | **Partly** | Append-only (database trigger), coverage test for privileged routes. Complete only for features that exist. |
+| PRD-044 | Only a SuperAdmin changes roles, permissions, visibility and AI policy; every change is audited | Doc 1 Product Guide s6.7 | PV | **Partly** | Role changes by admins are audited; roles/permissions/visibility/AI policy limited to SuperAdmin not fully built (no policy screens). |
+| PRD-045 | DPDP: plain notice, specific consent, easy withdrawal, export and erasure, a grievance contact, breach reporting within the required time, and processing agreements with every provider | Doc 1 Product Guide s6.7 | Planned (DEC-026) | **Partly** | Consent, export, 30-day erasure, retention built. Grievance contact, breach reporting process, processing agreements missing. |
+| PRD-046 | Resumes and certificates are private, reached through short-lived links, and every open is logged | Doc 1 Product Guide s6.7 | Confirmed | **Met** | Private files, short-lived signed links, every open logged, other users refused. |
+| PRD-047 | AI follows DEC-019: it drafts and suggests; it has no path to decide or execute the listed actions; outputs are labelled as drafts, show what was uncertain and can be overridden | Doc 1 Product Guide s6.7 | Confirmed by delegation | **Not started** | No AI features. |
+| PRD-048 | English is the default; a Hindi switch is offered; dates and numbers follow the language | Doc 1 Product Guide s6.7 | Proposed, PV (partial) | **Not started** | No language switch. |
+| PRD-049 | The product targets WCAG 2.2 AA in light and dark themes, with keyboard access, visible focus and status never shown by color alone | Doc 1 Product Guide s6.7 | Confirmed | **Partly** | Automated scans clean; real screen-reader and device pass not done (TASK-050). |
+| PRD-050 | A member can hide their profile from named companies (for example a current employer). A hidden company never sees the profile in search or in forwarded lists | Doc 1 Product Guide s6.5 | Proposed **\[REVIEW\]** | **Not started** | Depends on M6 (TASK-052). |
+| PRD-051 | After forwarding, a recruiter is reminded when a candidate has had no status update for 10 working days; the candidate sees the last update date and a plain note that no update has been made yet | Doc 1 Product Guide s6.5 | Proposed **\[REVIEW\]** | **Not started** | Depends on M6 (TASK-053). |
+| PRD-052 | Profiles are visible only to PacketPulse staff and, after forwarding, to the recruiter. No public web profile and no search-engine indexing at launch; a public profile is a later opt-in decision | Doc 1 Product Guide s6.5 | Proposed **\[REVIEW\]** | **Partly** | Profiles private by default, no public profile, no indexing of private pages; recruiter visibility awaits M6. |
+| PRD-053 | Every candidate always sees a status for each application. A rejection shows a reason only when the recruiter chose to share one; the candidate can ask PacketPulse for general feedback | Doc 1 Product Guide s6.5 | Proposed **\[REVIEW\]** | **Not started** | Depends on M6. |
+| PRD-054 | A member accepts the community guidelines before the first post; the guidelines are one click away from every post form | Doc 1 Product Guide s6.4 | Proposed **\[REVIEW\]** | **Met** | Guidelines versioned, acceptance recorded, linked from post forms. |
+
+### 5.2 DEC decisions (Doc 1 section 9)
+
+| ID | Requirement (from the document) | Defined in | Doc status | Build status | Evidence and what is pending |
+| --- | --- | --- | --- | --- | --- |
+| DEC-001 | Tagline Connect, Learn & Grow Together; the loop Learn, Practice, Prove, Verify, Connect, Get Hired, Grow is the test for every feature | Doc 1 Product Guide s9 | Confirmed | **Partly** | Loop is the product test but the dashboard and home do not show it (SCR-001, SCR-004; gaps G5, G6). |
+| DEC-002 | One platform: one account, one skill model, one permission model, shared components | Doc 1 Product Guide s9 | Confirmed | **Met** | One account, one skill model (taxonomy + member skills), one permission model, shared primitives. |
+| DEC-003 | Visual direction Signal Grove: light-first, dark as a designed alternative (replaces Network Console, Moodboard v2 and Card System v1) | Doc 1 Product Guide s9 | Confirmed | **Partly** | Signal Grove tokens are the default, light first. Layouts and screens are not yet to the screen register (Doc 15 s3). |
+| DEC-004 | Inter for UI, JetBrains Mono for technical text, Noto Sans Devanagari as the Hindi fallback | Doc 1 Product Guide s9 | Confirmed | **Not met** | Tokens name Inter, JetBrains Mono and Noto Sans Devanagari but no font file is loaded; `--font-inter` is a system stack (gap G1). |
+| DEC-005 | Module accents: Community forest, Learning indigo, Recruitment blue, Payments plum | Doc 1 Product Guide s9 | Confirmed (blue by owner; plum by delegation) | **Not met** | Module colours exist as tokens; no screen sets a module (gap G2). |
+| DEC-006 | Information state is slate; Experience verified label uses recruitment blue | Doc 1 Product Guide s9 | Confirmed by delegation | **Met** | Information state is slate (#3D455C light, #B4BED6 dark) in the tokens. |
+| DEC-007 | Status is shown with text and a glyph, never color alone | Doc 1 Product Guide s9 | Confirmed | **Partly** | StatusChip and alerts carry text plus glyph; not audited everywhere. |
+| DEC-008 | Breakpoints 640, 768, 1024, 1280, 1536 px | Doc 1 Product Guide s9 | Confirmed | **Met** | Breakpoints 640, 768, 1024, 1280, 1536 (Tailwind defaults). |
+| DEC-009 | Roles are additive on one account: Member, Mentor, Instructor, Recruiter, Admin, SuperAdmin | Doc 1 Product Guide s9 | Confirmed | **Partly** | Additive roles on one account exist (Member, Moderator, Instructor, Admin, SuperAdmin). Mentor and Recruiter roles do not exist. |
+| DEC-010 | Permissions are enforced on the server for every route, field and action; hidden screens are not security | Doc 1 Product Guide s9 | Confirmed | **Met** | Permission matrix test discovers every route and checks it on the server (TEST-005/006). |
+| DEC-011 | Candidate profile, job and application are separate records; job-specific status lives on the application | Doc 1 Product Guide s9 | Confirmed | **Not started** | No Company, Position or Application records (M6). |
+| DEC-012 | Verification approvers: Admin or SuperAdmin | Doc 1 Product Guide s9 | Confirmed | **Not started** | Verification review not built (TASK-033). |
+| DEC-013 | Evidence model with five labels plus Pending; each decision records who, when, policy version, expiry; one appeal; revocation and expiry | Doc 1 Product Guide s9 | Confirmed (labels), PV (appeal, revoke, expiry) | **Not started** | Evidence model not built; only self-entered certification rows exist. |
+| DEC-014 | Skill taxonomy Major, Minor, Micro owned by Admins; new skills arrive as suggestions; clear matches merge automatically | Doc 1 Product Guide s9 | Confirmed | **Met** | Taxonomy, suggestion queue with sightings and automatic merge at 10 (default) built and tested (TASK-027). |
+| DEC-015 | Visibility: PacketPulse screening team sees the full profile before forwarding; company recruiters see the allowed fields after forwarding; date of birth stays hidden; SuperAdmin can adjust after-forwarding fields | Doc 1 Product Guide s9 | Confirmed (principle), PV (table) | **Partly** | Field policy and profile privacy built; recruiter-after-forwarding rules wait for M6. |
+| DEC-016 | Placement fee: candidate-paid, default 1% of annual offer, declaration and permission when applying and again when accepting, shown publicly | Doc 1 Product Guide s9 | Confirmed (principle); safeguards in 10.5 **\[REVIEW\]** | **Not started** | Placement fee not built (TASK-040). |
+| DEC-017 | Free versus paid: advanced courses, live lab sessions and some placements are paid; some roles are experienced-only | Doc 1 Product Guide s9 | Confirmed (principle); prices Open | **Not started** | No paid services or experienced-only roles. |
+| DEC-018 | Required onboarding fields as in PRD-003 | Doc 1 Product Guide s9 | Confirmed | **Not met** | Onboarding collects experience level, date of birth, target role, goals, skills. PRD-003 also requires domain, LinkedIn, current company, CTC, notice period and WhatsApp (R1). |
+| DEC-019 | AI drafts and suggests; people decide. AI has no path to shortlist, reject, forward, verify, change roles or passwords, refund, change fees or prices, suspend or delete | Doc 1 Product Guide s9 | Confirmed by delegation | **Not started** | No AI features; no path exists to a forbidden action. |
+| DEC-020 | Admin security baseline: required MFA, passkeys preferred, no SMS, no temporary passwords for admins, session limits, step-up, lockout, second approval for Admin refunds, break-glass, access reviews | Doc 1 Product Guide s9 | Confirmed by delegation | **Partly** | Session limits, lockout, audit exist. MFA, passkeys, step-up, break-glass and access review not built (TASK-044). |
+| DEC-021 | Existing stack: Next.js for frontend and backend, an existing backend service, PostgreSQL (Supabase), Redis, hosted on Vercel and Render | Doc 1 Product Guide s9 | Confirmed | **Met** | Stack in use: Next.js web + NestJS backend, Postgres via Supabase, Redis, Vercel and Render. Doc wording says Next.js for both; Doc 02 asks the owner to restate. |
+| DEC-022 | The system of record is PostgreSQL through Supabase | Doc 1 Product Guide s9 | Confirmed | **Met** | Postgres through Supabase is the system of record; Prisma migrations. |
+| DEC-023 | No technology is replaced without a concrete requirement and owner approval | Doc 1 Product Guide s9 | Confirmed | **Met** | No technology replaced. Added only: axe-core, pdfjs-dist, fflate. |
+| DEC-024 | New work is organised as modules with clear ownership inside the existing backend | Doc 1 Product Guide s9 | Proposed | **Met** | New work is organised as backend modules (skills, consent, data-rights, resumes, feature-flags...). |
+| DEC-025 | The earlier proposals for a new authentication library, a new data-access library, a new job queue and a cloud move are withdrawn as defaults | Doc 1 Product Guide s9 | Deprecated | **N/A** | Deprecated proposal; nothing built from it. |
+| DEC-026 | DPDP Act and Rules 2025 duties are product requirements; main duties apply from about 14 May 2027 | Doc 1 Product Guide s9 | Planned | **Partly** | Consent, export, erasure, retention built. Grievance contact, breach process rehearsal, processor agreements outstanding. |
+| DEC-027 | The earlier six-document suite and ID scheme are kept as IDs | Doc 1 Product Guide s9 | Confirmed | **Met** | IDs kept across documents; this pack uses them. |
+| DEC-028 | English and Hindi language switch | Doc 1 Product Guide s9 | Proposed (PV for navigation, titles, home) | **Not started** | No language switch (TASK-051). |
+| DEC-029 | Sandbox checkout first; provider chosen later | Doc 1 Product Guide s9 | Proposed | **Not started** | No checkout. |
+| DEC-030 | ClickUp and n8n are an operations aid; the application database stays the source of truth | Doc 1 Product Guide s9 | Planned; live status unknown | **Not started** | No ClickUp or n8n (TASK-048). |
+| DEC-031 | Color guidance: neutral backgrounds, limited accents, amber warnings, red errors, both themes, adequate contrast, icons and labels with color | Doc 1 Product Guide s9 | Confirmed | **Partly** | Neutral backgrounds, limited accents, amber warnings, red errors; icon plus label audit not complete. |
+| DEC-032 | Frontend and backend are both Next.js; the database is PostgreSQL; the stack stays as it is | Doc 1 Product Guide s9 | Confirmed (owner, 17 Oct) | **Met** | Stack fixed as in DEC-021. |
+| DEC-033 | The documentation set is four documents; this set covers design, features, UX and flows, while code and versions are handled by a developer and an AI coding agent in another workspace | Doc 1 Product Guide s9 | Confirmed (owner, 17 Oct) | **Met** | Four documents are the final set (owner ruling 21 Nov 2026; CLAUDE.md). |
+| DEC-034 | Open questions get a best-practice recommendation marked \[REVIEW\] and stay Open until the owner approves | Doc 1 Product Guide s9 | Confirmed (owner, 17 Oct) | **Met** | Open questions have recommended answers; Doc 14 collects them for the owner. |
+
+### 5.3 DES design rules (Doc 2 section 1)
+
+| ID | Requirement (from the document) | Defined in | Doc status | Build status | Evidence and what is pending |
+| --- | --- | --- | --- | --- | --- |
+| DES-001 | A polished screen is not a usable flow. Every flow defines its entry, next step, recovery path, and its empty and error states before visual polish | Doc 2 Design System s1 |  | **Partly** | Loading, empty, error and field-error patterns adopted on most built screens (TASK-020). Success states and recovery paths not audited on every flow; no leave-warning. |
+| DES-002 | Principles are constraints. If a design breaks one, the review records why | Doc 2 Design System s1 |  | **Not met** | No design-review record exists that states why a rule was broken. Process gap. |
+| DES-003 | Automation is explainable and overridable. AI output is labelled as a draft, shows what it was unsure of, and a person can change or reject it | Doc 2 Design System s1 |  | **Not started** | No AI features yet (TASK-055, M9). Nothing built contradicts it. |
+| DES-004 | Accessibility is a speed feature. Contrast, keyboard flow and clear labels reduce errors for everyone | Doc 2 Design System s1 |  | **Partly** | axe scan: 0 violations on scanned pages, light, dark, 375 px. Keyboard flow and focus checked by automation only; no real screen-reader pass (TASK-050). |
+| DES-005 | Predictability scales. Shared tokens and components, never per-screen styles | Doc 2 Design System s1 |  | **Partly** | Tokens and primitives shared; hard-coded colours removed (0 in feature folders). Generic radius classes, no card components, no page header (gaps G3, G4, G9). |
+| DES-006 | Light and dark themes are both designed and tested (DEC-003) | Doc 2 Design System s1 |  | **Met** | Light default, Dark and System switch, no flash; both themes scanned. Human visual review of dark pending. |
+| DES-007 | Color carries meaning, never decoration; status always has text and a glyph (DEC-007) | Doc 2 Design System s1 |  | **Partly** | StatusChip, alerts and verification labels use text plus glyph. Not audited on every screen. |
+| DES-008 | One primary action per view. Everything else is secondary or tertiary | Doc 2 Design System s1 |  | **Partly** | Not audited per screen. Onboarding, data rights and community pages follow it; dashboard and admin not checked. |
+| DES-009 | Always show where the user is, what changed, and what to do next | Doc 2 Design System s1 |  | **Partly** | Breadcrumbs, empty states with an action, route focus. Dashboard has no next step (gap G5). |
+| DES-010 | Plain language, short sentences, no jargon for its own sake | Doc 2 Design System s1 |  | **Partly** | Copy written to Doc 2 s11 on new screens; older 1.x wording remains (gap G15). |
+| DES-011 | Ask for information only when it is needed, and say why for sensitive fields | Doc 2 Design System s1 |  | **Partly** | Consent and privacy screens say why and who sees. Onboarding does not yet ask for every PRD-003 field (R1). |
+| DES-012 | Work is recoverable: save and resume, warn before losing changes, confirm destructive actions by naming their effect | Doc 2 Design System s1 |  | **Partly** | Onboarding resumable; deletion has a 30-day grace. No shared unsaved-changes warning or step indicator (gap G12). |
+
+### 5.4 SCR screens and dialogs (Doc 3 section 4)
+
+| ID | Requirement (from the document) | Defined in | Doc status | Build status | Evidence and what is pending |
+| --- | --- | --- | --- | --- | --- |
+| SCR-001 | Home / / / Visitors | Doc 3 Screens and Flows s4.1 | PV | **Not met** | 1.x home: old hero, glow blobs, old art, '2000+' claim. Required: explain the loop, Join, Sign in, How fees work (gap G6). |
+| SCR-002 | Fees / /fees / Visitors | Doc 3 Screens and Flows s4.1 | PV | **Not started** | No /fees page; needs fee text from OPEN-07/09. |
+| SCR-003 | Join and verify / /join / Visitors | Doc 3 Screens and Flows s4.1 | PV | **Partly** | /register and /verify-email with 6-digit code; no Fresher/Experienced choice; route differs (/register). |
+| SCR-004 | Dashboard / /dashboard / Member | Doc 3 Screens and Flows s4.1 | PV | **Not met** | 1.x site totals tiles; required: loop tracker, next step, completeness, getting-started list (gap G5). |
+| SCR-005 | Learn / /learn / Member | Doc 3 Screens and Flows s4.1 | PV | **Not started** | No Learn screen (M4). |
+| SCR-006 | Practice / /practice / Member | Doc 3 Screens and Flows s4.1 | PV | **Not started** | No Practice screen (M4). |
+| SCR-007 | Assessments and verified skills / /assessments / Member | Doc 3 Screens and Flows s4.1 | PV (attempt is a 2-question demo) | **Partly** | Quizzes list and certificates exist; no skills-with-labels view or add-evidence (M5). |
+| SCR-008 | Jobs / /jobs / Member | Doc 3 Screens and Flows s4.1 | PV | **Not started** | No Jobs (M6). |
+| SCR-009 | Applications / /applications / Member | Doc 3 Screens and Flows s4.1 | PV | **Not started** | No Applications (M6). |
+| SCR-010 | Community / /community / Member | Doc 3 Screens and Flows s4.1 | PV | **Partly** | /forums with modes and search; layout not to the page rules. |
+| SCR-011 | Thread / /community/id / Member | Doc 3 Screens and Flows s4.1 | PV | **Partly** | Thread with replies, accept, report; no follow, 'useful' vote only as likes. |
+| SCR-012 | Profile / /profile / Member | Doc 3 Screens and Flows s4.1 | PV | **Partly** | Profile, skills picker, privacy settings, resume; missing career details, compensation, recruiter preview, completeness. |
+| SCR-013 | Notifications / /notifications / All | Doc 3 Screens and Flows s4.1 | PV | **Met** | /notifications list and mark read; preferences at SCR-037. |
+| SCR-014 | Reviews queue / /reviews / Mentor, Instructor, Admin | Doc 3 Screens and Flows s4.1 | PV | **Not started** | No reviews queue (M4). |
+| SCR-015 | Review detail / /reviews/id / Same | Doc 3 Screens and Flows s4.1 | PV | **Not started** | No review detail. |
+| SCR-016 | Mentoring / /mentoring / Mentor | Doc 3 Screens and Flows s4.1 | PV | **Not started** | No mentoring. |
+| SCR-017 | Content / /content / Instructor, Admin | Doc 3 Screens and Flows s4.1 | PV | **Partly** | Admin resources/recordings/blogs management; no instructor create-submit-review-publish flow. |
+| SCR-018 | Recruiter dashboard / /recruiter / Recruiter | Doc 3 Screens and Flows s4.1 | PV | **Not started** | No recruiter dashboard. |
+| SCR-019 | Candidates / /recruiter/candidates / Recruiter | Doc 3 Screens and Flows s4.1 | PV | **Not started** | No candidates. |
+| SCR-020 | Candidate review / /recruiter/candidates/id / Recruiter, Admin | Doc 3 Screens and Flows s4.1 | PV | **Not started** | No candidate review. |
+| SCR-021 | Positions / /recruiter/positions / Recruiter | Doc 3 Screens and Flows s4.1 | PV | **Not started** | No positions list. |
+| SCR-022 | Position detail / /recruiter/positions/id / Recruiter | Doc 3 Screens and Flows s4.1 | PV | **Not started** | No position detail. |
+| SCR-023 | Position form / /recruiter/positions/new / Recruiter | Doc 3 Screens and Flows s4.1 | PV | **Not started** | No position form. |
+| SCR-024 | Operations / /admin / Admin | Doc 3 Screens and Flows s4.1 | PV | **Partly** | /admin overview, feature switches, activity logs; no screening queue or jobs awaiting review. |
+| SCR-025 | Verification / /admin/verification / Admin | Doc 3 Screens and Flows s4.1 | PV | **Not started** | No verification queue (TASK-033). |
+| SCR-026 | Taxonomy / /admin/taxonomy / Admin | Doc 3 Screens and Flows s4.1 | PV | **Partly** | /admin/taxonomy with suggestions; tree and automation settings not checked against the screen. |
+| SCR-027 | Payments / /admin/payments / Admin | Doc 3 Screens and Flows s4.1 | PV | **Not started** | No payments. |
+| SCR-028 | Analytics / /admin/analytics / Admin | Doc 3 Screens and Flows s4.1 | PV | **Partly** | /admin/analytics shows counts; no funnel by segment. |
+| SCR-029 | Users / /admin/users / SuperAdmin | Doc 3 Screens and Flows s4.1 | PV | **Partly** | /admin/users with role dialog and delete; no step-up, reset link or MFA reset. |
+| SCR-030 | Roles / /admin/roles / SuperAdmin | Doc 3 Screens and Flows s4.1 | PV | **Not started** | No permission matrix screen. |
+| SCR-031 | Policies / /admin/policies / SuperAdmin | Doc 3 Screens and Flows s4.1 | PV | **Not started** | No policies screen (visibility, AI). |
+| SCR-032 | Security / /admin/security / SuperAdmin | Doc 3 Screens and Flows s4.1 | PV | **Not started** | No security settings screen. |
+| SCR-033 | Company onboarding and verification: Recruiters register a company before posting (OPEN-10) | Doc 3 Screens and Flows s4.2 | Planned | **Not started** | No company onboarding (M6). |
+| SCR-034 | Assessment attempt: Timed, autosaving attempts with instructions and results (PRD-017) | Doc 3 Screens and Flows s4.2 | Planned | **Partly** | Attempt screen with remaining attempts and server timer; no instructions page, flagging, navigator, review page; no autosave. |
+| SCR-035 | Course and lesson player: Real content delivery | Doc 3 Screens and Flows s4.2 | Planned | **Not started** | No course/lesson player. |
+| SCR-036 | Lab workspace: Topology, logs and terminal for real labs | Doc 3 Screens and Flows s4.2 | Proposed (later) | **Not started** | Proposed, later. |
+| SCR-037 | Notification preferences: Channels, quiet hours (PRD-041) | Doc 3 Screens and Flows s4.2 | Planned | **Met** | /settings/notifications: channels, quiet hours, WhatsApp opt-in and number. |
+| SCR-038 | Data export and erasure: DPDP rights (PRD-045) | Doc 3 Screens and Flows s4.2 | Planned | **Partly** | /settings/data-rights: export, delete with grace, requests; check sections for Correct my data, Withdraw consent list, Grievance contact. |
+| SCR-039 | Billing history: Members see invoices and receipts | Doc 3 Screens and Flows s4.2 | Planned | **Not started** | No billing history. |
+| SCR-040 | Interview calendar: Scheduling with invitations | Doc 3 Screens and Flows s4.2 | Proposed (later) | **Not started** | Proposed, later. |
+| SCR-041 | Integrations settings: ClickUp and n8n (OPEN-12) | Doc 3 Screens and Flows s4.2 | Planned | **Not started** | No integrations screen. |
+| SCR-042 | Public member profile: Not at launch; profiles stay private (PRD-052, OPEN-19) | Doc 3 Screens and Flows s4.2 | Deferred **\[REVIEW\]** | **N/A** | Deferred by the document. |
+| SCR-043 | Error pages (no access, not found, server error, maintenance): Recovery paths | Doc 3 Screens and Flows s4.2 | Planned | **Met** | No-access, not-found, error, maintenance pages with a reference code, no technical detail. |
+| SCR-044 | Hide from companies: List of companies the member blocks (PRD-050) | Doc 3 Screens and Flows s4.2 | Proposed **\[REVIEW\]** | **Not started** | No hide-from-companies (TASK-052). |
+| SCR-045 | How verification works: Public page with the criteria for each label (Document 1, 10.1) | Doc 3 Screens and Flows s4.2 | Proposed **\[REVIEW\]** | **Not started** | No How verification works page. |
+| SCR-046 | Community guidelines: The moderation rules and appeals route (Document 1, 10.4) | Doc 3 Screens and Flows s4.2 | Planned | **Met** | /forums/guidelines versioned, accepted before first post. |
+| SCR-D01 | Apply / Consent to share resume; fee declaration and permission / Both fee ticks required when a fee applies; blocked if required details are missing or the role is experienced-only | Doc 3 Screens and Flows s4.3 | Both fee ticks required when a fee applies; blocked if required details are missing or the role is experienced-only | **Not started** | No apply dialog. |
+| SCR-D02 | Add evidence / Certification or experience submission / Validation per PRD-013 | Doc 3 Screens and Flows s4.3 | Validation per PRD-013 | **Not started** | No add-evidence dialog. |
+| SCR-D03 | Evidence review / Two checks, decision, reason / PRD-014 | Doc 3 Screens and Flows s4.3 | PRD-014 | **Not started** | No evidence review dialog. |
+| SCR-D04 | Step-up confirmation / Reason and fresh code for sensitive actions / Lockout after repeated failures | Doc 3 Screens and Flows s4.3 | Lockout after repeated failures | **Not started** | No step-up dialog (TASK-009/044). |
+| SCR-D05 | Manage user / Reset link, MFA reset, sign out, role change, suspend / Every action audited; the user is notified | Doc 3 Screens and Flows s4.3 | Every action audited; the user is notified | **Partly** | Role and delete dialogs exist; no reset link, MFA reset, sign out, suspend. |
+| SCR-D06 | Checkout / Price, GST, payment, refund policy / Sandbox only; double payment prevented | Doc 3 Screens and Flows s4.3 | Sandbox only; double payment prevented | **Not started** | No checkout. |
+| SCR-D07 | Accept offer / Shows the exact fee; second confirmation / PRD-037 | Doc 3 Screens and Flows s4.3 | PRD-037 | **Not started** | No offer acceptance. |
+| SCR-D08 | Pause, close, reopen position / Reasons and dates / PRD-031 | Doc 3 Screens and Flows s4.3 | PRD-031 | **Not started** | No position pause/close. |
+| SCR-D09 | Schedule interview, record outcome / Round, interviewer, IST time / PRD-034 | Doc 3 Screens and Flows s4.3 | PRD-034 | **Not started** | No interview scheduling. |
+| SCR-D10 | Compare candidates / Side by side, up to 3 / Respects visibility | Doc 3 Screens and Flows s4.3 | Respects visibility | **Not started** | No candidate compare. |
+| SCR-D11 | Request a mentor, report, withdraw, decline / Reasons where required / Per PRD | Doc 3 Screens and Flows s4.3 | Per PRD | **Partly** | Report-a-post dialog exists; request mentor, withdraw, decline do not. |
+| SCR-D12 | Command palette / Search pages and actions by role / Keyboard first | Doc 3 Screens and Flows s4.3 | Keyboard first | **Met** | Command palette (Ctrl/Cmd K) by role. |
+
+### 5.5 WF workflows (Doc 3 section 6)
+
+| ID | Requirement (from the document) | Defined in | Doc status | Build status | Evidence and what is pending |
+| --- | --- | --- | --- | --- | --- |
+| WF-001 | Member: discovery to first value: Visitor reads Home and Fees, joins, verifies email, picks Fresher or Experienced, completes required details, reviews the parsed resume, sets consent, reaches the Dashboard, takes a first action | Doc 3 Screens and Flows s6 |  | **Partly** | Register, verify email, onboarding, resume, consent, dashboard exist. Missing: Home/Fees story, Fresher/Experienced, PRD-003 fields, first-action guidance. |
+| WF-002 | Evidence verification: Member adds evidence and confirms accuracy; skill shows Pending; reviewer ticks two checks and decides: Approve, Need more evidence, or Reject (reason of 10 or more characters); rejected evidence can be appealed once; approved evidence can be revoked and expires on its date | Doc 3 Screens and Flows s6 |  | **Not started** | Evidence verification not built. |
+| WF-003 | Assessment to verification (Planned): Discover, check eligibility, read instructions, attempt, submit, see the result; a pass creates an evidence record for review; the reviewer decision issues the badge or sends the member to practice | Doc 3 Screens and Flows s6 |  | **Partly** | Assessment attempt and result exist; no evidence record or badge. |
+| WF-004 | Lab practice: Open lab, work through observe, hypothesize, test, collect evidence, root cause, fix, explain, prevent; submit four parts; a reviewer scores four areas 0 to 4; the member can resubmit up to three attempts | Doc 3 Screens and Flows s6 |  | **Not started** | No lab practice workflow. |
+| WF-005 | Community question and moderation: Ask (mode, title, detail, sensitive-data confirmation); others answer and vote; the asker accepts one answer; anyone can report with a reason; a moderator dismisses or removes | Doc 3 Screens and Flows s6 |  | **Partly** | Ask, answer, accept, report, moderator remove with reason built; vote/follow partial. |
+| WF-006 | Recruitment, end to end: Recruiter drafts a position and submits it; reviewer publishes or requests changes; members apply; Admin screens and shortlists; a person forwards; the recruiter reviews with a scorecard, decides, schedules interviews, records an outcome, extends an offer; the member accepts or declines; the recruiter marks Joined | Doc 3 Screens and Flows s6 |  | **Not started** | No recruitment workflow. |
+| WF-007 | Fee consent and invoicing: Role shows the fee; apply with declaration and permission; accept the offer with the exact amount and a second confirmation; recruiter marks Joined; invoice created, due in 15 days; member pays through the checkout | Doc 3 Screens and Flows s6 |  | **Not started** | No fee consent or invoicing. |
+| WF-008 | Admin action with audit: Sign in with MFA; open the queue; choose an action; sensitive actions ask for a reason and a fresh code; the action runs | Doc 3 Screens and Flows s6 |  | **Partly** | Staff actions audited; MFA and step-up missing. |
+| WF-009 | Content publishing: Instructor drafts with required details; submits; reviewer publishes or requests changes with a reason; learners see it as Available; an Admin can unpublish | Doc 3 Screens and Flows s6 |  | **Partly** | Admin publishes resources/recordings/blogs; no Draft/In review states or reviewer flow. |
+| WF-010 | Paid service and refund: See the price and GST; pay; receive receipt and access; a refund needs a reason | Doc 3 Screens and Flows s6 |  | **Not started** | No paid services. |
+| WF-011 | Data rights and consent (Planned): Member views consents, withdraws one, exports data or requests erasure; the system confirms, completes within the policy period and logs it | Doc 3 Screens and Flows s6 |  | **Met** | View consents, withdraw, export, erase with grace and logging. |
+| WF-012 | Company onboarding (Planned): Recruiter signs up with a work email; enters company details; Admin reviews; approved companies can publish; the first position is always reviewed | Doc 3 Screens and Flows s6 |  | **Not started** | No company onboarding. |
+| WF-013 | Hide from companies (Proposed): Member adds company names; those companies stop seeing the profile in search and forwarded lists | Doc 3 Screens and Flows s6 |  | **Not started** | No hide from companies. |
+
+### 5.6 API capabilities (Doc 4 section 5)
+
+| ID | Requirement (from the document) | Defined in | Doc status | Build status | Evidence and what is pending |
+| --- | --- | --- | --- | --- | --- |
+| API-001 | Register (Public). Rules: Email format; rate limit; 18 or older | Doc 4 Delivery Plan s5 |  | **Met** | Register with email format, rate limit and 18+ confirmation. |
+| API-002 | Verify email code (Public). Rules: Expiry and attempt limit | Doc 4 Delivery Plan s5 |  | **Met** | 6-digit code verification with expiry, attempt lockout, resend cooldown. |
+| API-003 | Sign in (Public). Rules: Lockout; MFA for staff and recruiters | Doc 4 Delivery Plan s5 |  | **Partly** | Lockout and rate limit built; MFA for staff and recruiters missing. |
+| API-004 | Step-up for sensitive actions (Admin, SuperAdmin). Rules: Reason and fresh code; lockout after repeated failures | Doc 4 Delivery Plan s5 |  | **Not started** | No step-up. |
+| API-005 | Read and edit own profile (Member). Rules: Per-field rules; sensitive fields private | Doc 4 Delivery Plan s5 |  | **Partly** | Own profile read/edit with field policy; career and compensation fields missing. |
+| API-006 | Save required details (Member). Rules: PRD-003, PRD-005, PRD-006 | Doc 4 Delivery Plan s5 |  | **Partly** | Saves the onboarding items built; PRD-003 and PRD-005 fields missing (R1). |
+| API-007 | Upload and parse resume (Member). Rules: PDF, DOC, DOCX up to 5 MB; scan; parse in the background | Doc 4 Delivery Plan s5 |  | **Partly** | PDF and DOCX up to 5 MB, scan, background parse; DOC missing (R2). |
+| API-008 | Consent history and changes (Member). Rules: Append-only | Doc 4 Delivery Plan s5 |  | **Met** | Consent history and changes, append-only. |
+| API-009 | Export or erase my data (Member). Rules: One open request per kind | Doc 4 Delivery Plan s5 |  | **Met** | Export and erase requests, one open per kind. |
+| API-010 | List skills (Authenticated). Rules: Includes aliases | Doc 4 Delivery Plan s5 |  | **Met** | Skills list with aliases. |
+| API-011 | Add, merge, reject skills and suggestions (Admin). Rules: Unique name; retire blocked when in use | Doc 4 Delivery Plan s5 |  | **Met** | Add, merge, reject skills and suggestions with audit. |
+| API-012 | Course catalog with price and state (Member). Rules: Price shown before purchase | Doc 4 Delivery Plan s5 |  | **Not started** | No course catalog. |
+| API-013 | Enroll and record progress (Member). Rules: State model | Doc 4 Delivery Plan s5 |  | **Not started** | No enrollment. |
+| API-014 | Submit a lab (Member). Rules: Four parts; max 3 attempts | Doc 4 Delivery Plan s5 |  | **Not started** | No lab submit. |
+| API-015 | Submit evidence (Member). Rules: PRD-013 | Doc 4 Delivery Plan s5 |  | **Not started** | No evidence submit. |
+| API-016 | Reviewer queue for evidence (Admin). Rules: Filter by status | Doc 4 Delivery Plan s5 |  | **Not started** | No evidence queue. |
+| API-017 | Decide on evidence (approve, ask, reject, revoke) (Admin). Rules: Two checks to approve; reason otherwise; records policy version | Doc 4 Delivery Plan s5 |  | **Not started** | No evidence decisions. |
+| API-018 | Appeal a rejection (Member). Rules: Once, only from Rejected | Doc 4 Delivery Plan s5 |  | **Not started** | No appeals. |
+| API-019 | Review queue for labs (Mentor, Instructor, Admin). Rules: | Doc 4 Delivery Plan s5 |  | **Not started** | No lab review queue. |
+| API-020 | Score and decide a lab (Mentor, Instructor, Admin). Rules: Four scores 0 to 4; pass rule; feedback 10 or more characters | Doc 4 Delivery Plan s5 |  | **Not started** | No lab scoring. |
+| API-021 | List and ask questions (Member). Rules: Title 8, detail 20, sensitive-data confirmation | Doc 4 Delivery Plan s5 |  | **Met** | List and ask questions with title 8, detail 20, sensitive-data confirmation. |
+| API-022 | Answer and vote (Member). Rules: One vote per user | Doc 4 Delivery Plan s5 |  | **Partly** | Answer built; one vote per user exists as reply likes only. |
+| API-023 | Report a post (Member). Rules: Reason required | Doc 4 Delivery Plan s5 |  | **Met** | Report a post with a required reason. |
+| API-024 | Apply to a position (Member). Rules: Required details complete; experienced-only rule; fee declaration and permission; hidden companies respected | Doc 4 Delivery Plan s5 |  | **Not started** | No apply. |
+| API-025 | List published positions (Member). Rules: Fee and eligibility fields shown | Doc 4 Delivery Plan s5 |  | **Not started** | No positions list. |
+| API-026 | Create, submit, publish, pause, close, reopen position (Recruiter, Admin). Rules: State model; reasons and dates; company must be Approved | Doc 4 Delivery Plan s5 |  | **Not started** | No position lifecycle. |
+| API-027 | Screening and recruiter decisions (Admin, Recruiter). Rules: Reasons; forwarded only for recruiters | Doc 4 Delivery Plan s5 |  | **Not started** | No screening. |
+| API-028 | Schedule an interview (Recruiter). Rules: Future time; named interviewer | Doc 4 Delivery Plan s5 |  | **Not started** | No interviews. |
+| API-029 | Extend an offer (Recruiter). Rules: Future joining date; validity before joining | Doc 4 Delivery Plan s5 |  | **Not started** | No offers. |
+| API-030 | Accept or decline an offer (Member (own)). Rules: Fee confirmation on accept; reason on decline | Doc 4 Delivery Plan s5 |  | **Not started** | No offer acceptance. |
+| API-031 | Forward to a company (Admin). Rules: A person confirms; consent present | Doc 4 Delivery Plan s5 |  | **Not started** | No forwarding. |
+| API-032 | Withdraw an application (Member (own)). Rules: Reason; not after Joined | Doc 4 Delivery Plan s5 |  | **Not started** | No withdrawal. |
+| API-033 | Start checkout (Member). Rules: Safe to repeat; price from the server | Doc 4 Delivery Plan s5 |  | **Not started** | No checkout. |
+| API-034 | Receive payment events (Provider). Rules: Verified; handled once | Doc 4 Delivery Plan s5 |  | **Not started** | No payment events. |
+| API-035 | Request a refund (Admin). Rules: Reason | Doc 4 Delivery Plan s5 |  | **Not started** | No refunds. |
+| API-036 | Approve a refund (SuperAdmin). Rules: Not the requester | Doc 4 Delivery Plan s5 |  | **Not started** | No refund approval. |
+| API-037 | Invoices and receipts (Member). Rules: | Doc 4 Delivery Plan s5 |  | **Not started** | No invoices. |
+| API-038 | Notification inbox (Member). Rules: | Doc 4 Delivery Plan s5 |  | **Met** | Notification inbox (paged, unread count). |
+| API-039 | Notification preferences (Member). Rules: Opt-in for WhatsApp | Doc 4 Delivery Plan s5 |  | **Met** | Preferences with WhatsApp opt-in and quiet hours. |
+| API-040 | User actions (reset link, MFA reset, sign out, suspend, role change) (SuperAdmin). Rules: Step-up; no temporary password for admins; audit | Doc 4 Delivery Plan s5 |  | **Partly** | Role change and delete exist; reset link, MFA reset, sign out, suspend and step-up missing. |
+| API-041 | Role matrix (SuperAdmin). Rules: SuperAdmin column fixed | Doc 4 Delivery Plan s5 |  | **Not started** | No role matrix API. |
+| API-042 | Visibility and AI policy (SuperAdmin). Rules: Locked rows stay locked | Doc 4 Delivery Plan s5 |  | **Not started** | No visibility or AI policy API. |
+| API-043 | Security settings (SuperAdmin). Rules: Range checks | Doc 4 Delivery Plan s5 |  | **Not started** | No security settings API. |
+| API-044 | Audit viewer (Admin). Rules: Read only | Doc 4 Delivery Plan s5 |  | **Met** | Audit viewer (admin logs), read-only. |
+| API-045 | Funnel analytics (Admin). Rules: Segment filter; no personal data in events | Doc 4 Delivery Plan s5 |  | **Not started** | Counts only; no funnel. |
+| API-046 | Author and review content (Instructor, Admin). Rules: Required metadata | Doc 4 Delivery Plan s5 |  | **Partly** | Admin authoring of resources, recordings, blogs; required metadata and review states missing. |
+| API-047 | Draft a position from pasted text (Recruiter). Rules: Draft only; labelled; review gate | Doc 4 Delivery Plan s5 |  | **Not started** | No AI drafting. |
+| API-048 | Public fees data (Public). Rules: Cached | Doc 4 Delivery Plan s5 |  | **Not started** | No public fees data. |
+| API-049 | Mentoring requests (Member, Mentor). Rules: Reason on decline | Doc 4 Delivery Plan s5 |  | **Not started** | No mentoring. |
+| API-050 | Feature switches (SuperAdmin). Rules: Audited | Doc 4 Delivery Plan s5 |  | **Partly** | Feature switches with audit and reason; SuperAdmin-only restriction and 'locked rows' not verified. |
+| API-051 | Company onboarding and review (Recruiter, Admin). Rules: Free email domains held; first position reviewed | Doc 4 Delivery Plan s5 |  | **Not started** | No company onboarding. |
+| API-052 | Assessment attempts (start, autosave, submit, result) (Member). Rules: One active attempt; limits and gap enforced; resume with remaining time | Doc 4 Delivery Plan s5 |  | **Partly** | Start (resumes a running attempt), submit, limits and gap, server deadline; no autosave, no per-answer save. |
+| API-053 | Manage hidden companies (Member). Rules: Up to 20; matching by name and domain | Doc 4 Delivery Plan s5 |  | **Not started** | No hidden companies. |
+
+### 5.7 SEC security requirements (Doc 4 section 6)
+
+| ID | Requirement (from the document) | Defined in | Doc status | Build status | Evidence and what is pending |
+| --- | --- | --- | --- | --- | --- |
+| SEC-01 | Every page, request and action checks who is asking and what they may do on the server; hidden screens are not protection | Doc 4 Delivery Plan s6 |  | **Met** | Permission matrix test on every route (TEST-005/006). |
+| SEC-02 | Date of birth, compensation, contact details and recruiter notes are protected at field level and shown only as DEC-015 allows | Doc 4 Delivery Plan s6 |  | **Partly** | Field policy covers date of birth and private profile fields; compensation, contact details and notes do not exist yet. |
+| SEC-03 | Resumes, certificates and evidence are private; uploads are scanned; links are short-lived; every open is logged | Doc 4 Delivery Plan s6 |  | **Partly** | Private files, signed links, access log; signature scan always, ClamAV optional and unconfigured; private bucket not created. |
+| SEC-04 | Admin security baseline (DEC-020): required MFA, passkeys preferred, no SMS, no temporary passwords, step-up, lockout, break-glass, access reviews | Doc 4 Delivery Plan s6 |  | **Not met** | MFA, step-up, break-glass, access reviews not built (TASK-044). |
+| SEC-05 | Session limits: members 30 days idle; staff 30 minutes idle and 8 hours absolute | Doc 4 Delivery Plan s6 |  | **Met** | Members 30 days idle; staff 30 min idle and 8 h absolute. |
+| SEC-06 | Rate limits and bot protection on sign-in, codes, uploads and search | Doc 4 Delivery Plan s6 |  | **Partly** | Sign-in, codes lockouts and Turnstile support built; Turnstile keys not set; limits on uploads and search not verified. |
+| SEC-07 | Input is validated and output encoded; errors use one safe shape; standard security headers are set | Doc 4 Delivery Plan s6 |  | **Partly** | Validation and one error shape done; CSP still report-only. |
+| SEC-08 | The audit log is append-only and complete for staff actions | Doc 4 Delivery Plan s6 |  | **Met** | Append-only via database trigger; coverage test. Complete for existing features. |
+| SEC-09 | Consent, export, erasure and retention follow DPDP and Document 1 section 10.7; breach response is written and rehearsed | Doc 4 Delivery Plan s6 |  | **Partly** | Consent, export, erasure, retention built; breach response written, not rehearsed; counsel review pending. |
+| SEC-10 | Payments use hosted checkout; provider events are verified and handled once; refunds follow PRD-039 | Doc 4 Delivery Plan s6 |  | **Not started** | No payments. |
+| SEC-11 | AI follows DEC-019: no path to forbidden actions; drafts are labelled and reviewed | Doc 4 Delivery Plan s6 |  | **Not started** | No AI. |
+| SEC-12 | Secrets stay out of the repository; environments are separate; dependencies are updated and scanned; supported framework versions are confirmed (DEV-01) | Doc 4 Delivery Plan s6 |  | **Partly** | Secret scan blocking, audit gate blocking, local-only tests; no staging environment, framework versions answered in Doc 02. |
+| SEC-13 | A one-page threat model and a data map (what personal data, where, why, who can see it) exist before Release 1 | Doc 4 Delivery Plan s6 |  | **Partly** | Threat model and data map drafted (Doc 10); awaiting approval. |
+
+### 5.8 OPS operations requirements (Doc 4 section 6)
+
+| ID | Requirement (from the document) | Defined in | Doc status | Build status | Evidence and what is pending |
+| --- | --- | --- | --- | --- | --- |
+| OPS-01 | Backups exist and a restore has been tried and timed | Doc 4 Delivery Plan s6 |  | **Not met** | Backup and restore-drill scripts proven on the local database only; no backup of the live database and no restore on staging (TASK-004 blocked). |
+| OPS-02 | Errors, slow requests and failed background work raise alerts to a named owner | Doc 4 Delivery Plan s6 |  | **Partly** | Alert webhook and uptime probe built; no named owners; workflows never run on GitHub. |
+| OPS-03 | A written incident process: who decides, who is told, how members are informed | Doc 4 Delivery Plan s6 |  | **Partly** | docs/ops/incident-process.md written; owners are placeholders; not rehearsed. |
+
+### 5.9 DB data entities (Doc 4 section 4)
+
+| ID | Requirement (from the document) | Defined in | Doc status | Build status | Evidence and what is pending |
+| --- | --- | --- | --- | --- | --- |
+| DB-001 | User: Account. One per person; email unique and verified | Doc 4 Delivery Plan s4 |  | **Met** | User with unique verified email. |
+| DB-002 | Role and permission: Additive roles with permissions. One user, many roles; company-scoped roles for recruiters; changes audited | Doc 4 Delivery Plan s4 |  | **Partly** | Additive roles and permissions; company-scoped roles missing. |
+| DB-003 | Candidate profile: Reusable identity. One per user; date of birth shows 18 or older; DOB, CTC and contact details protected at field level | Doc 4 Delivery Plan s4 |  | **Partly** | Profile fields with DOB protected; career, CTC and contact fields incomplete. |
+| DB-004 | Consent: Consent history. Append-only; purpose, granted or withdrawn, time, notice version | Doc 4 Delivery Plan s4 |  | **Met** | ConsentPolicy, ConsentRecord append-only. |
+| DB-005 | Resume file: Private files. Owner and permitted viewers only; scan result; size and type limits | Doc 4 Delivery Plan s4 |  | **Met** | Resume and StoredFile with scan result and limits. |
+| DB-006 | Skill and alias: Taxonomy. Name unique ignoring case; retire blocked when in use | Doc 4 Delivery Plan s4 |  | **Met** | Skill and SkillAlias. |
+| DB-007 | Skill suggestion: Automatic suggestions. Sightings count; merge creates an alias | Doc 4 Delivery Plan s4 |  | **Met** | SkillSuggestion with sightings. |
+| DB-008 | Profile skill: A claimed skill. One per profile and skill | Doc 4 Delivery Plan s4 |  | **Met** | MemberSkill. |
+| DB-009 | Evidence and evidence event: Verification requests and history. Many per skill; events append-only; records who, when, reason, policy version | Doc 4 Delivery Plan s4 |  | **Not started** | No evidence or evidence events. |
+| DB-010 | Course, lesson, enrollment, progress: Learning. One enrollment per user and course; price in whole paise | Doc 4 Delivery Plan s4 |  | **Not started** | No courses or enrollment. |
+| DB-011 | Lab, submission, review: Practice. Max 3 attempts per user and lab; four scores 0 to 4 | Doc 4 Delivery Plan s4 |  | **Not started** | No labs. |
+| DB-012 | Assessment, attempt, result: Proof. Version recorded; attempts and retake gap enforced; answers autosaved | Doc 4 Delivery Plan s4 |  | **Partly** | Quiz, QuizAttempt, Certificate; no version, no per-answer autosave, no verification result link. |
+| DB-013 | Thread, post, vote, follow, report: Community. One accepted answer per thread; soft delete with audit | Doc 4 Delivery Plan s4 |  | **Partly** | ForumThread, ForumReply, ForumReplyLike, ForumReport; no follow. |
+| DB-014 | Mentoring request: Mentoring. Decline needs a reason | Doc 4 Delivery Plan s4 |  | **Not started** | No mentoring requests. |
+| DB-015 | Company: Employer. Status Pending, Approved, Changes requested, Suspended; reviewer recorded | Doc 4 Delivery Plan s4 |  | **Not started** | No company. |
+| DB-016 | Position and position event: Hiring need. Belongs to a company; event history append-only; vacancies filled tracked | Doc 4 Delivery Plan s4 |  | **Not started** | No position. |
+| DB-017 | Application and status history: Candidate to job. Unique per profile and position; history append-only | Doc 4 Delivery Plan s4 |  | **Not started** | No application. |
+| DB-018 | Feedback and scorecard: Recruiter reviews. Reason required for On hold and Rejected | Doc 4 Delivery Plan s4 |  | **Not started** | No scorecard. |
+| DB-019 | Interview: Scheduling. Future time stored in UTC, shown in IST | Doc 4 Delivery Plan s4 |  | **Not started** | No interview. |
+| DB-020 | Offer: Offer. One active offer per application | Doc 4 Delivery Plan s4 |  | **Not started** | No offer. |
+| DB-021 | Order, payment, invoice, refund: Billing. Money in whole paise; provider events handled once; GST recorded | Doc 4 Delivery Plan s4 |  | **Not started** | No order, payment, invoice or refund. |
+| DB-022 | Fee policy and fee consent: Placement fee. Percentage 0.1 to 5; consent immutable | Doc 4 Delivery Plan s4 |  | **Not started** | No fee policy or consent. |
+| DB-023 | Visibility policy, AI policy, security settings: Policies. Only a SuperAdmin writes; versioned | Doc 4 Delivery Plan s4 |  | **Partly** | FeatureFlag and SiteSettings; visibility and AI policy rows missing. |
+| DB-024 | Notification, preference, delivery: Messaging. Opt-in for WhatsApp; delivery logged | Doc 4 Delivery Plan s4 |  | **Met** | Notification, preference, settings, delivery, change log. |
+| DB-025 | Audit event: Audit. Append-only; no update or delete | Doc 4 Delivery Plan s4 |  | **Met** | AdminActivityLog append-only. |
+| DB-026 | Outbox event and job: Background work. Written with the change that caused it | Doc 4 Delivery Plan s4 |  | **Partly** | BullMQ jobs with idempotency; no transactional outbox. |
+| DB-027 | Content: Authored content. Required metadata; archived, not deleted | Doc 4 Delivery Plan s4 |  | **Partly** | BlogPost, Resource, Recording; required metadata and states missing. |
+| DB-028 | Data request: Export and erasure. Tracked to completion | Doc 4 Delivery Plan s4 |  | **Met** | DataRequest. |
+| DB-029 | Blocked company: Hide from companies (PRD-050). Up to 20 per member; matched by name and domain | Doc 4 Delivery Plan s4 |  | **Not started** | No blocked companies. |
+| DB-030 | Guideline acceptance: Community rules (PRD-054). Time and version of the guidelines accepted | Doc 4 Delivery Plan s4 |  | **Met** | ForumGuidelineAcceptance. |
+
+### 5.10 TEST acceptance tests (Doc 4 section 9)
+
+| ID | Requirement (from the document) | Defined in | Doc status | Build status | Evidence and what is pending |
+| --- | --- | --- | --- | --- | --- |
+| TEST-001 | Registration validation: email format, 18 or older, LinkedIn and WhatsApp formats | Doc 4 Delivery Plan s9 |  | **Partly** | Email format, 18+, WhatsApp covered; LinkedIn format not (PRD-005 missing). |
+| TEST-002 | Email code expiry, attempt limit and resend limits | Doc 4 Delivery Plan s9 |  | **Met** | Email code expiry, attempt limit, resend limits tested. |
+| TEST-003 | Applying is blocked until required details are complete, and the missing items are listed | Doc 4 Delivery Plan s9 |  | **Not met** | No apply flow; onboarding lists missing items, but not the PRD-003 set. |
+| TEST-004 | Resume upload types and size; parsed values reviewed; a parse failure still allows manual entry | Doc 4 Delivery Plan s9 |  | **Partly** | Resume types, size, review and fallback tested; DOC not covered. |
+| TEST-005 | Every route and action denies an unauthenticated caller | Doc 4 Delivery Plan s9 |  | **Met** | Permission matrix e2e. |
+| TEST-006 | Each role can do only what the role matrix allows, checked on the server | Doc 4 Delivery Plan s9 |  | **Met** | Permission matrix e2e by role. |
+| TEST-007 | Session limits for members and staff | Doc 4 Delivery Plan s9 |  | **Met** | Sessions e2e. |
+| TEST-008 | Audit entries exist for every staff action and cannot be edited | Doc 4 Delivery Plan s9 |  | **Met** | Audit log and coverage e2e. |
+| TEST-009 | Background jobs retry without duplicating; environments are separate; alerts fire; pipeline blocks on failure | Doc 4 Delivery Plan s9 |  | **Partly** | Queues e2e and migration rehearsal pass; staging separation and alert delivery not proven. |
+| TEST-010 | A backup restore on staging succeeds within the recorded time | Doc 4 Delivery Plan s9 |  | **Not met** | No restore on staging; only a local drill. |
+| TEST-011 | Invalid input gives field errors in one shape; security headers present; no stack traces shown | Doc 4 Delivery Plan s9 |  | **Partly** | Error-format e2e and headers; CSP report-only. |
+| TEST-012 | Private files: direct upload, scan, link expiry, opens logged, other users refused | Doc 4 Delivery Plan s9 |  | **Met** | Private files e2e. |
+| TEST-013 | Rate limits hold on sign-in, codes, uploads and search | Doc 4 Delivery Plan s9 |  | **Partly** | Lockout and captcha tests; upload and search limits not verified. |
+| TEST-014 | Consent is stored with a time; withdrawal takes effect | Doc 4 Delivery Plan s9 |  | **Met** | Consent e2e. |
+| TEST-015 | Taxonomy: suggestions merge at the threshold; retire is blocked when in use | Doc 4 Delivery Plan s9 |  | **Met** | Skills e2e (merge threshold; retire-when-in-use not verified). |
+| TEST-016 | Evidence approval needs two checks, otherwise refused | Doc 4 Delivery Plan s9 |  | **Not started** | Evidence not built. |
+| TEST-017 | Rejection needs a reason; one appeal; revoke; expiry removes the label | Doc 4 Delivery Plan s9 |  | **Not started** | Evidence not built. |
+| TEST-018 | A lab pass needs every area at 2 or more and an average of 2.5; at most 3 attempts | Doc 4 Delivery Plan s9 |  | **Not started** | Labs not built. |
+| TEST-019 | Learning states and allowed moves | Doc 4 Delivery Plan s9 |  | **Not started** | Learning states not built. |
+| TEST-020 | Content publishing needs required details and review; unpublish hides it | Doc 4 Delivery Plan s9 |  | **Not started** | Content publishing flow not built. |
+| TEST-021 | Apply needs both fee ticks when a fee applies; consent stored; experienced-only blocks freshers | Doc 4 Delivery Plan s9 |  | **Not started** | Apply not built. |
+| TEST-022 | A position cannot reopen without a future deadline and more openings than filled | Doc 4 Delivery Plan s9 |  | **Not started** | Positions not built. |
+| TEST-023 | On hold and Rejected need a reason; On hold needs a revisit date | Doc 4 Delivery Plan s9 |  | **Not started** | Recruiter review not built. |
+| TEST-024 | Interview needs a future time and a named interviewer; the candidate is notified and reminded | Doc 4 Delivery Plan s9 |  | **Not started** | Interviews not built. |
+| TEST-025 | Recruiters see only forwarded candidates and allowed fields; date of birth never shown | Doc 4 Delivery Plan s9 |  | **Not started** | Recruiter visibility not built. |
+| TEST-026 | Offer needs a future joining date and a validity date; accept and decline update the filled count | Doc 4 Delivery Plan s9 |  | **Not started** | Offers not built. |
+| TEST-027 | Invalid application state moves are rejected and history is kept | Doc 4 Delivery Plan s9 |  | **Not started** | Applications not built. |
+| TEST-028 | A fee invoice appears only after Joined and never after a decline or withdrawal | Doc 4 Delivery Plan s9 |  | **Not started** | Fee invoices not built. |
+| TEST-029 | Accepting an offer shows the exact fee and needs a second confirmation | Doc 4 Delivery Plan s9 |  | **Not started** | Offer acceptance not built. |
+| TEST-030 | Checkout price comes from the server; a repeated request does not charge twice; provider events handled once | Doc 4 Delivery Plan s9 |  | **Not started** | Checkout not built. |
+| TEST-031 | A refund needs a reason; an Admin's refund needs SuperAdmin approval; nobody approves their own | Doc 4 Delivery Plan s9 |  | **Not started** | Refunds not built. |
+| TEST-032 | Notifications respect preferences, quiet hours and opt-in; critical events pass | Doc 4 Delivery Plan s9 |  | **Met** | Notification dispatch e2e: preferences, quiet hours, opt-in, critical pass. |
+| TEST-033 | Visibility and AI policy changes are SuperAdmin only, audited, and locked rows stay locked | Doc 4 Delivery Plan s9 |  | **Partly** | Feature flags e2e covers audit and permission; visibility and AI policy parts absent. |
+| TEST-034 | Date of birth, compensation, contact details and notes are returned only to allowed roles and stages; profiles are private by default | Doc 4 Delivery Plan s9 |  | **Met** | Field-protection e2e; profiles private by default. |
+| TEST-035 | AI has no path to forbidden actions; drafts are labelled | Doc 4 Delivery Plan s9 |  | **Not started** | No AI. |
+| TEST-036 | Keyboard-only journeys, contrast, focus and a real screen-reader pass on onboarding, apply, assessment, verification and recruiter review | Doc 4 Delivery Plan s9 |  | **Partly** | axe automation only; keyboard-only and screen-reader journeys not done. |
+| TEST-037 | Key flows work at 320, 768 and 1024 px and at 200% zoom with no sideways scrolling | Doc 4 Delivery Plan s9 |  | **Partly** | 375 px checked; 320, 768, 1024 and 200% zoom not systematically tested. |
+| TEST-038 | Step-up locks out after repeated wrong codes | Doc 4 Delivery Plan s9 |  | **Not started** | No step-up. |
+| TEST-039 | Staff MFA is required; no SMS; no temporary passwords | Doc 4 Delivery Plan s9 |  | **Not started** | No staff MFA. |
+| TEST-040 | Security settings reject out-of-range values | Doc 4 Delivery Plan s9 |  | **Not started** | No security settings. |
+| TEST-041 | Export and erasure complete within the policy period and are logged | Doc 4 Delivery Plan s9 |  | **Met** | Data export and erasure e2e. |
+| TEST-042 | Analytics events fire once and carry no personal data | Doc 4 Delivery Plan s9 |  | **Not started** | No analytics events. |
+| TEST-043 | Rollout rehearsal: counts and relationships match; rollback works | Doc 4 Delivery Plan s9 |  | **Not started** | No rollout rehearsal. |
+| TEST-044 | Public trust pages exist, match the agreed wording, and are linked from badges and post forms; private pages are not indexed | Doc 4 Delivery Plan s9 |  | **Not started** | No public trust pages beyond guidelines. |
+| TEST-045 | The language switch persists and layouts survive longer text | Doc 4 Delivery Plan s9 |  | **Not started** | No language switch. |
+| TEST-046 | A hidden company never sees the profile in search or in forwarded lists | Doc 4 Delivery Plan s9 |  | **Not started** | No hide from companies. |
+| TEST-047 | A recruiter is reminded after 10 working days without an update; the candidate sees the last update date | Doc 4 Delivery Plan s9 |  | **Not started** | No reminders. |
+| TEST-048 | A company that is not approved cannot publish; the first position is reviewed | Doc 4 Delivery Plan s9 |  | **Not started** | No company onboarding. |
+| TEST-049 | Assessment autosave, resume with remaining time, attempt limits and retake gap | Doc 4 Delivery Plan s9 |  | **Partly** | Quiz-integrity e2e covers limits, deadline, gap; autosave and resume-with-remaining-time per answer not covered. |
+| TEST-050 | Guidelines accepted before the first post; moderation actions need a reason; appeals go to a different admin | Doc 4 Delivery Plan s9 |  | **Partly** | Community Q&A e2e covers accept, report, reasons; appeals not built. |
+
+### 5.11 OPEN questions (Doc 1 section 10)
+
+| ID | Requirement (from the document) | Defined in | Doc status | Build status | Evidence and what is pending |
+| --- | --- | --- | --- | --- | --- |
+| OPEN-01 | Primary action color; progress color. Recommended: Forest green for primary actions; progress uses the active module's accent; blue only for Recruitment | Doc 1 Product Guide s10 |  | **Decision pending** | Assumed: forest primary, module accent for progress (the document's recommendation). Unblocks: M2 sign-off. |
+| OPEN-02 | Logotype typeface. Recommended: Use the name in Inter semibold now; commission one logotype later and keep it separate from the UI font | Doc 1 Product Guide s10 |  | **Decision pending** | Not applied: product shows the 1.x image logo on a dark tile; document recommends the name in Inter semibold until a logotype exists. |
+| OPEN-03 | PP Verified versus Assessment Verified. Recommended: See 10.1 | Doc 1 Product Guide s10 |  | **Decision pending** | Definitions in 10.1 are the recommendation; nothing built (M5). |
+| OPEN-04 | Notification channels, frequency, quiet hours. Recommended: See 10.3 | Doc 1 Product Guide s10 |  | **Decision pending** | Recommended values built into the notification service (quiet hours, cap, critical events). |
+| OPEN-05 | Assessment rules. Recommended: See 10.2 | Doc 1 Product Guide s10 |  | **Decision pending** | Partly applied: attempts 3, pass mark 70. Not applied: 90-day window, 7-day gap, 24-month validity, honesty tick. |
+| OPEN-06 | Data retention. Recommended: See 10.7 | Doc 1 Product Guide s10 |  | **Decision pending** | Retention schedule built with the recommended values; counsel to confirm. |
+| OPEN-07 | Placement fee legal review and safeguards. Recommended: See 10.5 | Doc 1 Product Guide s10 |  | **Decision pending** | Fee not built; safeguards in 10.5 wait for counsel. |
+| OPEN-08 | Payment provider and GST invoicing. Recommended: Evaluate Razorpay first, with Cashfree as the comparison; hosted checkout; GST-inclusive prices shown | Doc 1 Product Guide s10 |  | **Decision pending** | No payment provider chosen. |
+| OPEN-09 | Prices. Recommended: The owner sets them; recommended method in 10.8 | Doc 1 Product Guide s10 |  | **Decision pending** | No prices. |
+| OPEN-10 | Company onboarding and verification. Recommended: See 10.6 | Doc 1 Product Guide s10 |  | **Decision pending** | Company onboarding not built. |
+| OPEN-11 | Hiring-manager role. Recommended: Add a review-only Hiring manager role after the first company pilots; not in Release 1 | Doc 1 Product Guide s10 |  | **Decision pending** | Not built (after pilots). |
+| OPEN-12 | ClickUp and n8n scope. Recommended: Decide after the audit; mirror IDs and statuses only; no resumes, contact details or compensation in ClickUp; application database stays the source of truth | Doc 1 Product Guide s10 |  | **Decision pending** | Integrations not started. |
+| OPEN-13 | Authentication policy. Recommended: See 10.9 | Doc 1 Product Guide s10 |  | **Decision pending** | Decision record drafted (Doc 09) awaiting approval; password rules still 1.x. |
+| OPEN-14 | Moderation policy and appeals. Recommended: See 10.4 | Doc 1 Product Guide s10 |  | **Decision pending** | Guidelines built from 10.4 rules; graded actions and SLAs not enforced. |
+| OPEN-15 | Which routes and screens exist today. Recommended: A developer task, not a product decision (Document 4, TASK-001) | Doc 1 Product Guide s10 |  | **Answered** | Route and screen inventory exists (Docs 02, 11); TASK-001 review pending. |
+| OPEN-16 | Analytics provider and events. Recommended: Keep the current tool; adopt the events in section 4; no personal data in events; ask consent for non-essential tracking | Doc 1 Product Guide s10 |  | **Decision pending** | No analytics events yet. |
+| OPEN-17 | Referral and reactivation programs. Recommended: Do not build before launch; test later with rewards after a referred member completes a real action, with caps | Doc 1 Product Guide s10 |  | **Decision pending** | Recommendation: do not build before launch. |
+| OPEN-18 | Sender identity and WhatsApp provider. Recommended: Use a dedicated sending domain with email authentication; keep transactional and marketing streams apart; set up a WhatsApp Business account with approved templates now because approvals take time | Doc 1 Product Guide s10 |  | **Decision pending** | Sender domain and WhatsApp provider not set; WhatsApp records skipped:no_provider. |
+| OPEN-19 | Profile visibility default and public profiles. Recommended: Private by default; visible to staff and, after forwarding, to the recruiter; no public profile or search-engine indexing at launch (PRD-052) | Doc 1 Product Guide s10 |  | **Decision pending** | Built as recommended: private by default, no public profile. |
+| OPEN-20 | Minimum age. Recommended: 18 or older at registration, checked from date of birth (PRD-004) | Doc 1 Product Guide s10 |  | **Decision pending** | Built as recommended: 18 or older, attestation; counsel to confirm. |
+| OPEN-21 | Candidate protections. Recommended: Adopt PRD-050 (hide from named companies), PRD-051 (response reminders) and PRD-053 (status and feedback) | Doc 1 Product Guide s10 |  | **Decision pending** | Not built (M6). |
+
+### 5.12 RISK register (Doc 1 section 11)
+
+| ID | Requirement (from the document) | Defined in | Doc status | Build status | Evidence and what is pending |
+| --- | --- | --- | --- | --- | --- |
+| RISK-01 | The production system differs from every assumption here (impact High, likelihood High). Mitigation: Repository audit before any build task | Doc 1 Product Guide s11 |  | **Partly** | Audit done (Docs 02, 04, 11); second review and production comparison pending. |
+| RISK-02 | DPDP duties (main phase about 14 May 2027) are missed (impact High, likelihood Medium). Mitigation: Consent, export, erasure and breach process in the first releases; counsel review | Doc 1 Product Guide s11 |  | **Partly** | Consent, export, erasure in; breach process and counsel review pending. |
+| RISK-03 | The candidate-paid fee is restricted in some regions or draws complaints (impact High, likelihood Medium). Mitigation: Safeguards in 10.5; per-region switch; counsel review | Doc 1 Product Guide s11 |  | **Not started** | Fee not built. |
+| RISK-04 | Permissions that exist only on screen expose data (impact High, likelihood Unknown). Mitigation: Audit; server checks on every route before new modules | Doc 1 Product Guide s11 |  | **Partly** | Permission matrix passes; field policy; new modules checked as built. |
+| RISK-05 | The move disrupts the 2,000 existing members (impact High, likelihood Medium). Mitigation: Additive changes, feature flags, staged rollout, tested rollback | Doc 1 Product Guide s11 |  | **Not started** | No staged rollout rehearsal (TASK-049). |
+| RISK-06 | Hosting and database plan limits constrain growth (impact Medium, likelihood Medium). Mitigation: Review plans early; restore drill | Doc 1 Product Guide s11 |  | **Partly** | Free-tier limits documented; restore drill not done. |
+| RISK-07 | AI features add bias or errors to hiring (impact High, likelihood Medium). Mitigation: Draft-only policy; evaluation sets; audit trail | Doc 1 Product Guide s11 |  | **Not started** | No AI. |
+| RISK-08 | Scope grows faster than the team (impact High, likelihood High). Mitigation: Fixed release order; exit criteria; feature flags | Doc 1 Product Guide s11 |  | **Partly** | Fixed order and flags used; scope is large for one developer. |
+| RISK-09 | Private documents (resumes, certificates) are exposed (impact High, likelihood Medium). Mitigation: Private storage, short-lived links, access logging, role tests | Doc 1 Product Guide s11 |  | **Partly** | Private pipeline in; bucket and real scanner pending. |
+| RISK-10 | Accessibility is untested with real assistive technology (impact Medium, likelihood High). Mitigation: Screen-reader and device checks each release | Doc 1 Product Guide s11 |  | **Partly** | Automation clean; human pass pending. |
+| RISK-11 | Lab environments are costly or insecure (impact High, likelihood High). Mitigation: Written scenarios first; pilot small; cost caps | Doc 1 Product Guide s11 |  | **Not started** | No lab runtime. |
+| RISK-12 | Documents drift from the product (impact Medium, likelihood High). Mitigation: Update this decision register first; review documents with every release | Doc 1 Product Guide s11 |  | **Partly** | Tracker and Doc 15 keep it current; decision register changes not yet fed back to the documents. |
+
+### 5.13 DEV developer questions (Doc 4 section 3)
+
+| ID | Requirement (from the document) | Defined in | Doc status | Build status | Evidence and what is pending |
+| --- | --- | --- | --- | --- | --- |
+| DEV-01 | Which framework versions run in production, are they supported, and are security updates applied; what kind of Next.js routing is used | Doc 4 Delivery Plan s3 |  | **Answered** | Recorded in Doc 02 s6, Doc 04, Docs 09 to 12; awaiting a second engineer's review (TASK-001). |
+| DEV-02 | What runs on Vercel and what on Render (web app, backend, background work, scheduled jobs) | Doc 4 Delivery Plan s3 |  | **Answered** | Recorded in Doc 02 s6, Doc 04, Docs 09 to 12; awaiting a second engineer's review (TASK-001). |
+| DEV-03 | Does the browser talk to the database directly, or only through the backend | Doc 4 Delivery Plan s3 |  | **Answered** | Recorded in Doc 02 s6, Doc 04, Docs 09 to 12; awaiting a second engineer's review (TASK-001). |
+| DEV-04 | Where are permissions enforced today: screens, backend, database | Doc 4 Delivery Plan s3 |  | **Answered** | Recorded in Doc 02 s6, Doc 04, Docs 09 to 12; awaiting a second engineer's review (TASK-001). |
+| DEV-05 | How do sign-in and sessions work today | Doc 4 Delivery Plan s3 |  | **Answered** | Recorded in Doc 02 s6, Doc 04, Docs 09 to 12; awaiting a second engineer's review (TASK-001). |
+| DEV-06 | What does Redis hold (cache, sessions, limits, queues) | Doc 4 Delivery Plan s3 |  | **Answered** | Recorded in Doc 02 s6, Doc 04, Docs 09 to 12; awaiting a second engineer's review (TASK-001). |
+| DEV-07 | Where do resumes and certificates live and who can open them | Doc 4 Delivery Plan s3 |  | **Answered** | Recorded in Doc 02 s6, Doc 04, Docs 09 to 12; awaiting a second engineer's review (TASK-001). |
+| DEV-08 | Which providers are already connected (email, WhatsApp, payments, analytics, ClickUp, n8n, error tracking) | Doc 4 Delivery Plan s3 |  | **Answered** | Recorded in Doc 02 s6, Doc 04, Docs 09 to 12; awaiting a second engineer's review (TASK-001). |
+| DEV-09 | What tests, build checks and monitoring exist | Doc 4 Delivery Plan s3 |  | **Answered** | Recorded in Doc 02 s6, Doc 04, Docs 09 to 12; awaiting a second engineer's review (TASK-001). |
+| DEV-10 | What backups exist, how long a restore takes, and which plan limits apply | Doc 4 Delivery Plan s3 |  | **Partly** | Backups and plan limits documented; restore time not measured (TASK-004 blocked). |
+
+### 5.14 CON contradictions (Doc 1 section 9.1)
+
+| ID | Requirement (from the document) | Defined in | Doc status | Build status | Evidence and what is pending |
+| --- | --- | --- | --- | --- | --- |
+| CON-02 | Moodboard v2 and Card System v1 versus Signal Grove tokens. Resolution: Signal Grove; old files are reference only | Doc 1 Product Guide s9.1 |  | **Answered** | Resolved in Document 1 section 9.1; the build follows the resolution. |
+| CON-03 | Instrument Sans, Neue Montreal, Therilo, Goodly versus Inter. Resolution: Inter in the product; logotype open (OPEN-02) | Doc 1 Product Guide s9.1 |  | **Answered** | Resolved in Document 1 section 9.1; the build follows the resolution. |
+| CON-04 | Jobs orange and Payments teal versus recruitment blue and Payments plum. Resolution: Latest decisions apply (DEC-005) | Doc 1 Product Guide s9.1 |  | **Answered** | Resolved in Document 1 section 9.1; the build follows the resolution. |
+| CON-05 | Information indigo equals Learning indigo. Resolution: Slate for Information (DEC-006) | Doc 1 Product Guide s9.1 |  | **Answered** | Resolved in Document 1 section 9.1; the build follows the resolution. |
+| CON-06 | Forest versus blue primary actions; teal progress. Resolution: Open (OPEN-01), recommendation in section 10 | Doc 1 Product Guide s9.1 |  | **Decision pending** | Open as OPEN-01. |
+| CON-07 | Placement fee not to be hard-coded versus approved at about 1%. Resolution: Owner decision applies; keep it configurable and under legal review | Doc 1 Product Guide s9.1 |  | **Answered** | Resolved in Document 1 section 9.1; the build follows the resolution. |
+| CON-08 | PP Verified and Assessment Verified overlap. Resolution: Open (OPEN-03), definitions in 10.1 | Doc 1 Product Guide s9.1 |  | **Decision pending** | Open as OPEN-03. |
+| CON-09 | Mandatory onboarding fields differ between documents. Resolution: Owner's list (DEC-018) | Doc 1 Product Guide s9.1 |  | **Answered** | Resolved in Document 1 section 9.1; the build follows the resolution. |
+| CON-10 | MongoDB versus Supabase PostgreSQL. Resolution: PostgreSQL (DEC-022) | Doc 1 Product Guide s9.1 |  | **Answered** | Resolved in Document 1 section 9.1; the build follows the resolution. |
+| CON-11 | New stack components proposed versus the stack that exists. Resolution: Keep the stack (DEC-023, DEC-025) | Doc 1 Product Guide s9.1 |  | **Answered** | Resolved in Document 1 section 9.1; the build follows the resolution. |
+| CON-12 | Names: Education, Learning, Learn; HRMS, Operations, Recruitment. Resolution: Community, Learn, Practice, Assessments, Verification, Jobs (member), Recruitment (recruiter), Operations (admin), Payments | Doc 1 Product Guide s9.1 |  | **Answered** | Resolved in Document 1 section 9.1; the build follows the resolution. |
+| CON-14 | Earlier checklist treats Terminal Green, Packet Cyan and Infrastructure Amber as status colors. Resolution: The semantic table in Document 2 applies | Doc 1 Product Guide s9.1 |  | **Answered** | Resolved in Document 1 section 9.1; the build follows the resolution. |
+
+## 6. Gap traceability
+
+Each gap lists the requirement ids it comes from, the evidence, its stage and an estimate of how complete the fix is. No gap fix has started, so stages are Not started unless a precursor exists.
+
+### 6.1 UI and UX gaps (Documents 2 and 3)
+
+
+| ID | Gap | Requirement ids (document) | Evidence | Stage | Complete | Next step | Needs from owner |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| G1 | Fonts not loaded | DEC-004; Doc 2 s5 | `--font-inter` is a system stack in `shared/styles/globals.css` | Not started | 0% | Load Inter, JetBrains Mono, Noto Sans Devanagari with `next/font` | none |
+| G2 | Module accents unused | DEC-005; Doc 2 s4.2 | `data-module` set nowhere | Not started | 0% | Scope Community and Learning now; Recruitment and Payments with M6 | none |
+| G3 | No page-header pattern | Doc 2 s7 | Each page builds its own heading | Not started | 0% | One `PageHeader`: icon tile, H1, description, at most one primary action | none |
+| G4 | Card anatomies missing | Doc 2 s8 | One generic card | Not started | 0% | Profile, post, job, candidate, assessment, badge, notification, metric, form section, dialog, empty and error panel components | none |
+| G5 | Dashboard is 1.x | SCR-004; WF-001; DEC-001 | `features/dashboard` is one stat-card file | Not started | 0% | Loop tracker, next step, completeness, getting-started list, honest not-started states | none |
+| G6 | Home is 1.x | SCR-001; DEC-001; Doc 2 s3, s11 | Old hero and copy; unverified '2000+' claim | Not started | 0% | Explain the loop; Join, Sign in, How fees work; remove the unverified claim | Fee wording for the Fees link |
+| G7 | Header incomplete | Doc 2 s7; DEC-028; PRD-048 | No workspace label, no language switch | Not started | 0% | Add both; Hindi strings | Who translates Hindi |
+| G8 | Container widths | Doc 2 s7 | Tailwind container, 2rem padding, 1400 px at 2xl | Not started | 0% | 1160 px (1320 at 1536), padding 16/24/32-40 | none |
+| G9 | Radius scale partly used | Doc 2 s6 | 54 Grove card radius uses against 103 `rounded-md` and 43 other generic | Not started | 0% | Token classes everywhere; add a check | none |
+| G10 | Tables on phones | Doc 2 s7; Doc 3 s3 | Some admin tables scroll sideways | Not started | 0% | Responsive DataTable that stacks below 768 px | none |
+| G11 | Charts | Doc 2 s10 | Re-tokened, no text summary or data table | Not started | 0% | Chart wrapper with summary and table toggle | none |
+| G12 | Unsaved work and multi-step | DES-012; Doc 2 s10 | No shared step indicator or leave-warning | Not started | 0% | Stepper and leave-guard | none |
+| G13 | Illustration missing | Doc 2 s9 | None | Not started | 0% | Network-line hero background and one small line illustration per empty state | Permission to use the supplied illustrations |
+| G14 | Brand mark | OPEN-02; Doc 2 s3 | Old image logo on a dark tile | Not started | 0% | Name in Inter semibold until a logotype exists | OPEN-02 answer |
+| G15 | Vocabulary | Doc 2 s11.2 | Some 1.x wording remains | Not started | 0% | Pass with a banned-words test | none |
+| G16 | Copy patterns | Doc 2 s11.1 | Mixed | Not started | 0% | Copy pass per feature | none |
+| G17 | Formats | Doc 2 s11.3 | Not checked | Not started | 0% | Shared date, money, number formatters with tests | none |
+| G18 | Missing screens | Doc 3 s4 | About 12 of 46 exist | Started | 25% | Built with M4 to M6 to the page rules | Decisions in Doc 14 |
+| G19 | Completeness and recruiter readiness | PRD-008; SCR-004; SCR-012 | No completeness anywhere | Not started | 0% | Completeness % and a separate readiness indicator that never promises a hire | none |
+
+### 6.2 Requirement mismatches (Documents 1, 3 and 4)
+
+| ID | Gap | Requirement ids (document) | Evidence | Stage | Complete | Next step | Needs from owner |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| R1 | Onboarding required fields | PRD-002, PRD-003, PRD-005, PRD-006, DEC-018, API-006, TASK-023, TEST-001, TEST-003 | Built: experience level, DOB (optional), target role, goals, skills. Missing: Fresher/Experienced branch, domain, LinkedIn, current company, CTC, notice period; WhatsApp optional; 'goals' not in the document | Not started | 0% | Align the required list to PRD-003 and branch by Fresher/Experienced; keep goals optional | Mapping rule for existing members (student/junior/mid/senior/lead to Fresher or Experienced) |
+| R2 | Resume accepts DOC | PRD-007, API-007, TEST-004 | PDF and DOCX only; code comment wrongly says 'Owner decision (task brief)' | Not started | 0% | Accept DOC with the same isolated extraction; fix the comment | none (the document is clear) |
+| R4 | Assessment rule defaults | PRD-017, PRD-018, OPEN-05 (10.2), API-052, TASK-032, TEST-049 | Built: 3 attempts, 70% pass, deadline, retake gap default 0, expiry. Not built: 90-day window, 7-day gap default, 24-month validity, honesty tick, pool, version, autosave, extra time | Started | 40% | Apply 10.2 defaults as defaults and add validity, honesty tick, autosave | Approve OPEN-05 |
+| R5 | Password and MFA rules | OPEN-13 (10.9), PRD-042, DEC-020, TASK-006, TASK-044 | Rules still demand uppercase and special characters; no MFA | Not started | 0% | 12 characters, breach check, no complexity; MFA for staff and recruiters | Approve OPEN-13 and TASK-006 |
+| R6 | Retention values | OPEN-06 (10.7), PRD-045, TASK-046 | Defaults set in data-rights; not compared line by line with 10.7 | Started | 50% | Compare and align `docs/ops/data-retention.md` | Counsel review |
+| R7 | Language switch | PRD-048, DEC-028, TASK-051 | None | Not started | 0% | English/Hindi switch with persistence | Hindi strings source |
+| R12 | Follow and useful votes | PRD-025, API-022 | Reply likes only; no follow | Not started | 0% | Add follow and 'useful' vote semantics | none |
+| R13 | Moderation policy mechanics | PRD-028, OPEN-14 (10.4), TASK-043 | No graded actions, SLAs, or appeals by a different admin | Started | 35% | Implement steps 1 to 5, SLAs and appeals | Approve OPEN-14 |
+| R14 | Breach and grievance | PRD-045, SEC-09, SCR-038 | No grievance contact, no breach process rehearsal | Not started | 0% | Add the grievance contact to SCR-038; write and rehearse the breach process | Contact person; counsel |
+| R15 | Admin-approval gate | WF-001, SCR-004 (instant dashboard) | Every new member waits for an admin; documents describe instant onboarding | Not started | 0% | Make it a feature flag (default per owner) | Owner decision: keep or remove the gate |
+
+
+Removed after checking: **R3** (export link lifetime): the export is available for 7 days, matching Doc 3 SCR-038 (`EXPORT_AVAILABLE_DAYS = 7`); only the download link itself lasts 5 minutes. **R8 to R11** were checked and are Met: guidelines acceptance (PRD-054), email code (PRD-001), notification rules (PRD-041), session limits (SEC-05). The earlier draft also treated the card system and moodboard colours as requirements; Document 1 replaces both (DEC-003, CON-02), so those gaps are gone.
+
+## 7. Why it happened
 
 1. I took Document 2 as the whole design brief and did not carry Document 3's screen register into the visual work. The re-skin swapped colour classes on existing screens.
-2. I reported progress against the token system and the accessibility scan, which were real, rather than against SCR-001 and SCR-004, which would have shown the gap.
-3. Visual checks were for breakage, not fidelity to the screen register.
+2. I briefed sessions from my own summaries and the tracker instead of quoting the PRD and API values, which is how R1 and R2 happened (and a comment that wrongly calls the no-DOC rule an owner decision).
+3. I reported progress against tokens and tests, not against SCR entries.
 
-## 5. Requirement mismatches found while reading Documents 1 and 4
+Prevention is in the repository now: `CLAUDE.md` requires every task to start from its cited ids and to end with a requirements trace that the lead verifies.
 
-These are not visual. They are places where what I built or briefed differs from the final documents.
+## 8. Recovery plan (nothing started)
 
-| # | Final document says | Built | Severity | Fix |
-| --- | --- | --- | --- | --- |
-| R1 | **PRD-003 / DEC-018:** required for everyone: name, date of birth, years of experience, domain or industry, current or target role, at least one skill, LinkedIn, verified email, WhatsApp. Experienced also give current company, current CTC, notice period. Applying is blocked until complete and the screen lists what is missing | `ONBOARDING_ITEMS` = experience level, date of birth, target role, goals, skills. Not required or not collected: domain or industry, LinkedIn (PRD-005), current company, CTC, notice period. WhatsApp treated as optional. "Goals" is an item the documents do not list | High (it defines "profile ready") | Align the required list to PRD-003 with Fresher/Experienced branching (PRD-002) and the PRD-005 LinkedIn check; WhatsApp format per PRD-006; remove or keep "goals" as optional only |
-| R2 | **PRD-007, API-007:** resume PDF, DOC and DOCX up to 5 MB | PDF and DOCX only. A code comment says "Owner decision (task brief): legacy DOC is not accepted". **That attribution is wrong: the owner never decided it; my task brief asked for PDF and DOCX "per the PRD", which misread the PRD** | Medium | Accept DOC (the file scanner already knows the DOC signature), with the same isolated extraction, or ask the owner; fix the comment either way |
-| R3 | **SCR-038 sample copy:** "The link works for 7 days" | Export link lifetime chosen by the data-rights session (my brief suggested 24 hours) | Low | Change to 7 days, or ask the owner; note the 24-hour figure was my suggestion, not the documents' |
-| R4 | **OPEN-05 / 10.2 (recommended):** 3 attempts in any 90 days; retake gap 7 days; pass mark 70% (60 to 80%); randomised pool; validity 24 months; honesty statement; extra time on request | `maxAttempts` default 3 (no 90-day window), `retakeGapSeconds` default 0, no validity, no honesty statement tick in the attempt flow | Medium (values are [REVIEW], not confirmed) | Apply the 10.2 defaults and add validity and the honesty tick, once the owner approves OPEN-05 |
-| R5 | **OPEN-13 / 10.9 (recommended):** passwords at least 12 characters, breach check, no complexity rules, no forced rotation; MFA for staff and recruiters; lockout 5 wrong codes then 15 minutes | Password rules still have uppercase and special-character complexity (1.x); MFA not built (TASK-044) | Medium | Owner approves OPEN-13 (TASK-006), then change the rules |
-| R6 | **10.7 retention (recommended, counsel):** inactive notice at 2 years and erasure at 3; consent records life plus 3 years; audit at least 3 years; notification logs 12 months; evidence files 12 months | Defaults chosen by the data-rights session; not yet compared line by line with 10.7 | Low | Compare and align in `docs/ops/data-retention.md` |
-| R7 | **PRD-048, DEC-028:** English default, Hindi switch | No switch | Low (Proposed, TASK-051 is P2) | With G7 |
-| R8 | **PRD-054:** guidelines accepted before the first post | Built (TASK-026) | none | n/a |
-| R9 | **PRD-001:** 6-digit code, 10 minutes, 5 attempts, limited resends | Built (TASK-022) | none | n/a |
-| R10 | **PRD-041, 10.3:** quiet hours 21:00 to 08:00 IST, cap 3 a day, critical exempt | Built (TASK-021) | none | n/a |
-| R11 | **SEC-05:** members 30 days idle; staff 30 minutes idle and 8 hours absolute | Built (TASK-009) | none | n/a |
+| Step | Work | Closes | Needs |
+| --- | --- | --- | --- |
+| 0 | Answer section 2 (O6, O7 first) | | owner |
+| 1 | Requirement fixes: onboarding to PRD-003 and PRD-002, DOC resumes, completeness (PRD-008), LinkedIn check, with tests that assert the document's values | R1, R2, G19; TEST-001, 003, 004 | O6 |
+| 2 | UI foundations: fonts, module scoping, `PageHeader`, card components, container, radius, `DataTable`, chart wrapper, `Stepper` and leave-guard | G1 to G4, G8 to G12 | none |
+| 3 | Shell: workspace label, language switch, brand mark | G7, G14, R7 | O5, O10 |
+| 4 | SCR-001 and SCR-004 (home and dashboard); SCR-002 Fees when text exists | G5, G6 | O8 |
+| 5 | Existing modules to the page rules: SCR-010, 011, 012, 013, 007, 034 | G15 to G17; R4, R12, R13 | O3 |
+| 6 | After approvals: R4, R5, R6, R14, R15 | | O3, O7, O12 |
+| 7 | M4 to M6 built from the start to the page rules, each ending in a requirements trace | G18 | O3, O8 |
 
-Two things I cannot tell from the code and the owner should answer: whether Fresher/Experienced selection exists at all (PRD-002; I found no trace of it), and whether `professionalExperience` is meant to carry it.
+## 9. Not verified
 
-## 6. Recovery plan (nothing started)
-
-Order matters: fix the foundations and the requirement mismatches first so later screens are built once.
-
-| Step | Work | Needs from owner |
-| --- | --- | --- |
-| 0 | Confirm this review. Answer: R2 (accept DOC?), R3 (7 days?), the Fresher/Experienced question | answers |
-| 1 | **Requirement fixes R1, R2, R3** (onboarding to PRD-003 and PRD-002, DOC resumes, export link) with tests (TEST-001, TEST-003, TEST-004) | none |
-| 2 | **UI foundations G1, G2, G3, G4, G8, G9, G10, G11, G12:** fonts, module scoping, `PageHeader`, card components, container and radius, `DataTable`, chart wrapper, `Stepper` and leave-guard | none |
-| 3 | **Shell G7, G14:** workspace label, language switch, brand mark | OPEN-02 for the mark |
-| 4 | **SCR-001 and SCR-004** (home and dashboard) to the screen register; SCR-002 Fees when the fee text exists | fee wording |
-| 5 | **Existing modules to the page rules:** community (SCR-010, 011), profile (SCR-012), notifications (SCR-013), assessments (SCR-007, 034) | none |
-| 6 | **Copy, vocabulary and formats G15 to G17** with tests | none |
-| 7 | **R4 to R6** once OPEN-05, OPEN-13, OPEN-06 are approved | the approvals in Doc 14 |
-| 8 | **M4 to M6 screens** built from the start to the page rules; a fidelity check per screen against its SCR entry (and the prototype as a reference picture) | decisions in Doc 14 |
-
-Estimated size: steps 1 to 3 about 3 sessions; steps 4 to 6 about 3 to 4; step 7 about 1.
-
-## 7. Not verified
-
-Pixel-level fit of each built screen to its SCR entry; Doc 2 section 11.3 formats in the built screens; whether any 1.x vocabulary remains outside the screens I opened; assessment validity and honesty tick (searched for fields, did not exercise the flow); the exact export link lifetime in the code; the data-rights defaults against section 10.7 line by line.
+Pixel-level fit of each built screen to its SCR entry; Doc 2 s11.3 formats on built screens; remaining 1.x vocabulary on screens I did not open; the quiz validity and honesty tick (searched for fields, did not exercise the flow); whether SCR-026, SCR-038 and SCR-024 contain every section Document 3 lists; the retention defaults against 10.7 line by line; whether the retire-when-in-use rule holds for skills.
