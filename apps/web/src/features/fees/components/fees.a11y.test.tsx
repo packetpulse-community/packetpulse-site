@@ -69,4 +69,16 @@ describe("Fees page (SCR-002)", () => {
     expect(t).not.toMatch(/commission/i);
     expect(t).not.toMatch(/limited time|hurry|act now/i);
   });
+
+  it("every table becomes stacked cards below 768 px with the key fact first (Doc 2 s7), one version visible at a time", async () => {
+    const c = await show();
+    expect(c.querySelectorAll("table")).toHaveLength(3);
+    for (const table of c.querySelectorAll("table")) expect(table.parentElement?.className).toMatch(/hidden[^"]*md:block/);
+    const stacks = c.querySelectorAll("ul.md\\:hidden");
+    expect(stacks).toHaveLength(3);
+    // the key fact (first cell) leads each card, then labelled values
+    const first = stacks[0]!.querySelector("li")!;
+    expect(first.querySelector("p")?.textContent).toBe("Priced learning content");
+    expect(first.querySelector("dt")?.textContent).toBe("Who pays");
+  });
 });

@@ -4,6 +4,9 @@ import { PageHeader } from "@/shared/components/PageHeader";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/primitives/Alert";
 import { StatusChip } from "@/shared/ui/primitives/StatusChip";
 import { FEE_TERMS, formatLpa, formatRupees, workedExample } from "../lib/fee-terms";
+import { FactTable } from "./FactTable";
+
+const Mono = ({ children }: { children: React.ReactNode }) => <span className="font-mono tabular-nums">{children}</span>;
 
 // SCR-002 Fees (/fees): "Free, paid and fee table; worked example". DRAFT, built behind the `pages.fees` switch
 // (owner decision 22 Nov 2026). Applied best suggestion, awaiting owner review: the whole page.
@@ -47,33 +50,19 @@ export function FeesPage() {
           Which items are free and which are paid is set by the owner, and no price has been set. When a price exists it will be shown
           including GST before you buy, with the breakdown on your receipt and invoice.
         </p>
-        <div className="overflow-x-auto rounded-grove-card border border-border">
-          <table className="w-full min-w-[32rem] border-collapse text-left text-small">
-            <caption className="sr-only">What may cost money, who pays and when</caption>
-            <thead className="bg-surface-subtle text-text">
-              <tr>
-                <th scope="col" className="px-4 py-3 font-semibold">What</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Who pays</th>
-                <th scope="col" className="px-4 py-3 font-semibold">When</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Price</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border bg-surface">
-              <tr>
-                <th scope="row" className="px-4 py-3 font-medium text-text">Priced learning content</th>
-                <td className="px-4 py-3 text-text-secondary">You, if an item is priced</td>
-                <td className="px-4 py-3 text-text-secondary">Before you start it, at checkout</td>
-                <td className="px-4 py-3 text-text-secondary">Not set yet</td>
-              </tr>
-              <tr>
-                <th scope="row" className="px-4 py-3 font-medium text-text">Placement fee</th>
-                <td className="px-4 py-3 text-text-secondary">The employer by default; you, only on a role marked as candidate-paid</td>
-                <td className="px-4 py-3 text-text-secondary">After you join the company</td>
-                <td className="px-4 py-3 text-text-secondary">A percentage of the annual offer, see below</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <FactTable
+          caption="What may cost money, who pays and when"
+          headers={["What", "Who pays", "When", "Price"]}
+          rows={[
+            ["Priced learning content", "You, if an item is priced", "Before you start it, at checkout", "Not set yet"],
+            [
+              "Placement fee",
+              "The employer by default; you, only on a role marked as candidate-paid",
+              "After you join the company",
+              "A percentage of the annual offer, see below",
+            ],
+          ]}
+        />
         <p className="max-w-[65ch] text-small text-text-secondary">
           Refund policy we plan to publish for courses: a full refund within 7 days if less than 10% of a course was used; live sessions
           can be refunded up to 48 hours before the start.
@@ -99,56 +88,44 @@ export function FeesPage() {
         <h2 id="fee-table-title" className="text-section text-text">
           Fee table
         </h2>
-        <div className="overflow-x-auto rounded-grove-card border border-border">
-          <table className="w-full min-w-[32rem] border-collapse text-left text-small">
-            <caption className="sr-only">Placement fee terms</caption>
-            <thead className="bg-surface-subtle text-text">
-              <tr>
-                <th scope="col" className="px-4 py-3 font-semibold">Term</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Value</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border bg-surface">
-              <tr>
-                <th scope="row" className="px-4 py-3 font-medium text-text">Fee</th>
-                <td className="px-4 py-3 text-text-secondary">
-                  A percentage of the annual offer. Default <span className="font-mono tabular-nums">{FEE_TERMS.defaultPercent}%</span>, set per
-                  role between <span className="font-mono tabular-nums">{FEE_TERMS.minPercent}%</span> and{" "}
-                  <span className="font-mono tabular-nums">{FEE_TERMS.maxPercent}%</span>.
-                </td>
-              </tr>
-              <tr>
-                <th scope="row" className="px-4 py-3 font-medium text-text">When it is charged</th>
-                <td className="px-4 py-3 text-text-secondary">
-                  Only after you join. The invoice is due in <span className="font-mono tabular-nums">{FEE_TERMS.invoiceDueDays}</span> days.
-                </td>
-              </tr>
-              <tr>
-                <th scope="row" className="px-4 py-3 font-medium text-text">If an offer is declined or an application is withdrawn</th>
-                <td className="px-4 py-3 text-text-secondary">You owe nothing.</td>
-              </tr>
-              <tr>
-                <th scope="row" className="px-4 py-3 font-medium text-text">Refund</th>
-                <td className="px-4 py-3 text-text-secondary">
-                  A full refund if employment ends within <span className="font-mono tabular-nums">{FEE_TERMS.refundFullWithinDays}</span> days of
-                  joining, and <span className="font-mono tabular-nums">{FEE_TERMS.refundHalfPercent}%</span> within{" "}
-                  <span className="font-mono tabular-nums">{FEE_TERMS.refundHalfWithinDays}</span> days. This is our recommendation, to be
-                  confirmed.
-                </td>
-              </tr>
-              <tr>
-                <th scope="row" className="px-4 py-3 font-medium text-text">Dispute</th>
-                <td className="px-4 py-3 text-text-secondary">
-                  We reply within <span className="font-mono tabular-nums">{FEE_TERMS.disputeReplyWorkingDays}</span> working days.{" "}
-                  <Link href="/contact" className="font-medium text-grove-brand-text underline underline-offset-4">
-                    Contact us
-                  </Link>
-                  .
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <FactTable
+          caption="Placement fee terms"
+          headers={["Term", "Value"]}
+          rows={[
+            [
+              "Fee",
+              <>
+                A percentage of the annual offer. Default <Mono>{FEE_TERMS.defaultPercent}%</Mono>, set per role between{" "}
+                <Mono>{FEE_TERMS.minPercent}%</Mono> and <Mono>{FEE_TERMS.maxPercent}%</Mono>.
+              </>,
+            ],
+            [
+              "When it is charged",
+              <>
+                Only after you join. The invoice is due in <Mono>{FEE_TERMS.invoiceDueDays}</Mono> days.
+              </>,
+            ],
+            ["If an offer is declined or an application is withdrawn", "You owe nothing."],
+            [
+              "Refund",
+              <>
+                A full refund if employment ends within <Mono>{FEE_TERMS.refundFullWithinDays}</Mono> days of joining, and{" "}
+                <Mono>{FEE_TERMS.refundHalfPercent}%</Mono> within <Mono>{FEE_TERMS.refundHalfWithinDays}</Mono> days. This is our recommendation, to be
+                confirmed.
+              </>,
+            ],
+            [
+              "Dispute",
+              <>
+                We reply within <Mono>{FEE_TERMS.disputeReplyWorkingDays}</Mono> working days.{" "}
+                <Link href="/contact" className="font-medium text-grove-brand-text underline underline-offset-4">
+                  Contact us
+                </Link>
+                .
+              </>,
+            ],
+          ]}
+        />
       </section>
 
       <section aria-labelledby="example-title" className="flex flex-col gap-4">
@@ -160,29 +137,17 @@ export function FeesPage() {
           {formatLpa(FEE_TERMS.exampleAnnualOffer)}). This is an example to show the arithmetic, not a price. The fee is a percentage of
           that amount:
         </p>
-        <div className="overflow-x-auto rounded-grove-card border border-border">
-          <table className="w-full min-w-[28rem] border-collapse text-left text-small" data-testid="worked-example">
-            <caption className="sr-only">Placement fee on an annual offer of {formatRupees(FEE_TERMS.exampleAnnualOffer)}</caption>
-            <thead className="bg-surface-subtle text-text">
-              <tr>
-                <th scope="col" className="px-4 py-3 font-semibold">Percentage</th>
-                <th scope="col" className="px-4 py-3 text-right font-semibold">Fee</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Note</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border bg-surface">
-              {rows.map((r) => (
-                <tr key={r.percent}>
-                  <th scope="row" className="px-4 py-3 font-mono font-medium tabular-nums text-text">{r.percent}%</th>
-                  <td className="px-4 py-3 text-right font-mono tabular-nums text-text">{formatRupees(r.fee)}</td>
-                  <td className="px-4 py-3 text-text-secondary">
-                    {r.isDefault ? "Default" : r.percent === FEE_TERMS.minPercent ? "Lowest allowed" : "Highest allowed"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <FactTable
+          testId="worked-example"
+          caption={`Placement fee on an annual offer of ${formatRupees(FEE_TERMS.exampleAnnualOffer)}`}
+          headers={["Percentage", "Fee", "Note"]}
+          alignEnd={[1]}
+          rows={rows.map((r) => [
+            <Mono key="p">{r.percent}%</Mono>,
+            <Mono key="f">{formatRupees(r.fee)}</Mono>,
+            r.isDefault ? "Default" : r.percent === FEE_TERMS.minPercent ? "Lowest allowed" : "Highest allowed",
+          ])}
+        />
         <p className="max-w-[65ch] text-small text-text-secondary">You would pay this once, after joining, and only for a role that carries a fee. Tax is shown on the invoice.</p>
       </section>
 
