@@ -9,6 +9,13 @@
 :root {
   --module-accent: var(--grove-brand-text);
   --module-accent-soft: var(--grove-subtle);
+  /* Text or glyph drawn ON a solid accent fill (a completed step): white on the dark light-theme
+     accents, deep teal on the light dark-theme accents. */
+  --module-on-accent: var(--grove-on-brand);
+}
+
+.dark {
+  --module-on-accent: var(--grove-on-lime);
 }
 
 [data-module="community"] {
@@ -35,6 +42,7 @@
   /* Progress bars and meters: the fill takes the active module's accent. */
   .module-progress {
     background-color: var(--module-accent);
+    color: var(--module-on-accent);
   }
 
   /* Icon tile (page header, card heading): soft background, accent glyph. */

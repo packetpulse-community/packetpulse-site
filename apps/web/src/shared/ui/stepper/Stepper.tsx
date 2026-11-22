@@ -1,0 +1,171 @@
+import { Check } from "lucide-react";
+import { cn } from "@/shared/utils/cn";
+
+// Multi-step flows (DES-012, Document 2 section 10): "Step indicator with step names; save and continue
+// later; a Back button that keeps entries; the final step shows a review before submit."
+// This file holds the indicator (Stepper), the button row (StepActions) and the final review list
+// (ReviewList). The flow keeps its entries in one form state, so Back never clears anything.
+
+export interface StepperStep {
+  id: string;
+  /** The step's name, always visible. */
+  label: string;
+}
+
+export interface StepperProps {
+  steps: StepperStep[];
+  /** Zero-based index of the current step. */
+  current: number;
+  /** Lets a person return to a completed step. The entries are kept because the flow owns the state. */
+  onStepSelect?: (index: number) => void;
+  className?: string;
+}
+
+/**
+ * Step indicator: an ordered list with every step's name. The state of each step is in words (Completed,
+ * Current step, Not started yet) and a glyph, never colour alone. The current step has aria-current="step".
+ */
+export function Stepper({ steps, current, onStepSelect, className }: StepperProps) {
+  return (
+    <nav aria-label="Progress" className={className}>
+      <p className="mb-2 text-small text-text-secondary tabular-nums">
+        Step {Math.min(current + 1, steps.length)} of {steps.length}: <span className="font-medium text-text">{steps[current]?.label}</span>
+      </p>
+      <ol className="flex flex-wrap gap-x-2 gap-y-2 sm:flex-nowrap">
+        {steps.map((step, i) => {
+          const done = i < current;
+          const active = i === current;
+          const state = done ? "Completed" : active ? "Current step" : "Not started yet";
+          const body = (
+            <>
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "grid h-7 w-7 shrink-0 place-items-center rounded-full border text-xs font-semibold tabular-nums",
+                  done && "module-progress border-transparent",
+                  active && "border-module bg-module-soft text-module",
+                  !done && !active && "border-control bg-surface text-text-secondary",
+                )}
+              >
+                {done ? <Check className="h-4 w-4" strokeWidth={2.4} /> : i + 1}
+              </span>
+              <span className="flex min-w-0 flex-col text-left">
+                <span className={cn("text-small", active ? "font-semibold text-text" : "text-text-secondary")}>{step.label}</span>
+                <span className="text-xs text-text-secondary">{state}</span>
+              </span>
+            </>
+          );
+          return (
+            <li key={step.id} aria-current={active ? "step" : undefined} className="flex min-w-0 flex-1 basis-[10rem]">
+              {done && onStepSelect ? (
+                <button
+                  type="button"
+                  onClick={() => onStepSelect(i)}
+                  className="flex min-h-10 w-full items-center gap-2 rounded-grove-control text-left hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-grove-focus focus-visible:ring-offset-2 [@media(pointer:coarse)]:min-h-11"
+                >
+                  {body}
+                </button>
+              ) : (
+                <div className="flex min-h-10 w-full items-center gap-2">{body}</div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
+export interface StepActionsProps {
+  isFirst: boolean;
+  isLast: boolean;
+  onBack: () => void;
+  /** Continue (or Submit on the last step). */
+  onNext: () => void;
+  /** Save and continue later. Hidden when not given. */
+  onSaveLater?: () => void;
+  pending?: boolean;
+  /** Label for the last step's button; default "Submit". Start with a verb and say the outcome (section 11.1). */
+  submitLabel?: string;
+  className?: string;
+}
+
+/** Back on the left, Save and continue later in the middle, Continue or Submit bottom-right (DES-008: one primary action). */
+export function StepActions({ isFirst, isLast, onBack, onNext, onSaveLater, pending, submitLabel = "Submit", className }: StepActionsProps) {
+  const base =
+    "inline-flex min-h-10 items-center justify-center rounded-grove-control px-4 text-sm font-medium focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-grove-focus focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [@media(pointer:coarse)]:min-h-11";
+  return (
+    <div className={cn("flex flex-wrap items-center justify-between gap-2", className)}>
+      <div className="flex flex-wrap items-center gap-2">
+        {!isFirst && (
+          <button type="button" onClick={onBack} disabled={pending} className={cn(base, "border border-control bg-surface text-text hover:bg-surface-subtle")}>
+            Back
+          </button>
+        )}
+        {onSaveLater && (
+          <button type="button" onClick={onSaveLater} disabled={pending} className={cn(base, "text-primary-text underline underline-offset-4 hover:bg-surface-subtle")}>
+            Save and continue later
+          </button>
+        )}
+      </div>
+      <button type="button" onClick={onNext} disabled={pending} className={cn(base, "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-pressed")}>
+        {pending ? "Working…" : isLast ? submitLabel : "Continue"}
+      </button>
+    </div>
+  );
+}
+
+export interface ReviewItem {
+  label: string;
+  /** Empty values show "Not provided", never a fake zero (section 12). */
+  value?: string | number | null;
+}
+
+export interface ReviewSection {
+  stepId: string;
+  title: string;
+  items: ReviewItem[];
+}
+
+/** The final step's review before submit: every answer by step, with a Change button back to that step. */
+export function ReviewList({
+  sections,
+  onChange,
+  headingLevel: Heading = "h2",
+  className,
+}: {
+  sections: ReviewSection[];
+  onChange: (stepId: string) => void;
+  headingLevel?: "h2" | "h3" | "h4";
+  className?: string;
+}) {
+  return (
+    <div className={cn("flex flex-col gap-4", className)}>
+      {sections.map((section) => (
+        <section key={section.stepId} aria-label={section.title} className="rounded-grove-card border border-border bg-surface p-4 sm:p-5">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <Heading className="text-card-title">{section.title}</Heading>
+            <button
+              type="button"
+              onClick={() => onChange(section.stepId)}
+              aria-label={`Change ${section.title}`}
+              className="min-h-10 rounded-grove-control px-2 text-small font-medium text-primary-text underline underline-offset-4 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-grove-focus [@media(pointer:coarse)]:min-h-11"
+            >
+              Change
+            </button>
+          </div>
+          <dl className="grid grid-cols-[minmax(0,10rem)_1fr] gap-x-3 gap-y-1.5 text-small">
+            {section.items.map((item) => (
+              <div key={item.label} className="contents">
+                <dt className="text-text-secondary">{item.label}</dt>
+                <dd className="min-w-0 [overflow-wrap:anywhere]">
+                  {item.value === undefined || item.value === null || item.value === "" ? <span className="text-text-secondary">Not provided</span> : item.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
+    </div>
+  );
+}
