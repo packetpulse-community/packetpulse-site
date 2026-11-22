@@ -8,7 +8,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Lock } from "lucide-react";
-import { RegisterSchema } from "@packetpulse/types";
+import { CandidateTypeSchema, DateOfBirthSchema, MINIMUM_AGE, RegisterSchema, UNDER_AGE_MESSAGE, type CandidateType } from "@packetpulse/types";
+import { CandidateTypeChoice } from "@/features/onboarding/components/DetailsFields";
+import { latestAdultBirthDate } from "@/features/onboarding/lib/details-schemas";
 import { RegistrationConsents } from "@/features/privacy/components/RegistrationConsents";
 import { privacyApi, privacyKeys } from "@/features/privacy/api/privacy.api";
 import { buildRegistrationConsents, missingRequired, missingRequiredMessage, type RegistrationTicks } from "@/features/privacy/lib/consent-logic";
@@ -21,21 +23,17 @@ import { applyServerFormError } from "@/shared/api/form-errors";
 import { rememberEmailToVerify } from "../lib/verify-handoff";
 import { ApiError, apiFieldErrors } from "@/shared/api/http-client";
 
-const FORM_FIELDS = ["ageConfirmed", "confirmPassword", "email", "firstName", "lastName", "password", "professionalExperience", "whatsappNumber"] as const;
-
-const EXPERIENCE_OPTIONS = [
-  { value: "student", label: "Student" },
-  { value: "junior", label: "Junior (0–2 years)" },
-  { value: "mid", label: "Mid-level (3–5 years)" },
-  { value: "senior", label: "Senior (5–10 years)" },
-  { value: "lead", label: "Lead / Principal (10+ years)" },
-] as const;
+const FORM_FIELDS = ["ageConfirmed", "candidateType", "confirmPassword", "dateOfBirth", "email", "firstName", "lastName", "password", "whatsappNumber"] as const;
 
 // confirmPassword has no backend/shared-schema equivalent — it's pure client-side validation,
 // stripped back out before hitting authApi.register. Consent is not a form field: the ticks are
 // held beside the form and sent as the accepted policy versions (TASK-025), which the server
 // checks and records.
-const RegisterFormSchema = RegisterSchema.omit({ consents: true }).extend({
+// SCR-003 asks for Fresher or Experienced on the Join form (PRD-002); PRD-004 / OPEN-20 check 18 or
+// older from the date of birth, so an under-18 date creates no account.
+const RegisterFormSchema = RegisterSchema.omit({ consents: true, professionalExperience: true }).extend({
+  candidateType: CandidateTypeSchema,
+  dateOfBirth: z.string().min(1, "Enter your date of birth").pipe(DateOfBirthSchema),
   confirmPassword: z.string(),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords do not match",
@@ -55,8 +53,11 @@ export function RegisterForm() {
     handleSubmit,
     setError,
     watch,
+    setValue,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormValues>({ resolver: zodResolver(RegisterFormSchema) });
+  const candidateType = watch("candidateType") as CandidateType | undefined;
 
   const mutation = useMutation({
     mutationFn: authApi.register,
@@ -105,7 +106,8 @@ export function RegisterForm() {
       email: values.email,
       password: values.password,
       whatsappNumber: values.whatsappNumber,
-      professionalExperience: values.professionalExperience,
+      candidateType: values.candidateType,
+      dateOfBirth: values.dateOfBirth,
       ageConfirmed: true,
       consents: buildRegistrationConsents(list, ticks),
       captchaToken: captcha.token,
@@ -158,21 +160,21 @@ export function RegisterForm() {
 
         <div className="flex flex-col gap-1">
           <label htmlFor="whatsappNumber" className="text-sm font-medium">
-            WhatsApp Number <span className="font-normal text-muted-foreground">(optional)</span>
+            WhatsApp Number <span className="font-normal text-muted-foreground">(needed before you apply for jobs)</span>
           </label>
           <input
             id="whatsappNumber"
             type="tel"
             inputMode="tel"
             autoComplete="tel"
-            placeholder="+91 98765 43210"
+            placeholder="98765 43210"
             aria-describedby={errors.whatsappNumber ? "whatsappNumber-error" : "whatsappNumber-hint"}
             aria-invalid={errors.whatsappNumber ? true : undefined}
             className="rounded-md border border-input bg-background px-3 py-2.5"
             {...register("whatsappNumber")}
           />
           <p id="whatsappNumber-hint" className="text-xs text-muted-foreground">
-            A 10-digit Indian mobile number, or include your country code.
+            A 10-digit Indian mobile number. You can add it now or when you finish your details.
           </p>
           {errors.whatsappNumber && (
             <p id="whatsappNumber-error" className="text-sm text-destructive">
@@ -181,26 +183,38 @@ export function RegisterForm() {
           )}
         </div>
 
+        <CandidateTypeChoice
+          name="candidateType"
+          value={candidateType ?? null}
+          onChange={(v) => {
+            setValue("candidateType", v, { shouldValidate: false });
+            clearErrors("candidateType");
+          }}
+          error={errors.candidateType ? "Choose Fresher or Experienced" : undefined}
+        />
+
         <div className="flex flex-col gap-1">
-          <label htmlFor="professionalExperience" className="text-sm font-medium">
-            Professional Experience
+          <label htmlFor="dateOfBirth" className="text-sm font-medium">
+            Date of birth
           </label>
-          <select
-            id="professionalExperience"
-            defaultValue=""
+          <input
+            id="dateOfBirth"
+            type="date"
+            max={latestAdultBirthDate()}
+            autoComplete="bday"
+            aria-invalid={errors.dateOfBirth ? true : undefined}
+            aria-describedby={errors.dateOfBirth ? "dateOfBirth-error dateOfBirth-hint" : "dateOfBirth-hint"}
             className="rounded-md border border-input bg-background px-3 py-2.5"
-            {...register("professionalExperience")}
-          >
-            <option value="" disabled>
-              Select your experience level
-            </option>
-            {EXPERIENCE_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-          {errors.professionalExperience && <p className="text-sm text-destructive">{errors.professionalExperience.message}</p>}
+            {...register("dateOfBirth")}
+          />
+          <p id="dateOfBirth-hint" className="text-xs text-muted-foreground">
+            You must be {MINIMUM_AGE} or older. Only you and PacketPulse staff can see this; it is never shown to companies.
+          </p>
+          {errors.dateOfBirth && (
+            <p id="dateOfBirth-error" className="text-sm text-destructive">
+              {errors.dateOfBirth.message === UNDER_AGE_MESSAGE ? `${UNDER_AGE_MESSAGE}. We have not created an account.` : errors.dateOfBirth.message}
+            </p>
+          )}
         </div>
 
         <div className="flex flex-col gap-1">

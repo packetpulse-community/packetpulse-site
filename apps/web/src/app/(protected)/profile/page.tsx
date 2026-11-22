@@ -11,6 +11,9 @@ import { skillsServerApi } from "@/features/skills/api/skills.api";
 import { forumsServerApi } from "@/features/forums/api/forums.api";
 import { ReputationLine } from "@/features/forums/components/ReputationLine";
 import { SkillPicker } from "@/features/skills/components/SkillPicker";
+import { onboardingServerApi } from "@/features/onboarding/api/onboarding.api";
+import { RequiredDetailsCard } from "@/features/profile/components/RequiredDetailsCard";
+import { CompletenessCard, ReadinessCard } from "@/features/profile/components/ProfileSummaryCards";
 
 export default async function ProfilePage() {
   const user = await getCurrentUser();
@@ -19,6 +22,9 @@ export default async function ProfilePage() {
   // Skills need an approved, verified account; the profile page itself is open to everyone, so a
   // refusal here just hides the skills card instead of failing the page.
   const reputation = await forumsServerApi.reputation(user.id, cookieHeader).catch(() => null);
+  // PRD-003, PRD-008: what is missing, completeness, and recruiter readiness. A refusal hides these
+  // cards instead of failing the page.
+  const [onboarding, summary] = await Promise.all([onboardingServerApi.status(cookieHeader), onboardingServerApi.summary(cookieHeader)]).catch(() => [null, null] as const);
   const skills = await Promise.all([skillsServerApi.taxonomy(), skillsServerApi.mine(cookieHeader)]).catch(() => null);
 
   return (
@@ -27,6 +33,15 @@ export default async function ProfilePage() {
         <h1 className="text-2xl font-semibold">Profile Settings</h1>
         <p className="text-muted-foreground">Manage your account details and security.</p>
       </div>
+
+      {summary && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <CompletenessCard summary={summary} />
+          <ReadinessCard summary={summary} />
+        </div>
+      )}
+
+      {onboarding && <RequiredDetailsCard initial={onboarding} />}
 
       <Card>
         <CardHeader>

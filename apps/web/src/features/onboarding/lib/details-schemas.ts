@@ -123,3 +123,33 @@ export function toFormValues(v: {
     whatsappNumber: v.whatsappNumber?.startsWith("+91") ? v.whatsappNumber.slice(3) : (v.whatsappNumber ?? ""),
   };
 }
+
+/** A blank field means "not given": it passes, and the field-level rule still applies to anything typed. */
+const optionalBlank = <T extends z.ZodTypeAny>(schema: T) => z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? undefined : v), schema.optional());
+
+/**
+ * The profile page form: every field is optional to save (an existing member can fill in what they
+ * have now), but anything typed must pass the same rule as in onboarding. What is still missing is
+ * listed by the server, not enforced here.
+ */
+export function profileDetailsSchema() {
+  return z
+    .object({
+      dateOfBirth: optionalBlank(DateOfBirthSchema),
+      yearsOfExperience: optionalBlank(YearsOfExperienceSchema),
+      domain: optionalBlank(DomainSchema),
+      domainOther: z.string().trim().max(80, "Use 80 characters or fewer").optional(),
+      targetRole: optionalBlank(TargetRoleSchema),
+      careerGoals: optionalBlank(CareerGoalsSchema),
+      currentCompany: optionalBlank(CurrentCompanySchema),
+      currentCtc: optionalBlank(CurrentCtcSchema),
+      noticePeriodDays: optionalBlank(NoticePeriodDaysSchema),
+      linkedin: optionalBlank(LinkedinSchema),
+      whatsappNumber: optionalBlank(RequiredWhatsappNumberSchema),
+    })
+    .superRefine((v, ctx) => {
+      if (v.domain === "other" && (v.domainOther ?? "").trim().length < 2) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["domainOther"], message: "Tell us your domain or industry" });
+      }
+    });
+}
