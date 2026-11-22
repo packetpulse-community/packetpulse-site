@@ -42,11 +42,11 @@ function NavLink({
       href={href}
       onClick={onClick}
       className={cn(
-        "flex items-center gap-1.5 rounded-grove-control px-3 py-2 text-sm font-medium transition-colors",
+        "flex items-center gap-1.5 whitespace-nowrap rounded-grove-control px-3 py-2 text-sm font-medium transition-colors",
         active ? "bg-primary text-primary-foreground" : "text-text-secondary hover:bg-surface-subtle hover:text-text",
       )}
     >
-      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+      <Icon className={cn("h-4 w-4 shrink-0", !onClick && "hidden 2xl:block")} aria-hidden="true" />
       {t(label)}
     </Link>
   );
@@ -77,7 +77,7 @@ function AuthActions({ hint, mobile, onNavigate }: { hint: SessionHint; mobile?:
       <Link
         href="/login"
         onClick={onNavigate}
-        className={cn("flex items-center text-sm font-medium text-text-secondary transition-colors hover:text-text", !mobile && "px-3 py-2")}
+        className={cn("flex items-center text-sm font-medium text-text-secondary transition-colors hover:text-text", !mobile && "whitespace-nowrap px-3 py-2")}
       >
         <LogIn className="me-1.5 h-4 w-4" aria-hidden="true" />
         {t("common.signIn")}
@@ -136,14 +136,14 @@ export function Navbar() {
           <BrandLogo priority />
         </Link>
 
-        <div className="hidden items-center gap-1 lg:flex">
+        <div className="hidden items-center gap-1 xl:flex">
           {NAV_LINKS.map((link) => (
             <NavLink key={link.href} {...link} active={link.href === "/" ? pathname === "/" : pathname.startsWith(link.href)} />
           ))}
         </div>
 
-        <div className="hidden flex-1 items-center justify-end gap-3 lg:flex">
-          <div className="relative">
+        <div className="hidden flex-1 items-center justify-end gap-3 xl:flex">
+          <div className="relative hidden 2xl:block">
             <Search aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
               type="search"
@@ -165,7 +165,7 @@ export function Navbar() {
             setMobileOpen((open) => !open);
             setHidden(false);
           }}
-          className="flex h-11 w-11 items-center justify-center rounded-grove-control text-text hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring lg:hidden"
+          className="flex h-11 w-11 items-center justify-center rounded-grove-control text-text hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring xl:hidden"
           aria-label={mobileOpen ? t("common.closeMenu") : t("common.openMenu")}
           aria-expanded={mobileOpen}
         >
@@ -174,7 +174,7 @@ export function Navbar() {
       </nav>
 
       {mobileOpen ? (
-        <div className="border-t border-border lg:hidden">
+        <div className="border-t border-border xl:hidden">
           <div className="container flex flex-col gap-2 py-4">
             {NAV_LINKS.map((link) => (
               <NavLink

@@ -72,7 +72,8 @@ export function AppTopbar() {
         </button>
         <NotificationBell />
 
-        <div ref={menuRef} className="relative">
+        {/* Below 640 px the menu is anchored to the header (not the button) so longer text can never push it off screen. */}
+        <div ref={menuRef} className="sm:relative">
           <button
             type="button"
             onClick={() => setMenuOpen((o) => !o)}
@@ -89,7 +90,7 @@ export function AppTopbar() {
           </button>
 
           {menuOpen && (
-            <div className="absolute end-0 top-12 z-20 w-64 max-w-[calc(100vw-2rem)] rounded-grove-card border border-border bg-surface py-1 shadow-grove-overlay">
+            <div className="absolute end-4 top-full z-20 mt-1 w-64 max-w-[calc(100vw-2rem)] sm:end-0 sm:top-12 sm:mt-0 rounded-grove-card border border-border bg-surface py-1 shadow-grove-overlay">
               <div className="px-4 py-2 sm:hidden">
                 <WorkspaceLabel />
               </div>

@@ -132,7 +132,7 @@ describe("wordmark (OPEN-02)", () => {
     expect(logo.getAttribute("aria-label")).toBe("PacketPulse");
     expect(document.querySelector("img")).toBeNull();
     expect(document.querySelector("svg[data-brand-mark] circle.fill-accent")).not.toBeNull();
-    expect(document.querySelector("svg[data-brand-mark] circle.stroke-primary")).not.toBeNull();
+    expect(document.querySelector("svg[data-brand-mark] circle.stroke-primary-text")).not.toBeNull();
     expect(logo.textContent).toBe("PacketPulse");
     await expectNoViolations();
   });

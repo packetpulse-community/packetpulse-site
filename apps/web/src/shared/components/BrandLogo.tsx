@@ -11,7 +11,7 @@ export function BrandLogo({ className }: { className?: string; priority?: boolea
   return (
     <span role="img" aria-label="PacketPulse" className={cn("inline-flex items-center gap-2 whitespace-nowrap", className)}>
       <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" className="h-6 w-6 shrink-0" data-brand-mark>
-        <circle cx="12" cy="12" r="9.5" fill="none" strokeWidth="3" className="stroke-primary" />
+        <circle cx="12" cy="12" r="9.5" fill="none" strokeWidth="3" className="stroke-primary-text" />
         <circle cx="12" cy="12" r="5" className="fill-accent" />
       </svg>
       <span aria-hidden="true" className="font-sans text-lg font-semibold tracking-tight text-text">
