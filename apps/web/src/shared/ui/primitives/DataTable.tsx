@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Search } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/shared/utils/cn";
 import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue";
@@ -12,6 +12,8 @@ export interface DataTableColumn<T> {
   header: string;
   render?: (value: unknown, row: T) => React.ReactNode;
   sortable?: boolean;
+  /** The key fact of a row: shown first, as the card title, when the table becomes stacked cards below 768 px. Defaults to the first column. */
+  primary?: boolean;
 }
 
 type SortOrder = "asc" | "desc";
@@ -22,6 +24,23 @@ interface DataTableBaseProps<T> {
   isLoading?: boolean;
   rowKey?: (row: T, index: number) => string;
   hideSearch?: boolean;
+  /** Accessible name of the table (rendered as a hidden caption). */
+  caption?: string;
+  /** Extra active filters shown as removable chips next to the search chip, with "Clear all". */
+  filters?: DataTableFilter[];
+  onRemoveFilter?: (id: string) => void;
+  onClearFilters?: () => void;
+  /**
+   * Keeps search, sort and page size when the person returns from a detail page (Document 2 section 10:
+   * "the filter state is kept when returning"). Stored per tab in sessionStorage under this key.
+   */
+  stateKey?: string;
+}
+
+export interface DataTableFilter {
+  id: string;
+  /** For example "Role: Admin". */
+  label: string;
 }
 
 interface DataTableServerProps<T> extends DataTableBaseProps<T> {
@@ -72,7 +91,7 @@ function getPageNumbers(currentPage: number, totalPages: number): (number | "...
 }
 
 export function DataTable<T>(props: DataTableProps<T>) {
-  const { columns, data, isLoading = false, rowKey, hideSearch = false } = props;
+  const { columns, data, isLoading = false, rowKey, hideSearch = false, caption, filters = [], onRemoveFilter, onClearFilters, stateKey } = props;
   const serverSide = props.serverSide === true;
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -81,6 +100,38 @@ export function DataTable<T>(props: DataTableProps<T>) {
   const [localPageSize, setLocalPageSize] = useState(10);
   const [localSortField, setLocalSortField] = useState("");
   const [localSortOrder, setLocalSortOrder] = useState<SortOrder>("asc");
+
+  // Keep search, sort and page size for this tab so a detail page and Back return to the same view.
+  const storageName = stateKey ? `pp-table:${stateKey}` : null;
+  const restored = useRef(false);
+  useEffect(() => {
+    if (!storageName || restored.current) return;
+    restored.current = true;
+    try {
+      const raw = sessionStorage.getItem(storageName);
+      if (!raw) return;
+      const saved = JSON.parse(raw) as { search?: string; sortField?: string; sortOrder?: SortOrder; pageSize?: number };
+      if (typeof saved.search === "string") setSearchTerm(saved.search);
+      if (!serverSide) {
+        if (typeof saved.sortField === "string") setLocalSortField(saved.sortField);
+        if (saved.sortOrder === "asc" || saved.sortOrder === "desc") setLocalSortOrder(saved.sortOrder);
+        if (typeof saved.pageSize === "number") setLocalPageSize(saved.pageSize);
+      }
+    } catch {
+      /* storage can be blocked: the table still works without it */
+    }
+  }, [storageName, serverSide]);
+  useEffect(() => {
+    if (!storageName || !restored.current) return;
+    try {
+      sessionStorage.setItem(
+        storageName,
+        JSON.stringify({ search: searchTerm, sortField: localSortField, sortOrder: localSortOrder, pageSize: localPageSize }),
+      );
+    } catch {
+      /* ignore */
+    }
+  }, [storageName, searchTerm, localSortField, localSortOrder, localPageSize]);
 
   // Latest onSearch kept in a ref so the effect below only re-fires when the
   // debounced search text actually changes, not on every parent re-render
@@ -157,6 +208,36 @@ export function DataTable<T>(props: DataTableProps<T>) {
   const from = totalItems === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(page * pageSize, totalItems);
 
+  const sortable = (c: DataTableColumn<T>) => c.sortable !== false;
+  const primary = columns.find((c) => c.primary) ?? columns[0]!;
+  const rest = columns.filter((c) => c !== primary);
+  const sortedColumn = columns.find((c) => c.field === sortField);
+  const sortText = sortedColumn ? `Sorted by ${sortedColumn.header}, ${sortOrder === "asc" ? "ascending" : "descending"}.` : "Not sorted. Choose a column heading to sort.";
+  const hasFilters = !!searchTerm || filters.length > 0;
+  const cell = (column: DataTableColumn<T>, row: T) =>
+    column.render ? column.render(getFieldValue(row, column.field), row) : (getFieldValue(row, column.field) as React.ReactNode);
+
+  function clearAll() {
+    setSearchTerm("");
+    if (!serverSide) setLocalPage(1);
+    onClearFilters?.();
+  }
+
+  const empty = (
+    <div className="flex flex-col items-center gap-2 px-4 py-8 text-center text-sm text-text-secondary">
+      <p>{hasFilters ? "No records match the filters you set." : "No records found"}</p>
+      {hasFilters && (
+        <button
+          type="button"
+          onClick={clearAll}
+          className="min-h-10 rounded-grove-control border border-control px-3 font-medium text-text hover:bg-surface-subtle [@media(pointer:coarse)]:min-h-11"
+        >
+          Clear filters
+        </button>
+      )}
+    </div>
+  );
+
   return (
     <div className="rounded-grove-card border border-border bg-surface">
       <div className="flex flex-col gap-3 border-b border-border p-4 md:flex-row md:items-center md:justify-between">
@@ -174,84 +255,136 @@ export function DataTable<T>(props: DataTableProps<T>) {
                 setSearchTerm(e.target.value);
                 if (!serverSide) setLocalPage(1);
               }}
-              className="h-9 w-full rounded-grove-control border border-control bg-surface pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className="h-10 w-full rounded-grove-control border border-control bg-surface pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-[3px] focus:ring-ring [@media(pointer:coarse)]:h-11"
             />
           </div>
         )}
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <span>Show</span>
-          <Select
-            value={String(pageSize)}
-            options={PAGE_SIZE_OPTIONS}
-            onChange={handlePageSizeChange}
-            className="w-20"
-          />
+          <Select value={String(pageSize)} options={PAGE_SIZE_OPTIONS} onChange={handlePageSizeChange} className="w-20" />
           <span>entries</span>
         </div>
       </div>
 
-      <Table>
-        <TableHeader>
-          <TableRow className="hover:bg-transparent">
-            {columns.map((column) => (
-              <TableHead
-                key={column.field}
-                onClick={() => column.sortable !== false && handleSort(column.field)}
-                className={cn(column.sortable !== false && "cursor-pointer select-none")}
-              >
-                <div className="flex items-center gap-1">
-                  <span>{column.header}</span>
-                  {column.sortable !== false &&
-                    (sortField === column.field ? (
-                      sortOrder === "asc" ? (
-                        <ChevronUp className="h-3.5 w-3.5" />
-                      ) : (
-                        <ChevronDown className="h-3.5 w-3.5" />
-                      )
-                    ) : (
-                      <ChevronDown className="h-3.5 w-3.5 text-muted-foreground/40" />
-                    ))}
-                </div>
-              </TableHead>
+      {/* Active filters as removable chips, with Clear all (section 10). The sort is stated in text. */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2 text-sm text-text-secondary">
+        <p role="status" aria-live="polite">
+          {sortText}
+        </p>
+        {hasFilters && (
+          <ul aria-label="Active filters" className="flex flex-wrap items-center gap-2">
+            {searchTerm && (
+              <li>
+                <FilterChip label={`Search: ${searchTerm}`} onRemove={() => setSearchTerm("")} />
+              </li>
+            )}
+            {filters.map((f) => (
+              <li key={f.id}>
+                <FilterChip label={f.label} onRemove={() => onRemoveFilter?.(f.id)} />
+              </li>
             ))}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {isLoading ? (
-            Array.from({ length: pageSize }).map((_, i) => (
-              <TableRow key={`skeleton-${i}`}>
-                {columns.map((column) => (
-                  <TableCell key={column.field}>
-                    <div className="h-4 animate-pulse rounded-grove-tag bg-muted" />
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))
-          ) : currentData.length > 0 ? (
-            currentData.map((row, index) => (
-              <TableRow key={rowKey ? rowKey(row, index) : index}>
-                {columns.map((column) => (
-                  <TableCell key={column.field}>
-                    {column.render
-                      ? column.render(getFieldValue(row, column.field), row)
-                      : (getFieldValue(row, column.field) as React.ReactNode)}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))
-          ) : (
+            <li>
+              <button type="button" onClick={clearAll} className="min-h-8 rounded-grove-control px-2 font-medium text-primary-text underline underline-offset-4">
+                Clear all
+              </button>
+            </li>
+          </ul>
+        )}
+      </div>
+
+      {/* From 768 px: a table. */}
+      <div className="hidden md:block">
+        <Table aria-label={caption}>
+          <TableHeader>
             <TableRow className="hover:bg-transparent">
-              <TableCell colSpan={columns.length} className="py-8 text-center text-muted-foreground">
-                No records found
-              </TableCell>
+              {columns.map((column) => (
+                <TableHead
+                  key={column.field}
+                  scope="col"
+                  aria-sort={sortField === column.field ? (sortOrder === "asc" ? "ascending" : "descending") : sortable(column) ? "none" : undefined}
+                >
+                  {sortable(column) ? (
+                    <button
+                      type="button"
+                      onClick={() => handleSort(column.field)}
+                      className="flex min-h-8 items-center gap-1 rounded-grove-tag uppercase tracking-wider hover:text-text focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-grove-focus"
+                    >
+                      <span>{column.header}</span>
+                      {sortField === column.field ? (
+                        sortOrder === "asc" ? <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" /> : <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <ChevronDown className="h-3.5 w-3.5 opacity-40" aria-hidden="true" />
+                      )}
+                    </button>
+                  ) : (
+                    <span>{column.header}</span>
+                  )}
+                </TableHead>
+              ))}
             </TableRow>
-          )}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {isLoading ? (
+              Array.from({ length: pageSize }).map((_, i) => (
+                <TableRow key={`skeleton-${i}`}>
+                  {columns.map((column) => (
+                    <TableCell key={column.field}>
+                      <div className="h-4 animate-pulse rounded-grove-tag bg-muted" />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            ) : currentData.length > 0 ? (
+              currentData.map((row, index) => (
+                <TableRow key={rowKey ? rowKey(row, index) : index}>
+                  {columns.map((column) => (
+                    <TableCell key={column.field}>{cell(column, row)}</TableCell>
+                  ))}
+                </TableRow>
+              ))
+            ) : (
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={columns.length} className="whitespace-normal p-0">
+                  {empty}
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      {/* Below 768 px: stacked cards, key fact first (Document 2 section 7). */}
+      <div className="md:hidden">
+        {isLoading ? (
+          <div className="flex flex-col gap-3 p-4" aria-hidden="true">
+            {Array.from({ length: Math.min(pageSize, 3) }).map((_, i) => (
+              <div key={i} className="h-24 animate-pulse rounded-grove-card bg-muted" />
+            ))}
+          </div>
+        ) : currentData.length > 0 ? (
+          <ul aria-label={caption} className="flex flex-col gap-3 p-4">
+            {currentData.map((row, index) => (
+              <li key={rowKey ? rowKey(row, index) : index} className="flex flex-col gap-2 rounded-grove-card border border-border bg-surface p-4">
+                <div className="text-card-title text-text [overflow-wrap:anywhere]">{cell(primary, row)}</div>
+                <dl className="grid grid-cols-[minmax(0,8rem)_1fr] gap-x-3 gap-y-1.5 text-small">
+                  {rest.map((column) => (
+                    <div key={column.field} className="contents">
+                      <dt className="text-text-secondary">{column.header}</dt>
+                      <dd className="min-w-0 [overflow-wrap:anywhere]">{cell(column, row)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          empty
+        )}
+      </div>
 
       <div className="flex flex-col items-center justify-between gap-3 border-t border-border p-4 sm:flex-row">
-        <p className="text-sm text-muted-foreground">
-          Showing {from} to {to} of {totalItems} entries
+        <p className="text-sm text-muted-foreground tabular-nums">
+          Showing {from} to {to} of {totalItems.toLocaleString("en-IN")} entries
         </p>
         <div role="group" aria-label="Pagination" className="flex items-center gap-1">
           <button
@@ -259,7 +392,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
             onClick={() => handlePageChange(page - 1)}
             disabled={page === 1}
             aria-label="Previous page"
-            className="rounded-grove-control border border-control p-2 text-text-secondary hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-50"
+            className="grid min-h-10 min-w-10 place-items-center rounded-grove-control border border-control text-text-secondary hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-50 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -276,10 +409,8 @@ export function DataTable<T>(props: DataTableProps<T>) {
                 aria-label={`Page ${p}`}
                 aria-current={p === page ? "page" : undefined}
                 className={cn(
-                  "rounded-grove-card border px-3 py-1 text-sm",
-                  p === page
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-input bg-background text-foreground hover:bg-accent",
+                  "min-h-10 min-w-10 rounded-grove-control border px-3 text-sm tabular-nums [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11",
+                  p === page ? "border-primary bg-primary text-primary-foreground" : "border-control bg-surface text-text hover:bg-surface-subtle",
                 )}
               >
                 {p}
@@ -291,12 +422,28 @@ export function DataTable<T>(props: DataTableProps<T>) {
             onClick={() => handlePageChange(page + 1)}
             disabled={page === totalPages}
             aria-label="Next page"
-            className="rounded-grove-control border border-control p-2 text-text-secondary hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-50"
+            className="grid min-h-10 min-w-10 place-items-center rounded-grove-control border border-control text-text-secondary hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-50 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </div>
     </div>
+  );
+}
+
+function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-grove-pill border border-border bg-surface-subtle py-0.5 pl-3 pr-1 text-xs font-medium text-text">
+      {label}
+      <button
+        type="button"
+        onClick={onRemove}
+        aria-label={`Remove filter ${label}`}
+        className="grid h-6 w-6 place-items-center rounded-full hover:bg-border focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-grove-focus"
+      >
+        <X className="h-3.5 w-3.5" aria-hidden="true" />
+      </button>
+    </span>
   );
 }

@@ -22,5 +22,5 @@ const columns: DataTableColumn<PendingResource>[] = [
 ];
 
 export function PendingResourcesTable({ data }: { data: PendingResource[] }) {
-  return <DataTable columns={columns} data={data} rowKey={(row) => row.id} />;
+  return <DataTable caption="Pending resources" stateKey="admin-pending-resources" columns={columns} data={data} rowKey={(row) => row.id} />;
 }

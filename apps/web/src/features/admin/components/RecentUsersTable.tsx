@@ -83,6 +83,7 @@ export function RecentUsersTable() {
         />
       )}
       <DataTable
+        caption="Recent users"
         columns={columns}
         data={data?.data ?? []}
         isLoading={isLoading}

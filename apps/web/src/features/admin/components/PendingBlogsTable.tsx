@@ -21,5 +21,5 @@ const columns: DataTableColumn<PendingBlog>[] = [
 ];
 
 export function PendingBlogsTable({ data }: { data: PendingBlog[] }) {
-  return <DataTable columns={columns} data={data} rowKey={(row) => row.id} />;
+  return <DataTable caption="Pending blogs" stateKey="admin-pending-blogs" columns={columns} data={data} rowKey={(row) => row.id} />;
 }

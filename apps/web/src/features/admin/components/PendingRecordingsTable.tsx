@@ -21,5 +21,5 @@ const columns: DataTableColumn<PendingRecording>[] = [
 ];
 
 export function PendingRecordingsTable({ data }: { data: PendingRecording[] }) {
-  return <DataTable columns={columns} data={data} rowKey={(row) => row.id} />;
+  return <DataTable caption="Pending recordings" stateKey="admin-pending-recordings" columns={columns} data={data} rowKey={(row) => row.id} />;
 }

@@ -99,6 +99,7 @@ export function RecentActivityTable() {
         />
       )}
       <DataTable
+        caption="Recent activity"
         columns={columns}
         data={data?.data ?? []}
         isLoading={isLoading}

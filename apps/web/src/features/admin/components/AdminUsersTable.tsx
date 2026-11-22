@@ -150,6 +150,8 @@ export function AdminUsersTable({ initialApproved }: AdminUsersTableProps) {
         />
       )}
       <DataTable
+        caption="Users"
+        stateKey="admin-users"
         columns={columns}
         data={data?.data ?? []}
         isLoading={isLoading}

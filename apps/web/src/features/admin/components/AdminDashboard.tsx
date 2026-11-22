@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { BarChart3, BookOpen, FileText, Gauge, ShieldCheck, UserCheck, Users, UserPlus } from "lucide-react";
+import { BookOpen, FileText, Gauge, ShieldCheck, UserCheck, Users, UserPlus } from "lucide-react";
 import { PageHeader } from "@/shared/components/PageHeader";
 import { adminClientApi, type AdminDateRangeQuery } from "../api/admin.api";
 import { StatsCard } from "./StatsCard";
@@ -94,26 +94,10 @@ export function AdminDashboard() {
         />
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <BarChart3 className="h-5 w-5 text-primary-text" /> User Growth
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <UserGrowthChart data={analytics?.registrationTrend ?? []} />
-        </CardContent>
-      </Card>
+      <UserGrowthChart data={analytics?.registrationTrend ?? []} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Activity Distribution</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ActivityDistributionChart data={analytics?.activityDistribution ?? []} />
-          </CardContent>
-        </Card>
+        <ActivityDistributionChart data={analytics?.activityDistribution ?? []} />
 
         <Card>
           <CardHeader>
