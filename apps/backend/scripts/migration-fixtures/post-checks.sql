@@ -95,4 +95,30 @@ BEGIN
   IF n <> 0 THEN RAISE EXCEPTION 'the migration filled in a detail for a member'; END IF;
 END $$;
 
+-- TASK-032: the assessment engine keeps every existing quiz, attempt and certificate working.
+-- Existing quizzes keep their cap and gap; the new rules are NULL (old behaviour) until an admin edits them.
+DO $$
+DECLARE n integer;
+BEGIN
+  SELECT count(*) INTO n FROM quizzes WHERE attempt_window_days IS NULL AND validity_months IS NULL
+    AND questions_per_attempt IS NULL AND level IS NULL AND version = 1 AND visibility = 'listed' AND max_attempts = 3 AND retake_gap_seconds = 0;
+  IF n <> 2 THEN RAISE EXCEPTION 'existing quizzes changed behaviour: % of 2 unchanged', n; END IF;
+  SELECT count(*) INTO n FROM quiz_attempts WHERE quiz_version = 1 AND verification_outcome = 'not_requested'
+    AND question_ids = '{}' AND honesty_accepted_at IS NULL AND extra_seconds = 0 AND weak_topics = '{}';
+  IF n <> 3 THEN RAISE EXCEPTION 'existing attempts were changed: % of 3 unchanged', n; END IF;
+  SELECT count(*) INTO n FROM quiz_attempts WHERE id = 'fx-att-3' AND status = 'in_progress';
+  IF n <> 1 THEN RAISE EXCEPTION 'the running attempt was changed'; END IF;
+  SELECT count(*) INTO n FROM certificates WHERE id = 'fx-cert-1' AND expires_at IS NULL AND expiry_reminder_sent_at IS NULL;
+  IF n <> 1 THEN RAISE EXCEPTION 'an existing certificate got an expiry'; END IF;
+  SELECT count(*) INTO n FROM quiz_attempt_answers;
+  IF n <> 2 THEN RAISE EXCEPTION 'duplicate answer was not removed or an answer was lost: expected 2, got %', n; END IF;
+  SELECT count(*) INTO n FROM quiz_attempt_answers WHERE flagged = false AND revision = 0;
+  IF n <> 2 THEN RAISE EXCEPTION 'existing answers changed'; END IF;
+  -- The one-answer-per-question rule is now enforced.
+  BEGIN
+    INSERT INTO quiz_attempt_answers (id, attempt_id, question_id, selected_option_ids) VALUES ('fx-ans-dup', 'fx-att-1', 'fx-q-1', ARRAY['fx-o-1']);
+    RAISE EXCEPTION 'a second answer for the same question was accepted';
+  EXCEPTION WHEN unique_violation THEN NULL; END;
+END $$;
+
 SELECT 'post-checks passed' AS result;

@@ -66,7 +66,9 @@ INSERT INTO quiz_attempts (id, quiz_id, user_id, submitted_at, score_pct, passed
   ('fx-att-3', 'fx-quiz-1', 'fx-user-b', NULL,  NULL, NULL, 'in_progress');
 INSERT INTO quiz_attempt_answers (id, attempt_id, question_id, selected_option_ids, is_correct) VALUES
   ('fx-ans-1', 'fx-att-1', 'fx-q-1', ARRAY['fx-o-1'], true),
-  ('fx-ans-2', 'fx-att-2', 'fx-q-2', ARRAY['fx-o-4'], false);
+  ('fx-ans-2', 'fx-att-2', 'fx-q-2', ARRAY['fx-o-4'], false),
+  -- A double submit left a second row for the same question; the assessment-engine migration removes it.
+  ('fx-ans-3', 'fx-att-2', 'fx-q-2', ARRAY['fx-o-4'], false);
 INSERT INTO certificates (id, user_id, quiz_id, quiz_attempt_id, certificate_number) VALUES
   ('fx-cert-1', 'fx-user-a', 'fx-quiz-1', 'fx-att-1', 'FX-CERT-0001');
 

@@ -2,7 +2,7 @@
 // Content domains (Phase 2) — blogs, resources, recordings.
 // New features (Phase 3) — forums, quizzes/certificates (plan §2).
 generator client {
-  provider      = "prisma-client-js"
+  provider        = "prisma-client-js"
   // relationJoins lets a query load nested relations with one SQL statement (JOINs) instead of
   // one round trip per relation level; used for the user + roles + permissions lookup on
   // every authenticated request (user.prisma-repository.ts).
@@ -12,7 +12,7 @@ generator client {
   // the default musl target ships a libssl.so.1.1-linked engine that fails to
   // load at all on modern Alpine, caught by actually running the built
   // container, not just building it).
-  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+  binaryTargets   = ["native", "linux-musl-openssl-3.0.x"]
 }
 
 datasource db {
@@ -35,27 +35,27 @@ enum CandidateType {
 }
 
 model User {
-  id                     String    @id @default(uuid())
-  firstName              String    @map("first_name")
-  lastName               String    @map("last_name")
-  email                  String    @unique
+  id                     String                  @id @default(uuid())
+  firstName              String                  @map("first_name")
+  lastName               String                  @map("last_name")
+  email                  String                  @unique
   // Null for users whose credentials live in Supabase Auth instead of here
   // (PLATFORM_MODE=supabase — see CredentialProvider) — never null in docker mode.
-  passwordHash           String?   @map("password_hash")
-  whatsappNumber         String?   @map("whatsapp_number")
+  passwordHash           String?                 @map("password_hash")
+  whatsappNumber         String?                 @map("whatsapp_number")
   professionalExperience ProfessionalExperience? @map("professional_experience")
-  avatarUrl              String?   @map("avatar_url")
+  avatarUrl              String?                 @map("avatar_url")
   bio                    String?
 
   // Approval is orthogonal to role — an unapproved user has no access regardless
   // of role (plan §4). Requires emailVerified before an admin can approve (plan §4).
-  isApproved  Boolean   @default(false) @map("is_approved")
-  approvedById String?  @map("approved_by_id")
-  approvedBy   User?    @relation("UserApprovals", fields: [approvedById], references: [id], onDelete: SetNull)
-  approvedUsers User[]  @relation("UserApprovals")
-  approvedAt   DateTime? @map("approved_at")
+  isApproved    Boolean   @default(false) @map("is_approved")
+  approvedById  String?   @map("approved_by_id")
+  approvedBy    User?     @relation("UserApprovals", fields: [approvedById], references: [id], onDelete: SetNull)
+  approvedUsers User[]    @relation("UserApprovals")
+  approvedAt    DateTime? @map("approved_at")
 
-  emailVerified Boolean  @default(false) @map("email_verified")
+  emailVerified Boolean   @default(false) @map("email_verified")
   lastLoginAt   DateTime? @map("last_login_at")
 
   // TASK-022 / TASK-023. dateOfBirth is protected by the field policy (PRD-003, PRD-004, SEC-02,
@@ -95,63 +95,65 @@ model User {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  certifications      UserCertification[]
-  socialLinks         UserSocialLinks?
-  refreshTokens        RefreshToken[]
-  passwordResets        PasswordReset[]
+  certifications         UserCertification[]
+  socialLinks            UserSocialLinks?
+  refreshTokens          RefreshToken[]
+  passwordResets         PasswordReset[]
   emailVerifications     EmailVerification[]
   emailVerificationCodes EmailVerificationCode[]
-  roles                 UserRole[]
+  roles                  UserRole[]
 
-  blogPosts            BlogPost[]
-  blogComments         BlogComment[]
-  blogLikes            BlogLike[]
-  resources            Resource[]
-  resourceLikes        ResourceLike[]
-  recordingsAsInstructor Recording[]
+  blogPosts               BlogPost[]
+  blogComments            BlogComment[]
+  blogLikes               BlogLike[]
+  resources               Resource[]
+  resourceLikes           ResourceLike[]
+  recordingsAsInstructor  Recording[]
   recordingParticipations RecordingParticipant[]
-  recordingLikes       RecordingLike[]
+  recordingLikes          RecordingLike[]
 
-  forumThreads         ForumThread[]
-  forumReplies         ForumReply[]
-  forumReplyLikes      ForumReplyLike[]
+  forumThreads                  ForumThread[]
+  forumReplies                  ForumReply[]
+  forumReplyLikes               ForumReplyLike[]
   forumReportsMade              ForumReport[]                  @relation("ForumReportReporter")
   forumReportsResolved          ForumReport[]                  @relation("ForumReportResolver")
   forumGuidelines               ForumGuidelineVersion[]
   forumGuidelineAcceptances     ForumGuidelineAcceptance[]
   forumReputationEvents         ForumReputationEvent[]         @relation("ReputationEarner")
-  quizzesCreated       Quiz[]
-  quizAttempts         QuizAttempt[]
-  certificates         Certificate[]
-  notifications        Notification[]
-  activityLogActions   AdminActivityLog[]
-  storedFiles StoredFile[]
-  resumes          Resume[]
-  resumeSuggestions ResumeSuggestion[]
-  memberEducation  MemberEducation[]
-  memberExperience MemberExperience[]
-  notificationSettings    NotificationSettings?
-  notificationPreferences NotificationPreference[]
-  notificationDeliveries  NotificationDelivery[]
+  quizzesCreated                Quiz[]
+  quizAttempts                  QuizAttempt[]
+  quizExtraTime                 QuizExtraTimeGrant[]           @relation("QuizExtraTimeMember")
+  quizExtraTimeGranted          QuizExtraTimeGrant[]           @relation("QuizExtraTimeGrantor")
+  certificates                  Certificate[]
+  notifications                 Notification[]
+  activityLogActions            AdminActivityLog[]
+  storedFiles                   StoredFile[]
+  resumes                       Resume[]
+  resumeSuggestions             ResumeSuggestion[]
+  memberEducation               MemberEducation[]
+  memberExperience              MemberExperience[]
+  notificationSettings          NotificationSettings?
+  notificationPreferences       NotificationPreference[]
+  notificationDeliveries        NotificationDelivery[]
   notificationPreferenceChanges NotificationPreferenceChange[]
-  memberSkills            MemberSkill[]
-  skillSuggestions        SkillSuggestion[]
-  skillSightings          SkillSuggestionSighting[]
-  consentRecords          ConsentRecord[]
-  profilePrivacy          ProfilePrivacy?
-  dataRequests            DataRequest[]
+  memberSkills                  MemberSkill[]
+  skillSuggestions              SkillSuggestion[]
+  skillSightings                SkillSuggestionSighting[]
+  consentRecords                ConsentRecord[]
+  profilePrivacy                ProfilePrivacy?
+  dataRequests                  DataRequest[]
 
   @@map("users")
 }
 
 model UserCertification {
-  id               String    @id @default(uuid())
-  userId           String    @map("user_id")
-  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  name             String
-  issueDate        DateTime? @map("issue_date")
-  expiryDate       DateTime? @map("expiry_date")
-  verificationUrl  String?   @map("verification_url")
+  id              String    @id @default(uuid())
+  userId          String    @map("user_id")
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name            String
+  issueDate       DateTime? @map("issue_date")
+  expiryDate      DateTime? @map("expiry_date")
+  verificationUrl String?   @map("verification_url")
 
   @@index([userId])
   @@map("user_certifications")
@@ -160,13 +162,13 @@ model UserCertification {
 // Fixed known columns, not a free-form JSON blob — replaces the old Mongoose
 // socialLinks{} ad hoc object (plan §2 JSONB-vs-relational criteria).
 model UserSocialLinks {
-  id        String @id @default(uuid())
-  userId    String @unique @map("user_id")
-  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  linkedin  String?
-  github    String?
-  twitter   String?
-  website   String?
+  id       String  @id @default(uuid())
+  userId   String  @unique @map("user_id")
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  linkedin String?
+  github   String?
+  twitter  String?
+  website  String?
 
   @@map("user_social_links")
 }
@@ -175,19 +177,19 @@ model UserSocialLinks {
 // old app) so they can be genuinely revoked, and rotated with reuse detection: presenting
 // an already-rotated token revokes the whole family (replayAttack defense, plan §4).
 model RefreshToken {
-  id            String    @id @default(uuid())
-  userId        String    @map("user_id")
-  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tokenHash     String    @map("token_hash")
-  familyId      String    @map("family_id") // shared across a rotation chain — revoking one revokes the family
-  expiresAt     DateTime  @map("expires_at")
-  revokedAt     DateTime? @map("revoked_at")
-  replacedById  String?   @unique @map("replaced_by_id")
+  id            String        @id @default(uuid())
+  userId        String        @map("user_id")
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash     String        @map("token_hash")
+  familyId      String        @map("family_id") // shared across a rotation chain — revoking one revokes the family
+  expiresAt     DateTime      @map("expires_at")
+  revokedAt     DateTime?     @map("revoked_at")
+  replacedById  String?       @unique @map("replaced_by_id")
   replacedBy    RefreshToken? @relation("TokenRotation", fields: [replacedById], references: [id], onDelete: SetNull)
   previousToken RefreshToken? @relation("TokenRotation")
-  userAgent     String?   @map("user_agent")
-  ipAddress     String?   @map("ip_address")
-  createdAt     DateTime  @default(now()) @map("created_at")
+  userAgent     String?       @map("user_agent")
+  ipAddress     String?       @map("ip_address")
+  createdAt     DateTime      @default(now()) @map("created_at")
 
   @@index([userId])
   @@index([tokenHash])
@@ -256,8 +258,8 @@ model FeatureFlag {
 // permissions, not raw role names, so adding a role later never touches guard logic,
 // only role_permissions seed data (plan §4).
 model Role {
-  id          String    @id @default(uuid())
-  name        String    @unique // member | moderator | instructor | admin | super_admin
+  id          String  @id @default(uuid())
+  name        String  @unique // member | moderator | instructor | admin | super_admin
   description String?
 
   permissions RolePermission[]
@@ -267,8 +269,8 @@ model Role {
 }
 
 model Permission {
-  id   String @id @default(uuid())
-  key  String @unique // e.g. "blogs:publish", "forums:moderate", "users:approve"
+  id  String @id @default(uuid())
+  key String @unique // e.g. "blogs:publish", "forums:moderate", "users:approve"
 
   roles RolePermission[]
 
@@ -325,25 +327,25 @@ model Category {
 }
 
 model BlogPost {
-  id         String   @id @default(uuid())
-  title      String
-  slug       String   @unique
-  content    String
-  authorId   String   @map("author_id")
-  author     User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  coverImageUrl String? @map("cover_image_url")
-  categoryId String   @map("category_id")
-  category   Category @relation(fields: [categoryId], references: [id])
-  viewCount  Int      @default(0) @map("view_count")
-  isPublished Boolean @default(true) @map("is_published")
+  id            String   @id @default(uuid())
+  title         String
+  slug          String   @unique
+  content       String
+  authorId      String   @map("author_id")
+  author        User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  coverImageUrl String?  @map("cover_image_url")
+  categoryId    String   @map("category_id")
+  category      Category @relation(fields: [categoryId], references: [id])
+  viewCount     Int      @default(0) @map("view_count")
+  isPublished   Boolean  @default(true) @map("is_published")
   // Moderation gate, added alongside Resource/Recording's existing isApproved (same
   // default-true semantics — most posts pass through, admin moderation queue is
   // opt-in via manually flagging a post false, mirroring the resources/recordings
   // pattern rather than gating every new post behind approval).
-  isApproved Boolean @default(true) @map("is_approved")
-  postedAt   DateTime @default(now()) @map("posted_at")
-  createdAt  DateTime @default(now()) @map("created_at")
-  updatedAt  DateTime @updatedAt @map("updated_at")
+  isApproved    Boolean  @default(true) @map("is_approved")
+  postedAt      DateTime @default(now()) @map("posted_at")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
 
   tags     BlogPostTag[]
   images   BlogPostImage[]
@@ -415,25 +417,25 @@ enum ResourceType {
 }
 
 model Resource {
-  id             String   @id @default(uuid())
-  title          String
-  description    String
-  resourceType   ResourceType @map("resource_type")
-  categoryId     String   @map("category_id")
-  category       Category @relation(fields: [categoryId], references: [id])
-  fileUrl        String?  @map("file_url")
-  externalLink   String?  @map("external_link")
-  thumbnailUrl   String?  @map("thumbnail_url")
-  downloadable   Boolean  @default(true)
-  premium        Boolean  @default(false)
-  userId         String   @map("user_id")
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  downloads      Int      @default(0)
-  views          Int      @default(0)
-  isFeatured     Boolean  @default(false) @map("is_featured")
-  isApproved     Boolean  @default(true) @map("is_approved")
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
+  id           String       @id @default(uuid())
+  title        String
+  description  String
+  resourceType ResourceType @map("resource_type")
+  categoryId   String       @map("category_id")
+  category     Category     @relation(fields: [categoryId], references: [id])
+  fileUrl      String?      @map("file_url")
+  externalLink String?      @map("external_link")
+  thumbnailUrl String?      @map("thumbnail_url")
+  downloadable Boolean      @default(true)
+  premium      Boolean      @default(false)
+  userId       String       @map("user_id")
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  downloads    Int          @default(0)
+  views        Int          @default(0)
+  isFeatured   Boolean      @default(false) @map("is_featured")
+  isApproved   Boolean      @default(true) @map("is_approved")
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
 
   tags  ResourceTag[]
   likes ResourceLike[]
@@ -467,23 +469,23 @@ model ResourceLike {
 }
 
 model Recording {
-  id             String   @id @default(uuid())
-  title          String
-  description    String
-  recordingUrl   String   @map("recording_url")
-  thumbnailUrl   String?  @map("thumbnail_url")
-  durationSeconds Int     @default(0) @map("duration_seconds")
-  categoryId     String   @map("category_id")
-  category       Category @relation(fields: [categoryId], references: [id])
-  instructorId   String   @map("instructor_id")
-  instructor     User     @relation(fields: [instructorId], references: [id], onDelete: Cascade)
-  premium        Boolean  @default(false)
-  isFeatured     Boolean  @default(true) @map("is_featured")
-  isApproved     Boolean  @default(true) @map("is_approved")
-  views          Int      @default(0)
-  recordedAt     DateTime @default(now()) @map("recorded_at")
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
+  id              String   @id @default(uuid())
+  title           String
+  description     String
+  recordingUrl    String   @map("recording_url")
+  thumbnailUrl    String?  @map("thumbnail_url")
+  durationSeconds Int      @default(0) @map("duration_seconds")
+  categoryId      String   @map("category_id")
+  category        Category @relation(fields: [categoryId], references: [id])
+  instructorId    String   @map("instructor_id")
+  instructor      User     @relation(fields: [instructorId], references: [id], onDelete: Cascade)
+  premium         Boolean  @default(false)
+  isFeatured      Boolean  @default(true) @map("is_featured")
+  isApproved      Boolean  @default(true) @map("is_approved")
+  views           Int      @default(0)
+  recordedAt      DateTime @default(now()) @map("recorded_at")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
 
   tags         RecordingTag[]
   participants RecordingParticipant[]
@@ -534,22 +536,22 @@ model RecordingLike {
 // ---------------------------------------------------------------------------
 
 model ForumThread {
-  id          String   @id @default(uuid())
-  categoryId  String   @map("category_id")
-  category    Category @relation(fields: [categoryId], references: [id])
-  authorId    String   @map("author_id")
-  author      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  title       String
-  content     String
-  slug        String
-  isPinned    Boolean  @default(false) @map("is_pinned")
-  isLocked    Boolean  @default(false) @map("is_locked")
-  viewCount   Int      @default(0) @map("view_count")
+  id              String          @id @default(uuid())
+  categoryId      String          @map("category_id")
+  category        Category        @relation(fields: [categoryId], references: [id])
+  authorId        String          @map("author_id")
+  author          User            @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  title           String
+  content         String
+  slug            String
+  isPinned        Boolean         @default(false) @map("is_pinned")
+  isLocked        Boolean         @default(false) @map("is_locked")
+  viewCount       Int             @default(0) @map("view_count")
   // Denormalized cache, recomputable from replies.count — not authoritative state (plan §2).
-  replyCount  Int      @default(0) @map("reply_count")
-  lastReplyAt DateTime @default(now()) @map("last_reply_at")
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
+  replyCount      Int             @default(0) @map("reply_count")
+  lastReplyAt     DateTime        @default(now()) @map("last_reply_at")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
   // TASK-026 (PRD-024/025): Learning, Production issue or Expert design; one accepted answer.
   mode            ForumThreadMode @default(learning)
   acceptedReplyId String?         @unique @map("accepted_reply_id")
@@ -568,22 +570,22 @@ model ForumThread {
 }
 
 model ForumReply {
-  id             String   @id @default(uuid())
-  threadId       String   @map("thread_id")
-  thread         ForumThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
-  authorId       String   @map("author_id")
-  author         User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  content        String
-  parentReplyId  String?  @map("parent_reply_id")
-  parentReply    ForumReply?  @relation("ReplyNesting", fields: [parentReplyId], references: [id], onDelete: SetNull)
-  childReplies   ForumReply[] @relation("ReplyNesting")
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
-  editedAt       DateTime? @map("edited_at")
+  id            String       @id @default(uuid())
+  threadId      String       @map("thread_id")
+  thread        ForumThread  @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  authorId      String       @map("author_id")
+  author        User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  content       String
+  parentReplyId String?      @map("parent_reply_id")
+  parentReply   ForumReply?  @relation("ReplyNesting", fields: [parentReplyId], references: [id], onDelete: SetNull)
+  childReplies  ForumReply[] @relation("ReplyNesting")
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+  editedAt      DateTime?    @map("edited_at")
   removedAt     DateTime?    @map("removed_at")
   removedReason String?      @map("removed_reason")
 
-  likes ForumReplyLike[]
+  likes       ForumReplyLike[]
   acceptedFor ForumThread?     @relation("ThreadAccepted")
   reports     ForumReport[]
 
@@ -722,44 +724,78 @@ enum QuizAttemptStatus {
   expired
 }
 
+// PRD-017: the level an assessment tests. PRD-018: what happened to the verification of a
+// result. Only not_requested is written today; evidence review (M5) will move it on.
+enum QuizLevel {
+  beginner
+  intermediate
+  advanced
+}
+
+enum QuizVisibility {
+  listed
+  unlisted
+}
+
+enum AssessmentVerificationOutcome {
+  not_requested
+  pending_review
+  verified
+  declined
+}
+
 model Quiz {
-  id                String   @id @default(uuid())
-  title             String
-  description       String
-  categoryId        String   @map("category_id")
-  category          Category @relation(fields: [categoryId], references: [id])
-  passingScorePct   Int      @default(70) @map("passing_score_pct")
-  timeLimitSeconds  Int?     @map("time_limit_seconds")
+  id                  String         @id @default(uuid())
+  title               String
+  description         String
+  categoryId          String         @map("category_id")
+  category            Category       @relation(fields: [categoryId], references: [id])
+  passingScorePct     Int            @default(70) @map("passing_score_pct")
+  timeLimitSeconds    Int?           @map("time_limit_seconds")
   // Assessment integrity (TASK-032, S-7). maxAttempts null = unlimited. retakeGapSeconds is
   // the minimum wait between the end of one attempt and the start of the next. expiresAt
   // stops new attempts from starting after that moment. archivedAt retires a quiz that
   // has issued certificates (those can never be deleted with it, D-1/S-9).
-  maxAttempts       Int?     @default(3) @map("max_attempts")
-  retakeGapSeconds  Int      @default(0) @map("retake_gap_seconds")
-  expiresAt         DateTime? @map("expires_at")
-  archivedAt        DateTime? @map("archived_at")
-  isPublished       Boolean  @default(false) @map("is_published")
-  createdById       String   @map("created_by_id")
-  createdBy         User     @relation(fields: [createdById], references: [id], onDelete: Cascade)
-  createdAt         DateTime @default(now()) @map("created_at")
-  updatedAt         DateTime @updatedAt @map("updated_at")
+  maxAttempts         Int?           @default(3) @map("max_attempts")
+  retakeGapSeconds    Int            @default(0) @map("retake_gap_seconds")
+  expiresAt           DateTime?      @map("expires_at")
+  archivedAt          DateTime?      @map("archived_at")
+  // Assessment engine (TASK-032, PRD-017, Document 1 section 10.2). Every column is nullable or
+  // defaulted so quizzes that already exist keep working unchanged: attemptWindowDays null =
+  // attempts are counted over all time (the old rule), validityMonths null = their certificates
+  // do not expire, questionsPerAttempt null = every question is asked. New quizzes get the
+  // 10.2 defaults (3 attempts per 90 days, 7-day gap, 24 months) from the API, not from here.
+  level               QuizLevel?
+  version             Int            @default(1)
+  visibility          QuizVisibility @default(listed)
+  attemptWindowDays   Int?           @map("attempt_window_days")
+  validityMonths      Int?           @map("validity_months")
+  questionsPerAttempt Int?           @map("questions_per_attempt")
+  isPublished         Boolean        @default(false) @map("is_published")
+  createdById         String         @map("created_by_id")
+  createdBy           User           @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  createdAt           DateTime       @default(now()) @map("created_at")
+  updatedAt           DateTime       @updatedAt @map("updated_at")
 
   questions    QuizQuestion[]
   attempts     QuizAttempt[]
   certificates Certificate[]
+  extraTime    QuizExtraTimeGrant[]
 
   @@index([isPublished, categoryId])
   @@map("quizzes")
 }
 
 model QuizQuestion {
-  id           String   @id @default(uuid())
-  quizId       String   @map("quiz_id")
-  quiz         Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
-  questionText String   @map("question_text")
+  id           String           @id @default(uuid())
+  quizId       String           @map("quiz_id")
+  quiz         Quiz             @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  questionText String           @map("question_text")
   questionType QuizQuestionType @map("question_type")
-  position     Int      @default(0)
-  points       Int      @default(1)
+  position     Int              @default(0)
+  points       Int              @default(1)
+  // The topic a wrong answer counts against in the result's weak-topic list. Null = the quiz's category.
+  topic        String?
 
   options QuizQuestionOption[]
   answers QuizAttemptAnswer[]
@@ -769,34 +805,49 @@ model QuizQuestion {
 }
 
 model QuizQuestionOption {
-  id         String   @id @default(uuid())
-  questionId String   @map("question_id")
+  id         String       @id @default(uuid())
+  questionId String       @map("question_id")
   question   QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
-  optionText String   @map("option_text")
-  isCorrect  Boolean  @default(false) @map("is_correct")
-  position   Int      @default(0)
+  optionText String       @map("option_text")
+  isCorrect  Boolean      @default(false) @map("is_correct")
+  position   Int          @default(0)
 
   @@index([questionId])
   @@map("quiz_question_options")
 }
 
 model QuizAttempt {
-  id          String   @id @default(uuid())
-  quizId      String   @map("quiz_id")
-  quiz        Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
-  userId      String   @map("user_id")
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  startedAt   DateTime @default(now()) @map("started_at")
+  id                  String                        @id @default(uuid())
+  quizId              String                        @map("quiz_id")
+  quiz                Quiz                          @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  userId              String                        @map("user_id")
+  user                User                          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startedAt           DateTime                      @default(now()) @map("started_at")
   // Fixed when the attempt starts (startedAt + the quiz's time limit at that moment), so a
   // later edit of the limit cannot move the deadline of an attempt already running.
-  deadlineAt  DateTime? @map("deadline_at")
-  submittedAt DateTime? @map("submitted_at")
-  scorePct    Int?     @map("score_pct")
-  passed      Boolean?
-  status      QuizAttemptStatus @default(in_progress)
+  deadlineAt          DateTime?                     @map("deadline_at")
+  submittedAt         DateTime?                     @map("submitted_at")
+  scorePct            Int?                          @map("score_pct")
+  passed              Boolean?
+  status              QuizAttemptStatus             @default(in_progress)
+  // PRD-018: a result records score, level, attempt, date, version and verification outcome.
+  quizVersion         Int                           @default(1) @map("quiz_version")
+  level               QuizLevel?
+  verificationOutcome AssessmentVerificationOutcome @default(not_requested) @map("verification_outcome")
+  // The questions this attempt asks, in the order shown (drawn at random from the pool when it
+  // started). Empty on attempts that began before this existed: those ask every question.
+  questionIds         String[]                      @default([]) @map("question_ids")
+  // The honesty statement the member accepted before starting (Document 1 section 10.2).
+  honestyAcceptedAt   DateTime?                     @map("honesty_accepted_at")
+  honestyVersion      String?                       @map("honesty_version")
+  // Seconds an Admin added for this attempt (accessibility: extra time on request).
+  extraSeconds        Int                           @default(0) @map("extra_seconds")
+  weakTopics          String[]                      @default([]) @map("weak_topics")
+  topicScores         Json?                         @map("topic_scores")
 
   answers     QuizAttemptAnswer[]
   certificate Certificate?
+  extraTime   QuizExtraTimeGrant[]
 
   @@index([userId, quizId])
   @@index([status])
@@ -804,37 +855,69 @@ model QuizAttempt {
 }
 
 model QuizAttemptAnswer {
-  id                String   @id @default(uuid())
-  attemptId         String   @map("attempt_id")
-  attempt           QuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
-  questionId        String   @map("question_id")
+  id                String       @id @default(uuid())
+  attemptId         String       @map("attempt_id")
+  attempt           QuizAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  questionId        String       @map("question_id")
   question          QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
   // Fixed-shape Postgres array, not JSONB — a set of selected option ids (plan §2
   // JSONB-vs-relational criteria: this is queried/compared, not an opaque blob).
-  selectedOptionIds String[] @map("selected_option_ids")
-  isCorrect         Boolean  @default(false) @map("is_correct")
+  selectedOptionIds String[]     @map("selected_option_ids")
+  isCorrect         Boolean      @default(false) @map("is_correct")
+  // Autosave (API-052): one row per question, written as the member answers. `revision` is the
+  // browser's own counter, so a late or repeated save never overwrites a newer one.
+  flagged           Boolean      @default(false)
+  revision          Int          @default(0)
+  updatedAt         DateTime     @default(now()) @map("updated_at")
 
+  @@unique([attemptId, questionId])
   @@index([attemptId])
   @@map("quiz_attempt_answers")
 }
 
+// Extra time an Admin approved for one member on one quiz (Document 1 section 10.2,
+// Accessibility). It is added to the member's running attempt, or to the next one they start.
+model QuizExtraTimeGrant {
+  id           String       @id @default(uuid())
+  quizId       String       @map("quiz_id")
+  quiz         Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  userId       String       @map("user_id")
+  user         User         @relation("QuizExtraTimeMember", fields: [userId], references: [id], onDelete: Cascade)
+  grantedById  String?      @map("granted_by_id")
+  grantedBy    User?        @relation("QuizExtraTimeGrantor", fields: [grantedById], references: [id], onDelete: SetNull)
+  extraSeconds Int          @map("extra_seconds")
+  reason       String
+  createdAt    DateTime     @default(now()) @map("created_at")
+  // Set once the grant has been added to an attempt; a grant is used once.
+  attemptId    String?      @map("attempt_id")
+  attempt      QuizAttempt? @relation(fields: [attemptId], references: [id], onDelete: SetNull)
+
+  @@index([quizId, userId, attemptId])
+  @@map("quiz_extra_time_grants")
+}
+
 model Certificate {
-  id                String   @id @default(uuid())
-  userId            String   @map("user_id")
-  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  quizId            String   @map("quiz_id")
+  id                   String      @id @default(uuid())
+  userId               String      @map("user_id")
+  user                 User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quizId               String      @map("quiz_id")
   // NoAction (not Cascade): a quiz, or an attempt, that backs a certificate cannot be
   // deleted out from under it. The check runs at the end of the statement, so deleting
   // the holder's whole account (user cascade) still works.
-  quiz              Quiz     @relation(fields: [quizId], references: [id], onDelete: NoAction)
-  quizAttemptId     String   @unique @map("quiz_attempt_id")
-  quizAttempt       QuizAttempt @relation(fields: [quizAttemptId], references: [id], onDelete: NoAction)
-  certificateNumber String   @unique @map("certificate_number")
-  issuedAt          DateTime @default(now()) @map("issued_at")
-  pdfUrl            String?  @map("pdf_url")
-  revokedAt         DateTime? @map("revoked_at")
+  quiz                 Quiz        @relation(fields: [quizId], references: [id], onDelete: NoAction)
+  quizAttemptId        String      @unique @map("quiz_attempt_id")
+  quizAttempt          QuizAttempt @relation(fields: [quizAttemptId], references: [id], onDelete: NoAction)
+  certificateNumber    String      @unique @map("certificate_number")
+  issuedAt             DateTime    @default(now()) @map("issued_at")
+  pdfUrl               String?     @map("pdf_url")
+  revokedAt            DateTime?   @map("revoked_at")
+  // Validity (Document 1 section 10.2): issuedAt plus the quiz's validityMonths. Null = no expiry
+  // (certificates issued before validity existed). The reminder goes out once, 60 days before.
+  expiresAt            DateTime?   @map("expires_at")
+  expiryReminderSentAt DateTime?   @map("expiry_reminder_sent_at")
 
   @@index([userId])
+  @@index([expiresAt])
   @@map("certificates")
 }
 
@@ -853,16 +936,17 @@ enum NotificationType {
   security_alert
   forum_answer_accepted
   forum_post_removed
+  badge_expiry
 }
 
 model Notification {
-  id        String   @id @default(uuid())
-  userId    String   @map("user_id")
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  type      NotificationType
-  payload   Json
-  readAt    DateTime? @map("read_at")
-  createdAt DateTime @default(now()) @map("created_at")
+  id         String                 @id @default(uuid())
+  userId     String                 @map("user_id")
+  user       User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type       NotificationType
+  payload    Json
+  readAt     DateTime?              @map("read_at")
+  createdAt  DateTime               @default(now()) @map("created_at")
   deliveries NotificationDelivery[]
 
   @@index([userId, readAt, createdAt])
@@ -913,22 +997,22 @@ model NotificationPreference {
 
 // Per-member settings: quiet hours, digest, marketing opt-in, WhatsApp opt-in.
 model NotificationSettings {
-  userId                        String          @id @map("user_id")
-  user                          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  quietHoursEnabled             Boolean         @default(true) @map("quiet_hours_enabled")
-  quietHoursStart               String          @default("21:00") @map("quiet_hours_start")
-  quietHoursEnd                 String          @default("08:00") @map("quiet_hours_end")
-  timezone                      String          @default("Asia/Kolkata")
-  digestFrequency               DigestFrequency @default(off) @map("digest_frequency")
+  userId                    String          @id @map("user_id")
+  user                      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quietHoursEnabled         Boolean         @default(true) @map("quiet_hours_enabled")
+  quietHoursStart           String          @default("21:00") @map("quiet_hours_start")
+  quietHoursEnd             String          @default("08:00") @map("quiet_hours_end")
+  timezone                  String          @default("Asia/Kolkata")
+  digestFrequency           DigestFrequency @default(off) @map("digest_frequency")
   // Separate from every event preference: marketing is never implied by an account.
-  marketingOptIn                Boolean         @default(false) @map("marketing_opt_in")
-  marketingOptInAt              DateTime?       @map("marketing_opt_in_at")
-  whatsappOptIn                 Boolean         @default(false) @map("whatsapp_opt_in")
-  whatsappOptInAt               DateTime?       @map("whatsapp_opt_in_at")
-  whatsappNumber                String?         @map("whatsapp_number")
-  whatsappNumberRequestedAt     DateTime?       @map("whatsapp_number_requested_at")
-  whatsappNumberConfirmedAt     DateTime?       @map("whatsapp_number_confirmed_at")
-  updatedAt                     DateTime        @updatedAt @map("updated_at")
+  marketingOptIn            Boolean         @default(false) @map("marketing_opt_in")
+  marketingOptInAt          DateTime?       @map("marketing_opt_in_at")
+  whatsappOptIn             Boolean         @default(false) @map("whatsapp_opt_in")
+  whatsappOptInAt           DateTime?       @map("whatsapp_opt_in_at")
+  whatsappNumber            String?         @map("whatsapp_number")
+  whatsappNumberRequestedAt DateTime?       @map("whatsapp_number_requested_at")
+  whatsappNumberConfirmedAt DateTime?       @map("whatsapp_number_confirmed_at")
+  updatedAt                 DateTime        @updatedAt @map("updated_at")
 
   @@map("notification_settings")
 }
@@ -998,6 +1082,7 @@ enum AdminActivityAction {
   quiz_created
   quiz_updated
   quiz_deleted
+  quiz_extra_time_granted
   user_data_cleaned
   users_data_bulk_cleaned
   site_settings_changed
@@ -1038,19 +1123,19 @@ enum AdminActivityAction {
 }
 
 model AdminActivityLog {
-  id         String   @id @default(uuid())
+  id         String              @id @default(uuid())
   // Nullable + SetNull: an admin's audit trail should survive their own account
   // being deleted later, rather than cascading the log rows away.
-  actorId    String?  @map("actor_id")
-  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorId    String?             @map("actor_id")
+  actor      User?               @relation(fields: [actorId], references: [id], onDelete: SetNull)
   action     AdminActivityAction
-  targetType String   @map("target_type")
-  targetId   String?  @map("target_id")
+  targetType String              @map("target_type")
+  targetId   String?             @map("target_id")
   details    Json?
   // Why the staff member did it. Required (min 10 chars, enforced in the API) for the
   // destructive actions; nullable because older rows and routine actions have none.
   reason     String?
-  createdAt  DateTime @default(now()) @map("created_at")
+  createdAt  DateTime            @default(now()) @map("created_at")
 
   // Append-only: a database trigger (migration 20261116100000_audit_log_append_only)
   // rejects UPDATE and DELETE; the only allowed change is actor_id -> NULL (SetNull FK).
@@ -1237,12 +1322,12 @@ model Skill {
 }
 
 model SkillAlias {
-  id       String @id @default(uuid())
-  skillId  String @map("skill_id")
-  skill    Skill  @relation(fields: [skillId], references: [id], onDelete: Cascade)
-  alias    String
-  aliasKey String @unique @map("alias_key")
-  matchKey String @map("match_key")
+  id        String   @id @default(uuid())
+  skillId   String   @map("skill_id")
+  skill     Skill    @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  alias     String
+  aliasKey  String   @unique @map("alias_key")
+  matchKey  String   @map("match_key")
   createdAt DateTime @default(now()) @map("created_at")
 
   @@index([skillId])
@@ -1253,22 +1338,22 @@ model SkillAlias {
 // DB-007: a name a member typed that is not in the taxonomy yet. One row per normalised
 // name; `sightings` counts distinct members (SkillSuggestionSighting).
 model SkillSuggestion {
-  id            String                @id @default(uuid())
-  name          String
-  nameKey       String                @unique @map("name_key")
-  matchKey      String                @map("match_key")
-  status        SkillSuggestionStatus @default(pending)
-  sightings     Int                   @default(1)
+  id              String                @id @default(uuid())
+  name            String
+  nameKey         String                @unique @map("name_key")
+  matchKey        String                @map("match_key")
+  status          SkillSuggestionStatus @default(pending)
+  sightings       Int                   @default(1)
   // Set when the matchKey equals an existing skill or alias: the auto-merge target.
-  matchSkillId  String?               @map("match_skill_id")
-  suggestedById String?               @map("suggested_by_id")
-  suggestedBy   User?                 @relation(fields: [suggestedById], references: [id], onDelete: SetNull)
-  resolvedSkillId String?             @map("resolved_skill_id")
-  resolvedSkill Skill?                @relation("SuggestionResolvedSkill", fields: [resolvedSkillId], references: [id], onDelete: SetNull)
-  resolvedAt    DateTime?             @map("resolved_at")
-  rejectReason  String?               @map("reject_reason")
-  createdAt     DateTime              @default(now()) @map("created_at")
-  updatedAt     DateTime              @updatedAt @map("updated_at")
+  matchSkillId    String?               @map("match_skill_id")
+  suggestedById   String?               @map("suggested_by_id")
+  suggestedBy     User?                 @relation(fields: [suggestedById], references: [id], onDelete: SetNull)
+  resolvedSkillId String?               @map("resolved_skill_id")
+  resolvedSkill   Skill?                @relation("SuggestionResolvedSkill", fields: [resolvedSkillId], references: [id], onDelete: SetNull)
+  resolvedAt      DateTime?             @map("resolved_at")
+  rejectReason    String?               @map("reject_reason")
+  createdAt       DateTime              @default(now()) @map("created_at")
+  updatedAt       DateTime              @updatedAt @map("updated_at")
 
   sightingRows SkillSuggestionSighting[]
 
