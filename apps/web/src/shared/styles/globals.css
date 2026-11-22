@@ -182,7 +182,8 @@
   }
 
   :lang(hi),
-  [lang="hi"] {
+  [lang="hi"],
+  [data-script="devanagari"] {
     line-height: 1.6;
   }
 }

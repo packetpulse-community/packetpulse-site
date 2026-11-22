@@ -69,6 +69,11 @@ const ROLE_LABELS: ReadonlyArray<[string, string]> = [
   ["recruiter", "Recruiter"],
 ];
 
+/** The most senior role's id ("member" when there is none): the key into the role.* messages. */
+export function primaryRoleId(subject: Pick<AccessSubject, "roles">): string {
+  return ROLE_LABELS.find(([role]) => subject.roles.includes(role))?.[0] ?? "member";
+}
+
 /** The most senior role, as words, for the account block ("Member" when there is none). */
 export function primaryRoleLabel(subject: Pick<AccessSubject, "roles">): string {
   return ROLE_LABELS.find(([role]) => subject.roles.includes(role))?.[1] ?? "Member";

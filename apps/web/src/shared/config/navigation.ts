@@ -158,6 +158,9 @@ export interface PaletteEntry {
   label: string;
   href: string;
   group: string;
+  /** Message keys for the translated label and group heading (the English text above stays the fallback). */
+  labelKey: string;
+  groupKey: string;
   keywords: string[];
 }
 
@@ -238,6 +241,8 @@ export function navigationFor(user: NavUser | null | undefined): NavigationModel
       label: i.label,
       href: i.href,
       group: i.area === "app" ? "Go to" : NAV_GROUP_LABELS[i.group],
+      labelKey: `nav.item.${i.id}`,
+      groupKey: i.area === "app" ? "palette.group.goto" : `nav.group.${i.group}`,
       keywords: [...(i.keywords ?? [])],
     })),
     ...(isActiveAccount(user)
@@ -246,6 +251,8 @@ export function navigationFor(user: NavUser | null | undefined): NavigationModel
           label: c.label,
           href: c.href,
           group: "Create",
+          labelKey: `palette.create.${c.id}`,
+          groupKey: "palette.group.create",
           keywords: c.keywords,
         }))
       : []),
@@ -278,5 +285,5 @@ export function canOpenAdminPath(user: NavUser | null | undefined, pathname: str
 }
 
 /** Where a person with this access should land when they ask for an admin area they cannot use. */
-export const NO_ACCESS_DESTINATION = { label: "Go to your dashboard", href: "/dashboard" } as const;
+export const NO_ACCESS_DESTINATION = { href: "/dashboard" } as const;
 
