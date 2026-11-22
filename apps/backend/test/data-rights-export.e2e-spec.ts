@@ -87,7 +87,7 @@ describe("Data export (e2e)", () => {
     flags = app.get(FeatureFlagsService);
     await cleanup();
 
-    await mkUser("alice", "member", { whatsappNumber: "+919800000001", bio: "ALICE-BIO", careerGoals: "ALICE-GOALS" });
+    await mkUser("alice", "member", { whatsappNumber: "+919800000001", bio: "ALICE-BIO", careerGoals: "ALICE-GOALS", currentCtc: 1800000, noticePeriodDays: 45, currentCompany: "ALICE-CO", candidateType: "experienced" });
     await mkUser("bravo", "member", { whatsappNumber: "+919800000002", bio: "BRAVO-SECRET-BIO" });
     await mkUser("admin", "admin");
     await mkUser("newbie", "member");
@@ -226,6 +226,8 @@ describe("Data export (e2e)", () => {
       );
       const account = JSON.parse(files["account.json"].toString());
       expect(account).toMatchObject({ email: `${PREFIX}alice@example.com`, bio: "ALICE-BIO", careerGoals: "ALICE-GOALS", whatsappNumber: "+919800000001" });
+      // R1: the required details and compensation are part of the member's own export (PRD-045).
+      expect(account).toMatchObject({ candidateType: "experienced", currentCtc: 1800000, noticePeriodDays: 45, currentCompany: "ALICE-CO" });
       expect(account.socialLinks.github).toContain("alice-drx");
       expect(account.certifications[0].name).toBe("ALICE-CERT");
       expect(JSON.parse(files["consents.json"].toString())).toHaveLength(1);

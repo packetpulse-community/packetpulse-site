@@ -14,6 +14,12 @@ export class OnboardingController {
     return this.onboarding.status(user.sub);
   }
 
+  // PRD-008 / Doc 3 s2.1: completeness, recruiter readiness, what is missing, and whether applying is blocked.
+  @Get("summary")
+  summary(@CurrentUser() user: AccessTokenPayload) {
+    return this.onboarding.summary(user.sub);
+  }
+
   @Put()
   save(@CurrentUser() user: AccessTokenPayload, @Body() dto: SaveOnboardingDto) {
     return this.onboarding.save(user.sub, dto);

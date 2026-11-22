@@ -78,10 +78,12 @@ export class AuthService {
       passwordHash: credential.passwordHash,
       whatsappNumber: dto.whatsappNumber,
       professionalExperience: dto.professionalExperience,
+      candidateType: dto.candidateType,
+      dateOfBirth: dto.dateOfBirth,
       roleNames: ["member"],
       isApproved: false,
       emailVerified: false,
-      // PRD-004: the "I am 18 or older" tick, stored with its time. The date of birth is asked in onboarding.
+      // PRD-004: the "I am 18 or older" tick, stored with its time. The date of birth is given here or asked in onboarding; either way it is checked as 18 or older.
       ageConfirmedAt: new Date(),
     });
     // Consent is recorded with the account (TASK-025, PRD-010): the terms tick is no longer client-only.

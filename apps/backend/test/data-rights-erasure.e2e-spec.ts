@@ -66,6 +66,12 @@ describe("Account deletion with grace period (e2e)", () => {
         passwordHash: hash,
         whatsappNumber: "+919811111111",
         bio: `BIO-${name}`,
+        candidateType: "experienced",
+        yearsOfExperience: 6,
+        domain: "networking",
+        currentCompany: `Company-${name}`,
+        currentCtc: 1500000,
+        noticePeriodDays: 30,
         isApproved: true,
         emailVerified: true,
         roles: { create: [{ role: { connect: { name: role } } }] },
@@ -246,6 +252,8 @@ describe("Account deletion with grace period (e2e)", () => {
       // Tombstone: no personal data, cannot sign in, email free to register again.
       const t = await prisma.user.findUniqueOrThrow({ where: { id: ids.full } });
       expect(t).toMatchObject({ firstName: "Deleted", lastName: "member", passwordHash: null, whatsappNumber: null, bio: null, isApproved: false, emailVerified: false, deactivatedAt: null });
+      // R1: the required details and the compensation fields (PRD-009) go with the member.
+      expect(t).toMatchObject({ candidateType: null, yearsOfExperience: null, domain: null, domainOther: null, currentCompany: null, currentCtc: null, noticePeriodDays: null });
       expect(t.email).toBe(`erased-${ids.full}@erased.invalid`);
       expect(t.erasedAt).toEqual(due);
       await prisma.user.create({ data: { firstName: "New", lastName: "Person", email: `${PREFIX}full@example.com` } }).then((u) => prisma.user.delete({ where: { id: u.id } }));

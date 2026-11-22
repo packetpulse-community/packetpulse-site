@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { RegistrationConsentsSchema } from "./consent";
+import { CandidateTypeSchema, DateOfBirthSchema } from "./member-details";
 import { OptionalWhatsappNumberSchema } from "./whatsapp";
 
 // Single source of truth for new-password strength — the backend validates with
@@ -30,8 +31,16 @@ export const RegisterSchema = z.object({
   lastName: z.string().min(1).max(100),
   email: z.string().email(),
   password: PasswordSchema,
-  // PRD-006: optional; stored as E.164 (India is the default country).
+  // PRD-006: a valid 10-digit Indian mobile; stored as E.164. Required before applying (PRD-003),
+  // asked for in onboarding if it is not given here.
   whatsappNumber: OptionalWhatsappNumberSchema,
+  // PRD-002 / SCR-003: "Email, 6-digit code, Fresher or Experienced". The Join form always sends it;
+  // other clients may leave it out and are asked in onboarding.
+  candidateType: CandidateTypeSchema.optional(),
+  // PRD-004 / OPEN-20: "18 or older at registration, checked from date of birth". When given, a date
+  // that makes the person under 18 is refused and no account is created. Stored under field protection.
+  dateOfBirth: DateOfBirthSchema.optional(),
+  /** The 1.x level. No longer asked for; kept so older clients still work. */
   professionalExperience: ProfessionalExperienceSchema.optional(),
   // PRD-004: the member confirms they are 18 or older. Stored as a timestamped attestation; the
   // date of birth itself is collected in onboarding (PRD-003) under field protection.

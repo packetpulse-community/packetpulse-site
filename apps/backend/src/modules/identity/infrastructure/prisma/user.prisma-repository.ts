@@ -32,6 +32,10 @@ export class UserPrismaRepository extends UserRepository {
     passwordHash?: string;
     whatsappNumber?: string;
     professionalExperience?: ProfessionalExperience;
+    // PRD-002: the Fresher or Experienced choice made on the Join form (stored as confirmed).
+    candidateType?: "fresher" | "experienced";
+    // PRD-004: a date of birth given at registration (YYYY-MM-DD, already checked as 18 or older).
+    dateOfBirth?: string;
     roleNames: string[];
     isApproved: boolean;
     emailVerified: boolean;
@@ -47,6 +51,9 @@ export class UserPrismaRepository extends UserRepository {
         passwordHash: data.passwordHash,
         whatsappNumber: data.whatsappNumber,
         professionalExperience: data.professionalExperience,
+        candidateType: data.candidateType,
+        candidateTypeConfirmedAt: data.candidateType ? new Date() : undefined,
+        dateOfBirth: data.dateOfBirth ? new Date(`${data.dateOfBirth}T00:00:00Z`) : undefined,
         isApproved: data.isApproved,
         emailVerified: data.emailVerified,
         ageConfirmedAt: data.ageConfirmedAt,

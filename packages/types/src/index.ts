@@ -14,6 +14,8 @@ export * from "./notifications";
 export * from "./skills";
 export * from "./feature-flags";
 export * from "./consent";
+export * from "./member-details";
+export * from "./profile-completeness";
 export * from "./onboarding";
 export * from "./whatsapp";
 export * from "./data-rights";

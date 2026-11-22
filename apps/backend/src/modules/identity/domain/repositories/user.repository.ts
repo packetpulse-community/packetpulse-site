@@ -18,6 +18,10 @@ export abstract class UserRepository {
     passwordHash?: string;
     whatsappNumber?: string;
     professionalExperience?: ProfessionalExperience;
+    // PRD-002: the Fresher or Experienced choice made on the Join form (stored as confirmed).
+    candidateType?: "fresher" | "experienced";
+    // PRD-004: a date of birth given at registration (YYYY-MM-DD, already checked as 18 or older).
+    dateOfBirth?: string;
     roleNames: string[];
     isApproved: boolean;
     emailVerified: boolean;

@@ -70,6 +70,11 @@ export const FIELD_POLICY: readonly FieldPolicyEntry[] = [
   // Date of birth (PRD-003, PRD-004, SEC-02): staff and the owner only, never a company even after
   // forwarding (DEC-015: "date of birth stays hidden"). `deny` wins over the role list.
   { field: "dateOfBirth", sensitivity: "personal", roles: ADMINS, relationships: ["self"], deny: ["recruiter", "company"] },
+  // Compensation (PRD-003, PRD-009, SEC-02, DEC-015): "private by default and shared only under
+  // DEC-015". Staff and the owner only for now; the after-forwarding relationship is added with
+  // candidate forwarding (M6), as a relationship, not a role.
+  { field: "currentCtc", sensitivity: "compensation", roles: ADMINS, relationships: ["self"] },
+  { field: "noticePeriodDays", sensitivity: "compensation", roles: ADMINS, relationships: ["self"] },
   { field: "ageConfirmedAt", sensitivity: "personal", roles: ADMINS, relationships: ["self"] },
   // Profile fields the member controls (TASK-025, DEC-015, PRD-052). Private unless the owner
   // chose "members": the members endpoint supplies the "member-visible:<field>" relationship for
