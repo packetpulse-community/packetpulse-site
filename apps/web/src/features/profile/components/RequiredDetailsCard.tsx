@@ -5,7 +5,6 @@ import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import type { z } from "zod";
 import { ONBOARDING_ITEM_LABELS, UNDER_AGE_MESSAGE, type CandidateType, type OnboardingStatus, type SaveOnboardingInput } from "@packetpulse/types";
 import { onboardingClientApi, onboardingKeys } from "@/features/onboarding/api/onboarding.api";
 import { AboutFields, CandidateTypeChoice, ContactFields, WorkFields } from "@/features/onboarding/components/DetailsFields";
