@@ -101,6 +101,8 @@ export const SaveOnboardingSchema = z.object({
   noticePeriodDays: NoticePeriodDaysSchema.optional(),
 });
 export type SaveOnboardingDto = z.infer<typeof SaveOnboardingSchema>;
+/** What a client sends: the same fields before parsing (numbers and text as typed). */
+export type SaveOnboardingInput = z.input<typeof SaveOnboardingSchema>;
 
 /** GET/PUT /onboarding: what is saved so far and what is still missing. */
 export interface OnboardingStatus {
