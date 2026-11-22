@@ -35,7 +35,7 @@ export function LoopTracker({ stages }: { stages: LoopStageStatus[] }) {
           Learn, Practice, Prove, Verify, Connect, Get hired, Grow. Each stage shows only what we can measure today.
         </p>
       </div>
-      <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {LOOP_STAGES.map((def, index) => {
           const status = stages.find((s) => s.id === def.id);
           if (!status) return null;
@@ -54,7 +54,7 @@ export function LoopTracker({ stages }: { stages: LoopStageStatus[] }) {
                   </CardHeading>
                 </div>
                 <p>
-                  <span className={cn("inline-flex items-center gap-1 rounded-grove-pill px-2.5 py-0.5 text-xs font-semibold leading-5", STATE_TONE[status.state])}>
+                  <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-grove-pill px-2.5 py-0.5 text-xs font-semibold leading-5", STATE_TONE[status.state])}>
                     <Glyph aria-hidden="true" className="h-3.5 w-3.5 shrink-0" strokeWidth={2.4} />
                     {status.stateLabel}
                   </span>

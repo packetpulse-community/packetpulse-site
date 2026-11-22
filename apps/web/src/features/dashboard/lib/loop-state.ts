@@ -28,7 +28,7 @@ export interface LoopInput {
 const STATE_LABEL: Record<LoopState, string> = {
   done: "Done",
   "not-started": "Not started yet",
-  open: "Open, progress not tracked",
+  open: "Open now",
   unavailable: "Not available yet",
   error: "Could not load",
 };

@@ -45,7 +45,8 @@ describe("the loop (DEC-001, SCR-004)", () => {
   it("Learn is open but not tracked: no tick, no percentage", () => {
     const learn = computeLoop({ summary: null, certificateCount: 0, reputation: null }).find((s) => s.id === "learn")!;
     expect(learn.state).toBe("open");
-    expect(learn.stateLabel).toBe("Open, progress not tracked");
+    expect(learn.stateLabel).toBe("Open now");
+    expect(learn.detail).toContain("not tracked");
   });
 });
 

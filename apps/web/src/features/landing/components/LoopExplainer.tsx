@@ -39,8 +39,8 @@ export function LoopExplainer() {
                   <span
                     className={
                       available
-                        ? "inline-flex items-center gap-1 rounded-grove-pill bg-state-success-soft px-2.5 py-0.5 text-xs font-semibold leading-5 text-state-success"
-                        : "inline-flex items-center gap-1 rounded-grove-pill bg-grove-subtle px-2.5 py-0.5 text-xs font-semibold leading-5 text-grove-text-secondary"
+                        ? "inline-flex items-center gap-1 whitespace-nowrap rounded-grove-pill bg-state-success-soft px-2.5 py-0.5 text-xs font-semibold leading-5 text-state-success"
+                        : "inline-flex items-center gap-1 whitespace-nowrap rounded-grove-pill bg-grove-subtle px-2.5 py-0.5 text-xs font-semibold leading-5 text-grove-text-secondary"
                     }
                   >
                     {available ? <Check aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2.4} /> : <CircleDashed aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2.4} />}
