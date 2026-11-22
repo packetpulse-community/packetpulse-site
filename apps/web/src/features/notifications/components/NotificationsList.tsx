@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Bell, CheckCheck } from "lucide-react";
 import { notificationsApi } from "../api/notifications.api";
 import { describeNotification, notificationHref } from "../lib/describe";
+import { NotificationItem } from "@/shared/ui/cards";
 import { Button } from "@/shared/ui/primitives/Button";
 import { EmptyState } from "@/shared/ui/primitives/EmptyState";
 import { ErrorState } from "@/shared/ui/primitives/ErrorState";
@@ -89,36 +89,26 @@ export function NotificationsList() {
           const href = notificationHref(n.type, n.payload);
           const text = describeNotification(n.type, n.payload);
           return (
-            <li key={n.id} className="border border-border bg-surface flex items-start gap-3 rounded-grove-card px-4 py-3">
-              <span
-                aria-hidden="true"
-                className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${unread ? "bg-primary" : "border border-input"}`}
-              />
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <p className={unread ? "font-semibold" : "text-muted-foreground"}>
-                  {unread && <span className="sr-only">Unread: </span>}
-                  {href ? (
-                    <Link href={href} onClick={() => unread && markOne.mutate(n.id)} className="underline-offset-4 hover:underline">
-                      {text}
-                    </Link>
-                  ) : (
-                    text
-                  )}
-                </p>
-                <time dateTime={n.createdAt} className="text-xs text-muted-foreground">
-                  {timeFormat.format(new Date(n.createdAt))}
-                </time>
-              </div>
-              {unread && (
-                <button
-                  type="button"
-                  onClick={() => markOne.mutate(n.id)}
-                  className="shrink-0 text-xs text-primary-text underline-offset-4 hover:underline"
-                >
-                  Mark read
-                </button>
-              )}
-            </li>
+            <NotificationItem
+              key={n.id}
+              title={text}
+              time={timeFormat.format(new Date(n.createdAt))}
+              timeIso={n.createdAt}
+              unread={unread}
+              href={href ?? undefined}
+              onOpen={() => unread && markOne.mutate(n.id)}
+              actions={
+                unread ? (
+                  <button
+                    type="button"
+                    onClick={() => markOne.mutate(n.id)}
+                    className="min-h-10 rounded-grove-control px-2 text-xs text-primary-text underline-offset-4 hover:underline [@media(pointer:coarse)]:min-h-11"
+                  >
+                    Mark read
+                  </button>
+                ) : undefined
+              }
+            />
           );
         })}
       </ul>

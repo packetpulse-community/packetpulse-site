@@ -12,6 +12,7 @@ import {
   type ForumThreadMode,
 } from "@packetpulse/types";
 import { cn } from "@/shared/utils/cn";
+import { FormSection } from "@/shared/ui/cards";
 import { apiFieldErrors } from "@/shared/api/http-client";
 import { buttonVariants } from "@/shared/ui/primitives/Button";
 import { useFeatureFlag } from "@/features/feature-flags/hooks/useFeatureFlags";
@@ -96,9 +97,16 @@ export function NewThreadForm({ categories }: { categories: ForumCategory[] }) {
         setErrors(next);
         if (Object.keys(next).length === 0) mutation.mutate();
       }}
-      className="border border-border bg-surface flex flex-col gap-4 rounded-grove-card p-4"
     >
-      <h2 className="text-lg font-semibold">Ask a question</h2>
+      <FormSection
+        title="Ask a question"
+        why="Clear questions get better answers. Say what you tried and what happened."
+        actions={
+          <button type="submit" disabled={mutation.isPending} className={cn(buttonVariants({ variant: "gradient" }))}>
+            {mutation.isPending ? "Posting…" : "Post question"}
+          </button>
+        }
+      >
 
       <div className="flex flex-col gap-1">
         <label htmlFor={`${id}-category`} className="text-sm font-medium">
@@ -200,9 +208,7 @@ export function NewThreadForm({ categories }: { categories: ForumCategory[] }) {
         </p>
       )}
 
-      <button type="submit" disabled={mutation.isPending} className={cn(buttonVariants({ variant: "gradient" }), "w-fit")}>
-        {mutation.isPending ? "Posting…" : "Post question"}
-      </button>
+      </FormSection>
     </form>
   );
 }

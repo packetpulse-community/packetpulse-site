@@ -45,11 +45,12 @@ export function AdminDashboard() {
       <DashboardDateFilter value={range} onApply={setRange} />
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatsCard title="Total Users" value={stats?.totalUsers ?? 0} icon={Users} />
-        <StatsCard title="Active Users" value={stats?.activeUsers ?? 0} icon={UserCheck} />
-        <StatsCard title="New Users" value={stats?.newUsers ?? 0} icon={UserPlus} />
+        <StatsCard title="Total users" value={stats?.totalUsers ?? 0} icon={Users} definition="Every member account, approved or not." />
+        <StatsCard title="Active users" value={stats?.activeUsers ?? 0} icon={UserCheck} context="In the selected date range" definition="Members who signed in at least once in the range." />
+        <StatsCard title="New users" value={stats?.newUsers ?? 0} icon={UserPlus} context="In the selected date range" definition="Accounts created in the range." />
         <StatsCard
-          title="Pending Approvals"
+          title="Pending approvals"
+          definition="Members who registered and are waiting for an admin to approve them."
           value={stats?.pendingApproval ?? 0}
           icon={ShieldCheck}
           highlight={(stats?.pendingApproval ?? 0) > 0}

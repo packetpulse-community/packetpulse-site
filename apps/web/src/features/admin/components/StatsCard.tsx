@@ -1,47 +1,29 @@
-import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { cn } from "@/shared/utils/cn";
-import { Card } from "@/shared/ui/primitives/Card";
-import { Badge } from "@/shared/ui/primitives/Badge";
+import { MetricCard } from "@/shared/ui/cards";
 
 interface StatsCardProps {
   title: string;
   value: number;
   icon: LucideIcon;
+  /** What the number counts (Document 2 section 8: every number has a definition). */
+  definition: string;
+  /** The period, for example "In the selected date range". */
+  context?: string;
   highlight?: boolean;
   href?: string;
 }
 
-export function StatsCard({ title, value, icon: Icon, highlight = false, href }: StatsCardProps) {
-  const content = (
-    <Card
-      className={cn(
-        "flex h-full flex-col gap-3 p-4 transition-shadow",
-        highlight ? "border-2 border-warning" : "hover:shadow-md",
-        href && "hover:border-primary/50",
-      )}
-    >
-      <div className="flex items-center gap-3">
-        <span
-          className={cn(
-            "flex h-10 w-10 items-center justify-center rounded-full",
-            highlight ? "bg-warning-soft text-warning" : "bg-primary/10 text-primary-text",
-          )}
-        >
-          <Icon className="h-5 w-5" />
-        </span>
-        <div>
-          <p className="text-2xl font-semibold">{value}</p>
-          <p className="text-xs text-muted-foreground">{title}</p>
-        </div>
-      </div>
-      {highlight && value > 0 && (
-        <Badge variant="warning" className="w-fit">
-          Requires attention
-        </Badge>
-      )}
-    </Card>
+// Admin metric: the shared MetricCard (label, mono value, context, definition; drill in).
+export function StatsCard({ title, value, icon, definition, context, highlight = false, href }: StatsCardProps) {
+  return (
+    <MetricCard
+      label={title}
+      value={value}
+      icon={icon}
+      definition={definition}
+      context={context}
+      href={href}
+      attention={highlight && value > 0}
+    />
   );
-
-  return href ? <Link href={href}>{content}</Link> : content;
 }

@@ -56,7 +56,7 @@ describe("community components", () => {
   it("ThreadCard shows the mode and the answered state as text", async () => {
     mounted = await render(<main><h1>Forums</h1><ThreadCard thread={thread} /></main>);
     expect(document.body.textContent).toContain("Production issue");
-    expect(document.body.textContent).toContain("✓ Answered");
+    expect(document.body.textContent).toContain("Answered");
     await expectNoViolations(document.body);
   });
 
