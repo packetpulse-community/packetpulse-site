@@ -1,60 +1,60 @@
 import Link from "next/link";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/shared/ui/primitives/Accordion";
-import { Reveal } from "@/shared/components/Reveal";
 
-const FAQ_ITEMS = [
-  {
-    question: "What is PacketPulse Community?",
-    answer:
-      "PacketPulse is a professional community platform for network engineers — covering forums, curated resources, session recordings, and quizzes with certificates, all in one place.",
-  },
-  {
-    question: "How do I join the community?",
-    answer:
-      "Click \"Join the Community\" and complete the registration form. Once your email is verified and an admin approves your account, you'll have full access.",
-  },
-  {
-    question: "What resources are available for members?",
-    answer:
-      "Members get access to technical documentation, troubleshooting guides, best practices, video recordings from past sessions, and quizzes that issue certificates on completion.",
-  },
-  {
-    question: "Are there any live discussions or Q&A?",
-    answer:
-      "Yes — the forums support threaded discussions and replies, so you can ask questions and get answers directly from other members and moderators.",
-  },
-  {
-    question: "How can I contribute to the community?",
-    answer:
-      "You can start discussions in the forums, publish resources, upload session recordings, or author quizzes for others to take — all from your account once approved.",
-  },
-];
+// Answers state only what is true today. Labs, skill verification and jobs are marked as not available yet, and the
+// fee answer appears only while the draft Fees page is switched on (flag pages.fees).
+function items(showFees: boolean) {
+  return [
+    {
+      question: "What is PacketPulse?",
+      answer:
+        "An engineering community and career platform for network, security and cloud engineers. It connects learning, hands-on practice, verified skills and opportunity, so that what you can do is visible and believable.",
+    },
+    {
+      question: "What can I do today?",
+      answer:
+        "Read guides, watch recorded sessions, take quizzes that issue certificates, ask and answer questions in the forums, and use the network tools. Labs, skill verification and jobs are being built; each one says \"not available yet\" until it is ready.",
+    },
+    {
+      question: "How do I join?",
+      answer:
+        "Choose Join, give your email and confirm it with the 6-digit code we send. Then tell us whether you are a Fresher or Experienced and fill in a few details. An admin may need to approve a new account before everything opens.",
+    },
+    ...(showFees
+      ? [
+          {
+            question: "Is there a fee?",
+            answer:
+              "Some roles may carry a placement fee. It is charged only after you join a company, never for screening or forwarding. The Fees page explains it in full; it is a draft for now.",
+          },
+        ]
+      : []),
+  ];
+}
 
-export function Faq() {
+export function Faq({ showFees }: { showFees: boolean }) {
   return (
-    <section className="container py-20">
-      <Reveal>
-        <div className="mb-12 flex flex-col items-center gap-2 text-center">
-          <h2 className="text-3xl font-semibold">Frequently Asked Questions</h2>
-          <p className="max-w-xl text-text-secondary">Have questions about PacketPulse? Find answers to commonly asked questions below.</p>
-        </div>
-
-        <Accordion type="single" collapsible className="mx-auto max-w-2xl divide-y divide-border">
-          {FAQ_ITEMS.map((item, index) => (
-            <AccordionItem key={item.question} value={`item-${index}`}>
-              <AccordionTrigger>{item.question}</AccordionTrigger>
-              <AccordionContent>{item.answer}</AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
-
-        <p className="mt-10 text-center text-sm text-text-secondary">
-          Still have questions?{" "}
-          <Link href="/contact" className="font-medium text-primary-text hover:underline">
-            Contact Support
-          </Link>
-        </p>
-      </Reveal>
+    <section aria-labelledby="faq-title" className="container py-16">
+      <div className="mb-8 flex flex-col gap-2">
+        <h2 id="faq-title" className="text-section text-text">
+          Questions
+        </h2>
+      </div>
+      <Accordion type="single" collapsible className="max-w-3xl divide-y divide-border">
+        {items(showFees).map((item, index) => (
+          <AccordionItem key={item.question} value={`item-${index}`}>
+            <AccordionTrigger>{item.question}</AccordionTrigger>
+            <AccordionContent>{item.answer}</AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
+      <p className="mt-8 text-small text-text-secondary">
+        Something else?{" "}
+        <Link href="/contact" className="font-medium text-grove-brand-text underline underline-offset-4">
+          Contact us
+        </Link>
+        .
+      </p>
     </section>
   );
 }

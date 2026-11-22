@@ -1,80 +1,63 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
-import { Reveal } from "@/shared/components/Reveal";
-import { cn } from "@/shared/utils/cn";
-import { buttonVariants } from "@/shared/ui/primitives/Button";
+import { ArrowRight } from "lucide-react";
 import { SessionAwareLink } from "@/shared/auth/SessionAwareLink";
+import { buttonVariants } from "@/shared/ui/primitives/Button";
+import { cn } from "@/shared/utils/cn";
+import { LOOP_STAGES } from "@/features/dashboard/lib/loop-stages";
 
-export function Hero() {
+// SCR-001 hero. Built from type and the Grove tokens only (owner decision 22 Nov 2026: no illustrations, nothing
+// copied from the reference files). The panel is the deep-teal hero background (Doc 2 s4.1: #001D21 to #002631);
+// the `dark` class re-points the tokens inside it, so text is #F5F8F6 and the one action is lime with #001D21
+// text (Doc 2 s4.1). The gradient runs between the two deep teals only, so text never sits on the pale end
+// (Doc 2 s4.4: "Hero gradients keep text off the pale eucalyptus end (it measured 2.1:1)").
+// Voice (Doc 2 s3): plain, direct, encouraging; no urgency, no scarcity, no unverified numbers.
+export function Hero({ showFees }: { showFees: boolean }) {
   return (
-    <section className="container relative overflow-hidden py-20 md:py-20">
-      {/* Decorative ambient glow: brand-tinted, token-based, hidden from assistive tech. */}
-      <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-        <div className="absolute left-[10%] top-10 h-72 w-72 rounded-full bg-primary opacity-10 blur-3xl motion-safe:animate-pulse" />
-        <div className="absolute bottom-10 right-[15%] h-56 w-56 rounded-full bg-accent opacity-20 blur-3xl motion-safe:animate-pulse" />
-        <div className="absolute left-0 top-1/4 h-px w-1/3 bg-gradient-to-r from-transparent via-primary to-transparent opacity-40" />
-      </div>
-
-      <div className="grid items-center gap-12 md:grid-cols-2">
-        <Reveal immediate>
-          <span className="mb-6 inline-block rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-primary-text">
-            Welcome to Packet Pulse Community
-          </span>
-
-          <h1 className="mb-6 text-3xl font-bold leading-tight tracking-tight text-text xl:text-6xl">
-            <span>
-              Connect, Learn &amp;
-              <br />
-              Grow Together
-            </span>
+    <section
+      aria-labelledby="home-title"
+      className="dark bg-[linear-gradient(135deg,var(--grove-teal)_0%,var(--grove-teal-raised)_100%)] text-text"
+    >
+      <div className="container flex flex-col gap-8 py-16 md:py-24">
+        <div className="flex max-w-3xl flex-col gap-5">
+          <p className="text-small font-medium text-text-secondary">PacketPulse community and career platform</p>
+          <h1 id="home-title" className="text-page text-text">
+            Connect, Learn &amp; Grow Together
           </h1>
-
-          <p className="mb-8 max-w-xl text-lg text-text-secondary md:text-xl">
-            A thriving community of networking professionals. Learn, share &amp; grow your networking career with
-            expert resources and peer support.
+          <p className="max-w-[60ch] text-body text-text-secondary md:text-lg">
+            PacketPulse helps network, security and cloud engineers learn, prove what they can do, and be trusted for it.
+            You build a profile that shows evidence, not just claims.
           </p>
+        </div>
 
-          <div className="flex flex-col gap-4 sm:flex-row">
-            <SessionAwareLink
-              signedOut={{ href: "/register", label: "Join the Community" }}
-              signedIn={{ href: "/dashboard", label: "Go to dashboard" }}
-              trailingIcon={<ArrowRight className="ml-2 h-4 w-4" />}
-              className={cn(buttonVariants({ variant: "default", size: "lg" }))}
-              placeholderClassName="h-11 w-60"
-            />
-            <Link
-              href="/resources"
-              className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
-            >
-              Explore Resources
+        <div className="flex flex-wrap items-center gap-3">
+          <SessionAwareLink
+            signedOut={{ href: "/register", label: "Join PacketPulse" }}
+            signedIn={{ href: "/dashboard", label: "Go to your dashboard" }}
+            trailingIcon={<ArrowRight aria-hidden="true" className="h-4 w-4" />}
+            className={cn(buttonVariants({ variant: "lime", size: "lg" }))}
+            placeholderClassName="h-11 w-48"
+          />
+          <SessionAwareLink
+            signedOut={{ href: "/login", label: "Sign in" }}
+            signedIn={null}
+            className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
+            placeholderClassName="h-11 w-24"
+          />
+          {showFees && (
+            <Link href="/fees" className="inline-flex min-h-10 items-center px-2 text-small font-medium text-text underline underline-offset-4 hover:text-accent">
+              How fees work
             </Link>
-          </div>
+          )}
+        </div>
 
-          <p className="mt-8 flex items-center gap-2 text-sm text-text-secondary">
-            <CheckCircle2 className="h-4 w-4 text-primary-text" />
-            Join over 2000+ network professionals
-          </p>
-        </Reveal>
-
-        <Reveal immediate delayMs={300}>
-          <div className="relative mx-auto aspect-square w-full max-w-lg">
-            <div className="absolute inset-0 rounded-full bg-primary/10 motion-safe:animate-pulse" />
-            <div className="absolute inset-4 rounded-full bg-primary/10" />
-            <div className="absolute inset-8 overflow-hidden rounded-full border border-border bg-surface">
-              <Image
-                src="/hero-illustration.svg"
-                alt="Network graph illustration"
-                fill
-                priority
-                className="object-cover"
-              />
-            </div>
-            <div className="absolute right-8 top-0 h-16 w-16 rotate-12 rounded-xl bg-accent motion-safe:animate-float" aria-hidden="true" />
-            <div className="absolute -left-2 bottom-12 h-20 w-20 -rotate-12 rounded-xl bg-primary opacity-80 motion-safe:animate-float" aria-hidden="true" />
-            <div className="absolute bottom-4 right-4 h-12 w-12 rounded-full bg-accent opacity-70 motion-safe:animate-float" aria-hidden="true" />
-          </div>
-        </Reveal>
+        <ol aria-label="The PacketPulse loop, in order" className="flex flex-wrap items-center gap-x-2 gap-y-2 text-small text-text-secondary">
+          {LOOP_STAGES.map((stage, i) => (
+            <li key={stage.id} className="flex items-center gap-2">
+              <span className="rounded-grove-pill border border-border px-3 py-1 font-medium text-text">{stage.label}</span>
+              {i < LOOP_STAGES.length - 1 && <span aria-hidden="true">&rarr;</span>}
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

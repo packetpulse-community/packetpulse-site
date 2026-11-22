@@ -5,16 +5,17 @@ import { resourcesServerApi, type ResourceSummary } from "@/features/resources/a
 import { MarketingBackground } from "@/features/landing/components/MarketingBackground";
 import { Navbar } from "@/features/landing/components/Navbar";
 import { Hero } from "@/features/landing/components/Hero";
-import { StatsStrip } from "@/features/landing/components/StatsStrip";
-import { WhatWeOffer } from "@/features/landing/components/WhatWeOffer";
+import { LoopExplainer } from "@/features/landing/components/LoopExplainer";
 import { LatestResources } from "@/features/landing/components/LatestResources";
-import { NetworkCta } from "@/features/landing/components/NetworkCta";
-import { TestimonialsCarousel } from "@/features/landing/components/TestimonialsCarousel";
-import { UpcomingEvents } from "@/features/landing/components/UpcomingEvents";
-import { CommunityValues } from "@/features/landing/components/CommunityValues";
 import { Faq } from "@/features/landing/components/Faq";
 import { FinalCta } from "@/features/landing/components/FinalCta";
 import { Footer } from "@/features/landing/components/Footer";
+import { feesPageEnabled } from "@/features/landing/api/public-flags";
+
+export const metadata = {
+  title: "PacketPulse: Connect, Learn & Grow Together",
+  description: "A community and career platform for network, security and cloud engineers: learn, practise, prove what you can do and be trusted for it.",
+};
 
 async function getLatestResources(cookieHeader: string): Promise<ResourceSummary[]> {
   try {
@@ -41,9 +42,10 @@ async function inMaintenance(cookieHeader: string): Promise<boolean> {
 
 export default async function LandingPage() {
   const cookieHeader = (await cookies()).toString();
-  const [maintenance, latestResources] = await Promise.all([
+  const [maintenance, latestResources, showFees] = await Promise.all([
     inMaintenance(cookieHeader),
     getLatestResources(cookieHeader),
+    feesPageEnabled(),
   ]);
   if (maintenance) redirect("/maintenance");
 
@@ -51,15 +53,10 @@ export default async function LandingPage() {
     <MarketingBackground>
       <Navbar />
       <main id="main" tabIndex={-1} className="outline-none">
-        <Hero />
-        <StatsStrip />
-        <WhatWeOffer />
+        <Hero showFees={showFees} />
+        <LoopExplainer />
         <LatestResources resources={latestResources} />
-        <NetworkCta />
-        <TestimonialsCarousel />
-        <UpcomingEvents />
-        <CommunityValues />
-        <Faq />
+        <Faq showFees={showFees} />
         <FinalCta />
       </main>
       <Footer />
