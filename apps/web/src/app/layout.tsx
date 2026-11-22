@@ -6,6 +6,7 @@ import { MotionProvider } from "@/shared/components/MotionProvider";
 import { SkipLink } from "@/shared/components/SkipLink";
 import { THEME_INIT_SCRIPT } from "@/shared/theme/theme";
 import { LegacyScope } from "@/shared/theme/LegacyScope";
+import { fontVariableClasses } from "@/shared/styles/fonts";
 import "@/shared/styles/globals.css";
 import "@/shared/styles/motion.css";
 
@@ -18,7 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     // Light is the default. The inline script applies the saved Light/Dark/System choice to <html>
     // before first paint (no flash), so the class it sets is not React's to reconcile.
-    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="en" className={fontVariableClasses} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>

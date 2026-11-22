@@ -94,11 +94,11 @@
   --grove-focus-width: 3px;
   --grove-focus-offset: 2px;
 
-  /* Typography stacks (5). Definitions only: no font is downloaded. If the
-     fonts are loaded later (next/font), they only need to set these variables. */
-  --grove-font-sans: Inter, "Noto Sans Devanagari", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+  /* Typography stacks (5). The font files come from next/font (src/shared/styles/fonts.ts), which
+     defines --font-inter, --font-jetbrains-mono and --font-devanagari on <html>. */
+  --grove-font-sans: var(--font-inter, Inter), var(--font-devanagari, "Noto Sans Devanagari"), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     sans-serif;
-  --grove-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --grove-font-mono: var(--font-jetbrains-mono, "JetBrains Mono"), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 /* Dark values: colours only. */

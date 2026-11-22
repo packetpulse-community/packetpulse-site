@@ -1,5 +1,7 @@
 import type { Config } from "tailwindcss";
 import tailwindcssAnimate from "tailwindcss-animate";
+import plugin from "tailwindcss/plugin";
+import { containerCss } from "./src/shared/styles/container";
 
 // Colour model: Signal Grove (Document 2) is the default theme. Every semantic name below
 // resolves to a CSS variable from src/shared/styles/grove-tokens.css, which holds the light
@@ -22,13 +24,6 @@ const config: Config = {
   darkMode: ["class"],
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
-    container: {
-      center: true,
-      padding: "2rem",
-      screens: {
-        "2xl": "1400px",
-      },
-    },
     extend: {
       // `--grove-destructive` is a button FILL (#b42332 in both themes): as text on the dark page it is only
       // 2.4:1. Every `text-destructive` on a page background should use the state token, which is the same
@@ -131,16 +126,31 @@ const config: Config = {
         glass: "var(--glass-shadow)",
         "glass-glow": "var(--glass-glow)",
       },
+      // DEC-004: Inter for UI and body, Noto Sans Devanagari for Hindi, then system fonts; JetBrains Mono
+      // for technical text and numbers. The --font-* variables are defined by next/font (shared/styles/fonts.ts).
       fontFamily: {
-        sans: ["var(--font-inter)", "ui-sans-serif", "system-ui", "sans-serif"],
-        // Grove stacks (names only; no font file is downloaded).
-        "grove-sans": [
-          "var(--grove-font-sans, Inter)",
+        sans: [
+          "var(--font-inter)",
+          "var(--font-devanagari)",
           "ui-sans-serif",
           "system-ui",
+          "-apple-system",
+          "Segoe UI",
+          "Roboto",
           "sans-serif",
         ],
-        "grove-mono": ["var(--grove-font-mono, ui-monospace)", "ui-monospace", "monospace"],
+        mono: ["var(--font-jetbrains-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
+        "grove-sans": ["var(--grove-font-sans)"],
+        "grove-mono": ["var(--grove-font-mono)"],
+      },
+      // Document 2 section 5 type scale. Page heading is fluid 30 to 48 px (use font-bold).
+      fontSize: {
+        body: ["1rem", { lineHeight: "1.5rem", fontWeight: "400" }],
+        small: ["0.875rem", { lineHeight: "1.25rem" }],
+        section: ["1.5rem", { lineHeight: "2rem", fontWeight: "600" }],
+        "card-title": ["1.0625rem", { lineHeight: "1.5rem", fontWeight: "600" }],
+        page: ["clamp(1.875rem, 1.2rem + 2.2vw, 3rem)", { lineHeight: "1.15", fontWeight: "700" }],
+        metric: ["1.875rem", { lineHeight: "2.25rem", fontWeight: "600" }],
       },
       keyframes: {
         "accordion-down": {
@@ -166,7 +176,14 @@ const config: Config = {
       },
     },
   },
-  plugins: [tailwindcssAnimate],
+  // The core container plugin is replaced by `containerCss` (Document 2 section 7, G8).
+  corePlugins: { container: false },
+  plugins: [
+    tailwindcssAnimate,
+    plugin(({ addComponents }) => {
+      addComponents(containerCss);
+    }),
+  ],
 };
 
 export default config;

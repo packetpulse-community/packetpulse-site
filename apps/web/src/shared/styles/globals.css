@@ -11,10 +11,6 @@
    tokens below stay in this file. */
 @layer base {
   :root {
-    /* next/font/google's Inter requires fetching fonts.gstatic.com at build/dev time,
-       which fails in network-restricted environments; fall back to the system stack. */
-    --font-inter: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-
     --radius: 0.5rem;
 
     /* Glass recipe (legacy screens only; migrated screens use solid surfaces + borders).
@@ -166,5 +162,26 @@
   100% {
     transform: translateY(-100%);
     opacity: 0;
+  }
+}
+
+/* Document 2 section 5 typography rules: tabular numerals for money and counts, balanced wrapping for
+   headings, and a Devanagari line height of at least 1.6. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  .tabular,
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :lang(hi),
+  [lang="hi"] {
+    line-height: 1.6;
   }
 }
