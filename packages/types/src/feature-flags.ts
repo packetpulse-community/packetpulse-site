@@ -14,6 +14,7 @@ export const FEATURE_FLAG_KEYS = [
   "onboarding.instant_access",
   "data_rights.export",
   "resumes.upload",
+  "pages.fees",
 ] as const;
 export type FeatureFlagKey = (typeof FEATURE_FLAG_KEYS)[number];
 

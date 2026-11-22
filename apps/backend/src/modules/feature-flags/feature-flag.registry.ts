@@ -96,6 +96,14 @@ export const FEATURE_FLAGS: readonly FeatureFlagDefinition[] = [
     changePermission: PERMISSIONS.ADMIN_MANAGE_SETTINGS,
     public: true,
   },
+  {
+    key: "pages.fees",
+    description:
+      "SCR-002 public Fees page (draft). Off (default): /fees answers not found and the Home page has no \"How fees work\" link, so the public site never describes a placement fee that does not exist yet. On: the draft page is shown with a visible draft marker. Turn it on only after the owner has set the fee values and counsel has confirmed the safeguards.",
+    defaultValue: false,
+    changePermission: PERMISSIONS.ADMIN_MANAGE_SETTINGS,
+    public: true,
+  },
 ];
 
 export const FLAG_BY_KEY = new Map(FEATURE_FLAGS.map((f) => [f.key, f] as const));

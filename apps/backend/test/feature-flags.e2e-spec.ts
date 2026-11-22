@@ -84,8 +84,22 @@ describe("Feature switches (e2e)", () => {
 
   it("keeps the registry and the shared key list in step, with every default keeping today's behaviour", () => {
     expect(FEATURE_FLAGS.map((f) => f.key).sort()).toEqual([...FEATURE_FLAG_KEYS].sort());
-    // Every switch defaults to today's behaviour: features on, and the DEC-035 instant-access switch off.
-    expect(FEATURE_FLAGS.filter((f) => f.key !== "onboarding.instant_access").every((f) => f.defaultValue === true)).toBe(true);
+    // Every switch defaults to today's behaviour: features on, and the DEC-035 instant-access switch
+    // and the draft pages.fees switch off.
+    const OFF_BY_DEFAULT = ["onboarding.instant_access", "pages.fees"];
+    expect(FEATURE_FLAGS.filter((f) => !OFF_BY_DEFAULT.includes(f.key)).every((f) => f.defaultValue === true)).toBe(true);
+    expect(FEATURE_FLAGS.filter((f) => OFF_BY_DEFAULT.includes(f.key)).every((f) => f.defaultValue === false)).toBe(true);
+  });
+
+  it("registers the draft SCR-002 fees page switch: public, off by default, changeable by an admin", async () => {
+    const def = FEATURE_FLAGS.find((f) => f.key === "pages.fees");
+    expect(def).toMatchObject({ defaultValue: false, public: true, changePermission: "admin:manage-settings" });
+    // The public endpoint reports it as false (a missing key would let a client treat it as on).
+    const off = await request(app.getHttpServer()).get("/api/feature-flags").expect(200);
+    expect(off.body.flags["pages.fees"]).toBe(false);
+    await put("pages.fees", { enabled: true, reason: REASON }).expect(200);
+    const on = await request(app.getHttpServer()).get("/api/feature-flags").expect(200);
+    expect(on.body.flags["pages.fees"]).toBe(true);
   });
 
   describe("public read endpoint", () => {
