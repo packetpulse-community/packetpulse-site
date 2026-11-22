@@ -190,7 +190,7 @@ export function PacketLab({ initialScenario }: { initialScenario: string }) {
         <nav aria-label="Breadcrumb" className="text-sm text-text-secondary">
           <Link href="/tools" className="hover:text-foreground hover:underline">Tools</Link> / <span className="text-text">Packet Lab</span>
         </nav>
-        <h1 className="text-3xl font-bold tracking-tight">{scenario.title}</h1>
+        <h1 className="text-page text-text">{scenario.title}</h1>
         <p className="max-w-3xl text-text-secondary">{scenario.summary}</p>
         <p className="font-mono text-sm text-text-secondary">
           <span className="text-text-secondary">$ </span>{scenario.command}

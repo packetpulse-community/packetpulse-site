@@ -1,6 +1,8 @@
 import { cookies } from "next/headers";
 import { adminServerApi } from "@/features/admin/api/admin.api";
 import { SystemStatusPanel } from "@/features/admin/components/SystemStatusPanel";
+import { Activity } from "lucide-react";
+import { PageHeader } from "@/shared/components/PageHeader";
 
 export default async function AdminSystemStatusPage() {
   const cookieHeader = (await cookies()).toString();
@@ -8,10 +10,7 @@ export default async function AdminSystemStatusPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold">System Status</h1>
-        <p className="text-muted-foreground">Live diagnostics for the API server and database.</p>
-      </div>
+      <PageHeader icon={Activity} title="System Status" description={<>Live diagnostics for the API server and database.</>} />
       <SystemStatusPanel initialStatus={status} />
     </div>
   );

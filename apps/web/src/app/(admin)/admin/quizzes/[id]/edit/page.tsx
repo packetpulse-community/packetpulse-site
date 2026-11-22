@@ -1,6 +1,8 @@
 import { cookies } from "next/headers";
 import { quizzesServerApi } from "@/features/quizzes/api/quizzes.api";
 import { QuizMetaEditForm } from "@/features/quizzes/components/QuizMetaEditForm";
+import { HelpCircle } from "lucide-react";
+import { PageHeader } from "@/shared/components/PageHeader";
 
 // Metadata (title/description/category/passing score/time limit/publish state) is
 // editable via QuizMetaEditForm (PUT /quizzes/:id). Question/option editing isn't
@@ -13,9 +15,7 @@ export default async function EditAdminQuizPage({ params }: { params: Promise<{ 
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">{quiz.title}</h1>
-      </header>
+      <PageHeader icon={HelpCircle} title={quiz.title} description="Edit this quiz's details." />
 
       <QuizMetaEditForm quiz={quiz} />
 

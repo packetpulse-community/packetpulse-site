@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { BarChart3, BookOpen, FileText, ShieldCheck, UserCheck, Users, UserPlus } from "lucide-react";
+import { BarChart3, BookOpen, FileText, Gauge, ShieldCheck, UserCheck, Users, UserPlus } from "lucide-react";
+import { PageHeader } from "@/shared/components/PageHeader";
 import { adminClientApi, type AdminDateRangeQuery } from "../api/admin.api";
 import { StatsCard } from "./StatsCard";
 import { DashboardDateFilter } from "./DashboardDateFilter";
@@ -30,15 +31,16 @@ export function AdminDashboard() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-semibold">Admin Dashboard</h1>
+      <PageHeader
+        icon={Gauge}
+        title="Admin Dashboard"
+        description="Overview of your system’s performance and activity"
+        action={
           <Badge variant="secondary" className="gap-1">
-            <ShieldCheck className="h-3.5 w-3.5" /> Admin Access
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> Admin Access
           </Badge>
-        </div>
-        <p className="mt-1 text-muted-foreground">Overview of your system&rsquo;s performance and activity</p>
-      </div>
+        }
+      />
 
       <DashboardDateFilter value={range} onApply={setRange} />
 

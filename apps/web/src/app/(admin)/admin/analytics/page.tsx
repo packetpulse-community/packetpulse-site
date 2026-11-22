@@ -4,6 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/primitives
 import { Badge } from "@/shared/ui/primitives/Badge";
 import { UserGrowthChart } from "@/features/admin/components/UserGrowthChart";
 import { ActivityDistributionChart } from "@/features/admin/components/ActivityDistributionChart";
+import { BarChart3 } from "lucide-react";
+import { PageHeader } from "@/shared/components/PageHeader";
 
 export default async function AdminAnalyticsPage() {
   const cookieHeader = (await cookies()).toString();
@@ -11,7 +13,7 @@ export default async function AdminAnalyticsPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <h1 className="text-2xl font-semibold">Analytics</h1>
+      <PageHeader icon={BarChart3} title="Analytics" />
 
       <Card>
         <CardHeader>

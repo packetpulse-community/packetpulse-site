@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/shared/auth/session";
 import { DataRightsCentre } from "@/features/data-rights/components/DataRightsCentre";
+import { FileText } from "lucide-react";
+import { PageHeader } from "@/shared/components/PageHeader";
 
 export const metadata = { title: "Your data" };
 
@@ -12,10 +14,7 @@ export default async function DataRightsPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Your data</h1>
-        <p className="text-muted-foreground">Download a copy of your data, or delete your account. Both are logged, and you are told by email.</p>
-      </div>
+      <PageHeader icon={FileText} title="Your data" description={<>Download a copy of your data, or delete your account. Both are logged, and you are told by email.</>} />
       <DataRightsCentre />
     </div>
   );

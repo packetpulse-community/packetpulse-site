@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Activity, Network, ArrowRight } from "lucide-react";
+import { Activity, Network, ArrowRight, Wrench } from "lucide-react";
+import { PageHeader } from "@/shared/components/PageHeader";
 
 export const metadata: Metadata = {
   title: "Tools | PacketPulse",
@@ -30,10 +31,11 @@ const TOOLS = [
 export default function ToolsPage() {
   return (
     <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">Tools</h1>
-        <p className="max-w-2xl text-text-secondary">Hands-on tools from the PacketPulse community for learning how networks really work.</p>
-      </header>
+      <PageHeader
+        icon={Wrench}
+        title="Tools"
+        description="Hands-on tools from the PacketPulse community for learning how networks really work."
+      />
       <ul className="grid gap-5 md:grid-cols-2">
         {TOOLS.map(({ href, title, badge, description, points, Icon }) => (
           <li key={href}>

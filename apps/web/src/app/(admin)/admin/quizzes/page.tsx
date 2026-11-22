@@ -2,6 +2,8 @@ import { cookies } from "next/headers";
 import { quizzesServerApi } from "@/features/quizzes/api/quizzes.api";
 import { AdminQuizzesTable } from "@/features/admin/components/AdminQuizzesTable";
 import { Pagination } from "@/shared/components/Pagination";
+import { HelpCircle } from "lucide-react";
+import { PageHeader } from "@/shared/components/PageHeader";
 
 interface AdminQuizzesPageProps {
   searchParams: Promise<{ category?: string; page?: string }>;
@@ -21,10 +23,7 @@ export default async function AdminQuizzesPage({ searchParams }: AdminQuizzesPag
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Quizzes</h1>
-        <p className="text-muted-foreground">Manage all quizzes — publish, edit, or remove.</p>
-      </div>
+      <PageHeader icon={HelpCircle} title="Quizzes" description={<>Manage all quizzes — publish, edit, or remove.</>} />
 
       <AdminQuizzesTable quizzes={quizzes} />
 

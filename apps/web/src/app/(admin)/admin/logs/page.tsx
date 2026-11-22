@@ -6,6 +6,8 @@ import { Pagination } from "@/shared/components/Pagination";
 import { Badge } from "@/shared/ui/primitives/Badge";
 import { Card } from "@/shared/ui/primitives/Card";
 import { EmptyState } from "@/shared/ui/primitives/EmptyState";
+import { ScrollText } from "lucide-react";
+import { PageHeader } from "@/shared/components/PageHeader";
 
 const LEVEL_VARIANT = {
   error: "danger",
@@ -30,10 +32,7 @@ export default async function AdminLogsPage({ searchParams }: AdminLogsPageProps
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Logs Viewer</h1>
-        <p className="text-muted-foreground">Client-side errors and events reported from the browser.</p>
-      </div>
+      <PageHeader icon={ScrollText} title="Logs Viewer" description={<>Client-side errors and events reported from the browser.</>} />
 
       <LogsFilters />
 

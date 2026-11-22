@@ -8,6 +8,8 @@ import { CalloutBox } from "@/shared/components/CalloutBox";
 import { buttonVariants } from "@/shared/ui/primitives/Button";
 import { cn } from "@/shared/utils/cn";
 import { EmptyState } from "@/shared/ui/primitives/EmptyState";
+import { BookOpen } from "lucide-react";
+import { PageHeader } from "@/shared/components/PageHeader";
 
 interface ResourcesPageProps {
   searchParams: Promise<{ search?: string; categoryId?: string; resourceType?: string; tag?: string; page?: string }>;
@@ -31,12 +33,7 @@ export default async function ResourcesPage({ searchParams }: ResourcesPageProps
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-2 text-center">
-        <h1 className="text-3xl font-semibold">Resource Library</h1>
-        <p className="text-muted-foreground">
-          Curated guides, tools, and reference material contributed by the networking community.
-        </p>
-      </div>
+      <PageHeader icon={BookOpen} title="Resource Library" description="Curated guides, tools, and reference material contributed by the networking community." />
 
       <ResourceFilters />
 

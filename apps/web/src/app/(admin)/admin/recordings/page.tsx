@@ -3,6 +3,8 @@ import { recordingsServerApi } from "@/features/recordings/api/recordings.api";
 import { AdminContentFilters } from "@/features/admin/components/AdminContentFilters";
 import { AdminRecordingsTable } from "@/features/admin/components/AdminRecordingsTable";
 import { Pagination } from "@/shared/components/Pagination";
+import { Video } from "lucide-react";
+import { PageHeader } from "@/shared/components/PageHeader";
 
 interface AdminRecordingsPageProps {
   searchParams: Promise<{ search?: string; category?: string; status?: string; page?: string }>;
@@ -26,10 +28,7 @@ export default async function AdminRecordingsPage({ searchParams }: AdminRecordi
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Recordings</h1>
-        <p className="text-muted-foreground">Manage all recordings — approve, edit, or remove.</p>
-      </div>
+      <PageHeader icon={Video} title="Recordings" description={<>Manage all recordings — approve, edit, or remove.</>} />
 
       <AdminContentFilters basePath="/admin/recordings" />
 

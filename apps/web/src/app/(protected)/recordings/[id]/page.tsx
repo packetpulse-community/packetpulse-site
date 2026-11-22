@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { ArrowLeft, Eye, User } from "lucide-react";
+import { ArrowLeft, Eye, User, Video } from "lucide-react";
 import { recordingsServerApi } from "@/features/recordings/api/recordings.api";
 import { RecordingActions } from "@/features/recordings/components/RecordingActions";
 import { VideoPlayer } from "@/features/recordings/components/VideoPlayer";
@@ -10,6 +10,7 @@ import { Card } from "@/shared/ui/primitives/Card";
 import { CalloutBox } from "@/shared/components/CalloutBox";
 import { buttonVariants } from "@/shared/ui/primitives/Button";
 import { cn } from "@/shared/utils/cn";
+import { PageHeader } from "@/shared/components/PageHeader";
 
 export default async function RecordingDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -30,7 +31,7 @@ export default async function RecordingDetailPage({ params }: { params: Promise<
           {recording.premium && <Badge variant="glass">Premium</Badge>}
         </div>
 
-        <h1 className="text-3xl font-semibold">{recording.title}</h1>
+        <PageHeader icon={Video} title={recording.title} />
 
         <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
           <span className="flex items-center gap-1">

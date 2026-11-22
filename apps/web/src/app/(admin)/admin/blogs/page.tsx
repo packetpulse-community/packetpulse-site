@@ -3,6 +3,8 @@ import { blogsServerApi } from "@/features/blogs/api/blogs.api";
 import { AdminContentFilters } from "@/features/admin/components/AdminContentFilters";
 import { AdminBlogsTable } from "@/features/admin/components/AdminBlogsTable";
 import { Pagination } from "@/shared/components/Pagination";
+import { PenSquare } from "lucide-react";
+import { PageHeader } from "@/shared/components/PageHeader";
 
 interface AdminBlogsPageProps {
   searchParams: Promise<{ search?: string; category?: string; status?: string; page?: string }>;
@@ -24,10 +26,7 @@ export default async function AdminBlogsPage({ searchParams }: AdminBlogsPagePro
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Blogs</h1>
-        <p className="text-muted-foreground">Manage all blog posts — approve, edit, or remove.</p>
-      </div>
+      <PageHeader icon={PenSquare} title="Blogs" description={<>Manage all blog posts — approve, edit, or remove.</>} />
 
       <AdminContentFilters basePath="/admin/blogs" />
 

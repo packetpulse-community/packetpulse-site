@@ -1,6 +1,8 @@
 import { cookies } from "next/headers";
 import { categoriesServerApi } from "@/features/categories/api/categories.api";
 import { CategoriesTable } from "@/features/categories/components/CategoriesTable";
+import { Tag } from "lucide-react";
+import { PageHeader } from "@/shared/components/PageHeader";
 
 export default async function AdminCategoriesPage() {
   const cookieHeader = (await cookies()).toString();
@@ -8,12 +10,7 @@ export default async function AdminCategoriesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Categories</h1>
-        <p className="text-muted-foreground">
-          Shared across blogs, resources, recordings, quizzes, and forum threads — reorder, rename, or add new ones.
-        </p>
-      </div>
+      <PageHeader icon={Tag} title="Categories" description={<>Shared across blogs, resources, recordings, quizzes, and forum threads — reorder, rename, or add new ones.</>} />
 
       <CategoriesTable categories={categories} />
     </div>

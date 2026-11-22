@@ -4,6 +4,8 @@ import { Card } from "@/shared/ui/primitives/Card";
 import { Badge } from "@/shared/ui/primitives/Badge";
 import { CopyVerifyLinkButton } from "@/features/quizzes/components/CopyVerifyLinkButton";
 import { EmptyState } from "@/shared/ui/primitives/EmptyState";
+import { Award } from "lucide-react";
+import { PageHeader } from "@/shared/components/PageHeader";
 
 export default async function CertificatesPage() {
   const cookieHeader = (await cookies()).toString();
@@ -11,10 +13,7 @@ export default async function CertificatesPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-2 text-center">
-        <h1 className="text-3xl font-semibold">My Certificates</h1>
-        <p className="text-text-secondary">Certificates you've earned by passing quizzes.</p>
-      </div>
+      <PageHeader icon={Award} title="My Certificates" description="Certificates you've earned by passing quizzes." />
       <div className="flex flex-col gap-3">
         {certificates.map((cert) => (
           <Card key={cert.id} variant="glass" className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">

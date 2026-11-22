@@ -7,6 +7,8 @@ import { ThreadReportButton } from "@/features/forums/components/ThreadReportBut
 import { ReputationLine } from "@/features/forums/components/ReputationLine";
 import { Badge } from "@/shared/ui/primitives/Badge";
 import { FORUM_MODE_LABELS } from "@packetpulse/types";
+import { MessageSquare } from "lucide-react";
+import { PageHeader } from "@/shared/components/PageHeader";
 
 export default async function ThreadDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -19,8 +21,8 @@ export default async function ThreadDetailPage({ params }: { params: Promise<{ i
         ← Back to forums
       </Link>
 
-      <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold">{thread.title}</h1>
+      <div className="flex flex-col gap-3">
+        <PageHeader icon={MessageSquare} title={thread.title} />
         <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
           <Badge variant="outline">{FORUM_MODE_LABELS[thread.mode]}</Badge>
           {thread.acceptedReplyId && <Badge variant="success">✓ Answered</Badge>}
@@ -37,7 +39,7 @@ export default async function ThreadDetailPage({ params }: { params: Promise<{ i
           <ThreadReportButton threadId={thread.id} authorId={thread.author.id} />
           <ThreadModerationControls threadId={thread.id} authorId={thread.author.id} isLocked={thread.isLocked} isPinned={thread.isPinned} />
         </div>
-      </header>
+      </div>
 
       <p className="whitespace-pre-wrap text-base leading-relaxed">{thread.content}</p>
 

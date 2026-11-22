@@ -9,6 +9,8 @@ import { CalloutBox } from "@/shared/components/CalloutBox";
 import { buttonVariants } from "@/shared/ui/primitives/Button";
 import { cn } from "@/shared/utils/cn";
 import { EmptyState } from "@/shared/ui/primitives/EmptyState";
+import { PenSquare } from "lucide-react";
+import { PageHeader } from "@/shared/components/PageHeader";
 
 interface BlogsPageProps {
   searchParams: Promise<{ search?: string; categoryId?: string; tag?: string; page?: string }>;
@@ -35,13 +37,7 @@ export default async function BlogsPage({ searchParams }: BlogsPageProps) {
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-2 text-center">
-        <h1 className="text-3xl font-semibold">Network Engineering Insights</h1>
-        <p className="text-muted-foreground">
-          Expert articles, tutorials, and discussions about network engineering, troubleshooting, and industry best
-          practices.
-        </p>
-      </div>
+      <PageHeader icon={PenSquare} title="Network Engineering Insights" description="Expert articles, tutorials, and discussions about network engineering, troubleshooting, and industry best practices." />
 
       {!isFiltered && <FeaturedPosts posts={featured} />}
 

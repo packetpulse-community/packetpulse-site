@@ -2,6 +2,8 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { forumsServerApi } from "@/features/forums/api/forums.api";
 import { GuidelinesActions } from "@/features/forums/components/GuidelinesActions";
+import { ScrollText } from "lucide-react";
+import { PageHeader } from "@/shared/components/PageHeader";
 
 export const metadata = { title: "Community guidelines" };
 
@@ -19,7 +21,7 @@ export default async function GuidelinesPage() {
       <Link href="/forums" className="text-sm text-muted-foreground hover:text-primary">
         ← Back to forums
       </Link>
-      <h1 className="text-3xl font-semibold">Community guidelines</h1>
+      <PageHeader icon={ScrollText} title="Community guidelines" />
       <p className="text-sm text-muted-foreground">
         Version {guidelines.version} · published {new Date(guidelines.publishedAt).toLocaleDateString("en-IN", { dateStyle: "long" })}
       </p>

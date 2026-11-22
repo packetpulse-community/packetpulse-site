@@ -1,6 +1,8 @@
 import { cookies } from "next/headers";
 import { adminServerApi } from "@/features/admin/api/admin.api";
 import { SettingsForm } from "@/features/admin/components/SettingsForm";
+import { Settings } from "lucide-react";
+import { PageHeader } from "@/shared/components/PageHeader";
 
 export default async function AdminSettingsPage() {
   const cookieHeader = (await cookies()).toString();
@@ -8,7 +10,7 @@ export default async function AdminSettingsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Application Settings</h1>
+      <PageHeader icon={Settings} title="Application Settings" />
       <SettingsForm settings={settings} />
     </div>
   );

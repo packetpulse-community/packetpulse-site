@@ -6,6 +6,8 @@ import { getCurrentUser } from "@/shared/auth/session";
 import { buttonVariants } from "@/shared/ui/primitives/Button";
 import { cn } from "@/shared/utils/cn";
 import { EmptyState } from "@/shared/ui/primitives/EmptyState";
+import { HelpCircle } from "lucide-react";
+import { PageHeader } from "@/shared/components/PageHeader";
 
 export default async function QuizzesPage() {
   const cookieHeader = (await cookies()).toString();
@@ -15,17 +17,18 @@ export default async function QuizzesPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-col items-center gap-2 text-center">
-        <h1 className="text-3xl font-semibold">Test Your Knowledge</h1>
-        <p className="text-text-secondary">
-          Take quizzes on networking topics, track your progress, and earn certificates as you go.
-        </p>
-        {canAuthor && (
-          <Link href="/quizzes/new" className={cn(buttonVariants({ variant: "gradient" }))}>
-            Create Quiz
-          </Link>
-        )}
-      </div>
+      <PageHeader
+        icon={HelpCircle}
+        title="Test Your Knowledge"
+        description="Take quizzes on networking topics, track your progress, and earn certificates as you go."
+        action={
+          canAuthor ? (
+            <Link href="/quizzes/new" className={cn(buttonVariants({ variant: "gradient" }))}>
+              Create Quiz
+            </Link>
+          ) : undefined
+        }
+      />
       <div className="grid gap-4 sm:grid-cols-2">
         {quizzes.map((quiz) => (
           <QuizCard key={quiz.id} quiz={quiz} />

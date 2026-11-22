@@ -8,6 +8,8 @@ import { CalloutBox } from "@/shared/components/CalloutBox";
 import { buttonVariants } from "@/shared/ui/primitives/Button";
 import { cn } from "@/shared/utils/cn";
 import { EmptyState } from "@/shared/ui/primitives/EmptyState";
+import { Video } from "lucide-react";
+import { PageHeader } from "@/shared/components/PageHeader";
 
 interface RecordingsPageProps {
   searchParams: Promise<{ search?: string; categoryId?: string; tag?: string; page?: string }>;
@@ -30,12 +32,7 @@ export default async function RecordingsPage({ searchParams }: RecordingsPagePro
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-2 text-center">
-        <h1 className="text-3xl font-semibold">Session Recordings</h1>
-        <p className="text-muted-foreground">
-          Watch recorded sessions from industry experts covering networking topics from fundamentals to advanced.
-        </p>
-      </div>
+      <PageHeader icon={Video} title="Session Recordings" description="Watch recorded sessions from industry experts covering networking topics from fundamentals to advanced." />
 
       <RecordingFilters />
 

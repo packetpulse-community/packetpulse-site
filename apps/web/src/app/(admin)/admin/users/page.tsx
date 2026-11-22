@@ -1,4 +1,6 @@
 import { AdminUsersTable } from "@/features/admin/components/AdminUsersTable";
+import { Users } from "lucide-react";
+import { PageHeader } from "@/shared/components/PageHeader";
 
 export default async function AdminUsersPage({
   searchParams,
@@ -10,7 +12,7 @@ export default async function AdminUsersPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Users</h1>
+      <PageHeader icon={Users} title="Users" />
       <AdminUsersTable initialApproved={initialApproved} />
     </div>
   );

@@ -3,6 +3,8 @@ import { resourcesServerApi } from "@/features/resources/api/resources.api";
 import { AdminContentFilters } from "@/features/admin/components/AdminContentFilters";
 import { AdminResourcesTable } from "@/features/admin/components/AdminResourcesTable";
 import { Pagination } from "@/shared/components/Pagination";
+import { BookOpen } from "lucide-react";
+import { PageHeader } from "@/shared/components/PageHeader";
 
 const RESOURCE_TYPES = ["pdf", "video", "article", "tutorial", "diagram", "config_template", "tool", "external_link"] as const;
 
@@ -35,10 +37,7 @@ export default async function AdminResourcesPage({ searchParams }: AdminResource
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Resources</h1>
-        <p className="text-muted-foreground">Manage all resources — approve, edit, or remove.</p>
-      </div>
+      <PageHeader icon={BookOpen} title="Resources" description={<>Manage all resources — approve, edit, or remove.</>} />
 
       <AdminContentFilters basePath="/admin/resources" typeOptions={RESOURCE_TYPES} typeParam="resourceType" />
 

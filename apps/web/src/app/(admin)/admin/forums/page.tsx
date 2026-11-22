@@ -4,6 +4,8 @@ import { forumsServerApi } from "@/features/forums/api/forums.api";
 import { AdminForumsTable } from "@/features/admin/components/AdminForumsTable";
 import { AdminSearchBar } from "@/features/admin/components/AdminSearchBar";
 import { Pagination } from "@/shared/components/Pagination";
+import { MessageSquare } from "lucide-react";
+import { PageHeader } from "@/shared/components/PageHeader";
 
 interface AdminForumsPageProps {
   searchParams: Promise<{ search?: string; page?: string }>;
@@ -23,19 +25,19 @@ export default async function AdminForumsPage({ searchParams }: AdminForumsPageP
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Forums</h1>
-        <p className="text-muted-foreground">Manage all forum threads — pin, lock, edit, or remove. Each action needs a reason.</p>
-        <p className="mt-1 text-sm">
-          <Link href="/admin/forums/reports" className="underline">
-            Reported posts
-          </Link>{" "}
-          ·{" "}
-          <Link href="/forums/guidelines" className="underline">
-            Community guidelines
-          </Link>
-        </p>
-      </div>
+      <PageHeader icon={MessageSquare} title="Forums" description={
+          <>
+            Manage all forum threads — pin, lock, edit, or remove. Each action needs a reason.{" "}
+            <Link href="/admin/forums/reports" className="underline">
+              Reported posts
+            </Link>{" "}
+            ·{" "}
+            <Link href="/forums/guidelines" className="underline">
+              Community guidelines
+            </Link>
+          </>
+        }
+      />
 
       <AdminSearchBar basePath="/admin/forums" placeholder="Search threads…" />
 

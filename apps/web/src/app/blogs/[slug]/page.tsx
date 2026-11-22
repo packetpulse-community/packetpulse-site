@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cookies, headers } from "next/headers";
-import { ArrowLeft, Calendar, Clock, ThumbsUp } from "lucide-react";
+import { ArrowLeft, Calendar, Clock, PenSquare, ThumbsUp } from "lucide-react";
+import { PageHeader } from "@/shared/components/PageHeader";
 import { blogsServerApi } from "@/features/blogs/api/blogs.api";
 import { CommentSection } from "@/features/blogs/components/CommentSection";
 import { LikeButton } from "@/features/blogs/components/LikeButton";
@@ -44,7 +45,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
           ))}
         </div>
 
-        <h1 className="text-3xl font-semibold">{post.title}</h1>
+        <PageHeader icon={PenSquare} title={post.title} />
 
         <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
           <span>
