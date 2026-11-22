@@ -38,29 +38,28 @@
   --module-accent-soft: var(--module-payments-soft);
 }
 
-@layer components {
-  /* Progress bars and meters: the fill takes the active module's accent. */
-  .module-progress {
-    background-color: var(--module-accent);
-    color: var(--module-on-accent);
-  }
+/* Plain rules (this file is imported ahead of @tailwind, so @layer is not available here). */
+/* Progress bars and meters: the fill takes the active module's accent. */
+.module-progress {
+  background-color: var(--module-accent);
+  color: var(--module-on-accent);
+}
 
-  /* Icon tile (page header, card heading): soft background, accent glyph. */
-  .module-tile {
-    background-color: var(--module-accent-soft);
-    color: var(--module-accent);
-  }
+/* Icon tile (page header, card heading): soft background, accent glyph. */
+.module-tile {
+  background-color: var(--module-accent-soft);
+  color: var(--module-accent);
+}
 
-  /* Soft background for a tinted area (never a whole page). */
-  .module-soft {
-    background-color: var(--module-accent-soft);
-  }
+/* Soft background for a tinted area (never a whole page). */
+.module-soft {
+  background-color: var(--module-accent-soft);
+}
 
-  /* Active navigation (Document 2 section 6, Selected): subtle tint plus an inset marker bar in the
-     module accent. Never colour alone: the item also carries aria-current. */
-  .module-nav-active {
-    background-color: var(--grove-subtle);
-    color: var(--grove-text);
-    box-shadow: inset 3px 0 0 var(--module-accent);
-  }
+/* Active navigation (Document 2 section 6, Selected): subtle tint plus an inset marker bar in the
+   module accent. Never colour alone: the item also carries aria-current. */
+.module-nav-active {
+  background-color: var(--grove-subtle);
+  color: var(--grove-text);
+  box-shadow: inset 3px 0 0 var(--module-accent);
 }

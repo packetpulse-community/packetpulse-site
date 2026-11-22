@@ -15,10 +15,12 @@ export interface PageHeaderProps {
   description?: React.ReactNode;
   /** At most one primary action, shown on the right (below the text on phones). */
   action?: React.ReactNode;
+  /** Heading element. Pages use the default h1; only a showcase that shows several headers uses h2 or h3. */
+  as?: "h1" | "h2" | "h3";
   className?: string;
 }
 
-export function PageHeader({ icon: Icon, title, description, action, className }: PageHeaderProps) {
+export function PageHeader({ icon: Icon, title, description, action, as: Heading = "h1", className }: PageHeaderProps) {
   return (
     <header className={cn("flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between", className)}>
       <div className="flex min-w-0 items-start gap-4">
@@ -29,7 +31,7 @@ export function PageHeader({ icon: Icon, title, description, action, className }
           <Icon className="h-[22px] w-[22px]" strokeWidth={1.8} />
         </span>
         <div className="min-w-0">
-          <h1 className="text-page break-words text-text">{title}</h1>
+          <Heading className="text-page break-words text-text">{title}</Heading>
           {description && <p className="mt-1 max-w-[65ch] text-body text-text-secondary">{description}</p>}
         </div>
       </div>

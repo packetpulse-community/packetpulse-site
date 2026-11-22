@@ -5,6 +5,7 @@ import { ThemeSwitch } from "@/shared/theme/ThemeSwitch";
 import { ROUTE_GROUPS } from "@/shared/theme/legacy-routes";
 import { useTheme } from "@/shared/theme/useTheme";
 import { ComponentShowcase } from "./ComponentShowcase";
+import { FoundationsShowcase } from "./FoundationsShowcase";
 import { TokenSections } from "./TokenSections";
 
 // The design system now shows the LIVE theme: Signal Grove is the app default, light unless the
@@ -35,9 +36,9 @@ export function DesignSystemView() {
       >
         Skip to content
       </a>
-      <main id="main" className="mx-auto max-w-6xl space-y-12 px-4 py-10 sm:px-6">
+      <main id="main" className="container space-y-12 py-10">
         <header className="space-y-4">
-          <h1 className="text-3xl font-bold sm:text-4xl">PacketPulse design system</h1>
+          <h1 className="text-page">PacketPulse design system</h1>
           <p className="max-w-prose text-base">
             Signal Grove tokens and components from Document 2. This is the app&apos;s default theme: light unless you pick
             otherwise, applied before first paint and remembered in this browser. Screens adopt it with the semantic
@@ -62,6 +63,11 @@ export function DesignSystemView() {
               <li><a href="#chips">Chips</a></li>
               <li><a href="#cards">Cards</a></li>
               <li><a href="#alerts">Alerts</a></li>
+              <li><a href="#type">Type scale</a></li>
+              <li><a href="#modules">Modules and page header</a></li>
+              <li><a href="#card-types">Card types</a></li>
+              <li><a href="#table">Table and chart</a></li>
+              <li><a href="#steps">Multi-step flow</a></li>
               <li><a href="#legacy">Legacy routes</a></li>
             </ul>
           </nav>
@@ -83,6 +89,7 @@ export function DesignSystemView() {
 
         <TokenSections wrapperRef={wrapperRef} themeKey={resolved} />
         <ComponentShowcase grove />
+        <FoundationsShowcase />
 
         <section aria-labelledby="legacy" className="space-y-3">
           <h2 id="legacy" className="text-2xl font-semibold">
