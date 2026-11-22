@@ -654,6 +654,19 @@ Each gap lists the requirement ids it comes from, the evidence, its stage and an
 
 Removed after checking: **R3** (export link lifetime): the export is available for 7 days, matching Doc 3 SCR-038 (`EXPORT_AVAILABLE_DAYS = 7`); only the download link itself lasts 5 minutes. **R8 to R11** were checked and are Met: guidelines acceptance (PRD-054), email code (PRD-001), notification rules (PRD-041), session limits (SEC-05). The earlier draft also treated the card system and moodboard colours as requirements; Document 1 replaces both (DEC-003, CON-02), so those gaps are gone.
 
+## 6.3 Follow-ups found when verifying recovery batch 1 (22 Nov 2026)
+
+| # | Finding | Source | Action |
+| --- | --- | --- | --- |
+| F1 | The owner must apply migration `20261122100000_candidate_type_required_details` (one new enum, eight nullable columns on `users`, proposed Fresher/Experienced from the 1.x level) before the backend that uses it is deployed | rec-requirements report | Owner applies, then says push |
+| F2 | Neither session took screenshots of the new onboarding, profile and Join screens or walked them in a browser; the UI session saw no signed-in screen. Both stated this | both reports | Signed-in visual QA after the dashboard rebuild |
+| F3 | The dashboard must render `CandidateTypeConfirmation` and call `/onboarding/summary`, or existing members will never see the confirmation | rec-requirements report | Part of the dashboard session (G5) |
+| F4 | WF-001 lists consent as its own step; consent is taken at registration and again in the resume centre, with no separate step | rec-requirements report | Best suggestion stays until the owner reviews |
+| F5 | The registration API keeps `candidateType` and `dateOfBirth` optional so older clients keep working; the Join form always sends them. API-001 says 18 or older | rec-requirements report | Make them required once web and backend deploy together (best suggestion) |
+| F6 | Two commits in the UI batch before `2bd30a5` contain a CSS error and do not build on their own; the final commit fixes it | rec-ui-foundations report | Matters only for bisecting |
+| F7 | `/design-system` requires sign-in (`proxy.ts` does not list it as public), so the real route was not covered by the public accessibility scan | rec-ui-foundations report | Decide whether it should be public or scanned signed-in |
+| F8 | Two stray local servers from earlier sessions: a backend on port 4000 (pid 357010, local database and Redis, started 21 Nov) and a `next dev` (pid 341256) holding the dev lock | verification | Owner stops them: `kill 357010 341256` |
+
 ## 7. Why it happened
 
 1. I took Document 2 as the whole design brief and did not carry Document 3's screen register into the visual work. The re-skin swapped colour classes on existing screens.
