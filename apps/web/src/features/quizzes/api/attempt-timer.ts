@@ -26,9 +26,11 @@ export function formatClock(seconds: number): string {
 export function describeBlock(reason: string | null, nextAttemptAt: string | null): string | null {
   switch (reason) {
     case "limit_reached":
-      return "You have used all your attempts for this quiz.";
+      return nextAttemptAt
+        ? `You have used all your attempts for now. Next available: ${new Date(nextAttemptAt).toLocaleString()}.`
+        : "You have used all your attempts for this quiz.";
     case "retake_gap":
-      return nextAttemptAt ? `You can retake this quiz after ${new Date(nextAttemptAt).toLocaleString()}.` : "Please wait before retaking this quiz.";
+      return nextAttemptAt ? `Next available: ${new Date(nextAttemptAt).toLocaleString()}.` : "Please wait before retaking this quiz.";
     case "quiz_expired":
       return "This quiz has closed and no longer accepts attempts.";
     case "quiz_archived":

@@ -1,6 +1,15 @@
 import { apiFetch, apiFetchClient } from "@/shared/api/http-client";
 import type { Paginated } from "@/features/blogs/api/blogs.api";
-import type { CreateQuizDto, QuizAttemptStatus, UpdateQuizDto } from "@packetpulse/types";
+import type {
+  AttemptResult,
+  AttemptView,
+  CreateQuizDto,
+  GrantExtraTimeDto,
+  QuizAttemptStatus,
+  QuizLevel,
+  QuizVisibility,
+  UpdateQuizDto,
+} from "@packetpulse/types";
 
 export interface CategoryRef {
   id: string;
@@ -16,7 +25,13 @@ export interface QuizSummary {
   passingScorePct: number;
   timeLimitSeconds: number | null;
   maxAttempts: number | null;
+  attemptWindowDays: number | null;
   retakeGapSeconds: number;
+  validityMonths: number | null;
+  questionsPerAttempt: number | null;
+  level: QuizLevel | null;
+  version: number;
+  visibility: QuizVisibility;
   expiresAt: string | null;
   archivedAt: string | null;
   isPublished: boolean;
@@ -38,15 +53,10 @@ export interface QuizQuestion {
   options: QuizOption[];
 }
 
-// Note: the taking-view endpoint (GET /quizzes/:id) does NOT include _count —
-// that's only on the list view's summarySelect on the backend. Deliberately
-// Omit<> here rather than extending QuizSummary as-is, since that previously
-// caused a runtime crash (quiz._count.questions on a response that had no
-// _count field, caught via manual browser testing, not typecheck — the field
-// was optional-looking in practice but TS had no way to know the two backend
-// projections differ).
+// The instructions page needs the rules and how many questions an attempt asks, never the questions
+// themselves: those come with an attempt (GET /quizzes/:id/attempts/:attemptId).
 export interface QuizForTaking extends Omit<QuizSummary, "_count"> {
-  questions: QuizQuestion[];
+  questionCount: number;
 }
 
 export interface QuizAttempt {
@@ -74,6 +84,15 @@ export interface SubmitResult {
   scorePct: number;
   passed: boolean;
   certificate: { id: string; certificateNumber: string } | null;
+  result: AttemptResult;
+}
+
+export interface SavedAnswer {
+  questionId: string;
+  selectedOptionIds: string[];
+  flagged: boolean;
+  revision: number;
+  saved: boolean;
 }
 
 export interface Certificate {
@@ -81,12 +100,15 @@ export interface Certificate {
   certificateNumber: string;
   issuedAt: string;
   pdfUrl: string | null;
+  expiresAt: string | null;
   quiz: { id: string; title: string; category: CategoryRef };
 }
 
 export interface CertificateVerification {
   certificateNumber: string;
   issuedAt: string;
+  expiresAt: string | null;
+  expired: boolean;
   quiz: { title: string };
   user: { firstName: string; lastName: string };
 }
@@ -107,6 +129,7 @@ export interface QuizAuthoringQuestion {
   questionType: "single_choice" | "multi_choice";
   position: number;
   points: number;
+  topic: string | null;
   options: QuizAuthoringOption[];
 }
 
@@ -131,16 +154,27 @@ export const quizzesServerApi = {
   myCertificates: (cookieHeader: string) => apiFetch<Certificate[]>("/quizzes/certificates/mine", { cookieHeader }),
   verifyCertificate: (certificateNumber: string, cookieHeader = "") =>
     apiFetch<CertificateVerification>(`/quizzes/certificates/verify/${certificateNumber}`, { cookieHeader }),
+  getAttempt: (quizId: string, attemptId: string, cookieHeader: string) =>
+    apiFetch<AttemptView>(`/quizzes/${quizId}/attempts/${attemptId}`, { cookieHeader }),
   myAttempts: (quizId: string, cookieHeader: string) =>
     apiFetch<MyAttempts>(`/quizzes/${quizId}/attempts/mine`, { cookieHeader }),
 };
 
 export const quizzesClientApi = {
-  startAttempt: (quizId: string) => apiFetchClient<StartedAttempt>(`/quizzes/${quizId}/attempts`, { method: "POST" }),
-  submitAttempt: (quizId: string, attemptId: string, answers: { questionId: string; selectedOptionIds: string[] }[]) =>
-    apiFetchClient<SubmitResult>(`/quizzes/${quizId}/attempts/${attemptId}/submit`, {
+  // A new attempt needs the honesty statement accepted; resuming the running one does not.
+  startAttempt: (quizId: string, honestyAccepted: boolean) =>
+    apiFetchClient<StartedAttempt>(`/quizzes/${quizId}/attempts`, { method: "POST", body: JSON.stringify({ honestyAccepted }) }),
+  getAttempt: (quizId: string, attemptId: string) => apiFetchClient<AttemptView>(`/quizzes/${quizId}/attempts/${attemptId}`),
+  // Autosave: one answer at a time. `revision` only ever goes up, so an old save cannot win.
+  saveAnswer: (quizId: string, attemptId: string, questionId: string, body: { selectedOptionIds: string[]; flagged?: boolean; revision: number }) =>
+    apiFetchClient<SavedAnswer>(`/quizzes/${quizId}/attempts/${attemptId}/answers/${questionId}`, { method: "PUT", body: JSON.stringify(body) }),
+  // The answers are already saved on the server; the submit sends none.
+  submitAttempt: (quizId: string, attemptId: string) =>
+    apiFetchClient<SubmitResult>(`/quizzes/${quizId}/attempts/${attemptId}/submit`, { method: "POST", body: JSON.stringify({}) }),
+  grantExtraTime: (quizId: string, dto: GrantExtraTimeDto) =>
+    apiFetchClient<{ id: string; extraSeconds: number; appliedToAttemptId: string | null }>(`/quizzes/${quizId}/extra-time`, {
       method: "POST",
-      body: JSON.stringify({ answers }),
+      body: JSON.stringify(dto),
     }),
   createQuiz: (dto: CreateQuizDto) => apiFetchClient<QuizForAuthoring>("/quizzes", { method: "POST", body: JSON.stringify(dto) }),
   updateQuiz: (id: string, dto: UpdateQuizDto) =>

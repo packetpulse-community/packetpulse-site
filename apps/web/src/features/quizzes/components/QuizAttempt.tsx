@@ -1,249 +1,245 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useMutation } from "@tanstack/react-query";
-import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { QuizAttemptStatus } from "@packetpulse/types";
-import { cn } from "@/shared/utils/cn";
+import { toast } from "sonner";
+import type { AttemptQuestion, AttemptResult, AttemptView, QuizAttemptStatus } from "@packetpulse/types";
 import { ApiError } from "@/shared/api/http-client";
+import { Alert } from "@/shared/ui/primitives/Alert";
 import { buttonVariants } from "@/shared/ui/primitives/Button";
+import { Stepper } from "@/shared/ui/stepper";
+import { useLeaveGuard } from "@/shared/hooks/useLeaveGuard";
+import { cn } from "@/shared/utils/cn";
 import { quizzesClientApi } from "../api/quizzes.api";
-import type { QuizForTaking, SubmitResult } from "../api/quizzes.api";
-import { clockOffsetMs, describeBlock, formatClock, remainingSeconds } from "../api/attempt-timer";
-
-type AnswerMap = Record<string, string[]>; // questionId -> selected option ids
+import type { QuizForTaking } from "../api/quizzes.api";
+import { ATTEMPT_STEPS, phaseIndex, type AnswerMap, type AttemptPhase } from "../api/attempt-logic";
+import { clockOffsetMs } from "../api/attempt-timer";
+import { useAttemptAutosave } from "../api/useAttemptAutosave";
+import { AttemptInstructions } from "./AttemptInstructions";
+import { AttemptQuestionView } from "./AttemptQuestionView";
+import { AttemptResultPage } from "./AttemptResultPage";
+import { AttemptReviewPage } from "./AttemptReviewPage";
+import { AttemptTimer } from "./AttemptTimer";
 
 function errorMessage(err: unknown, fallback: string) {
   return err instanceof ApiError ? ((err.body as { message?: string })?.message ?? fallback) : fallback;
 }
 
-// Countdown against the server's clock. The server rejects a submission past the
-// deadline (plus a few seconds of grace); this badge only shows how long is left.
-function TimerBadge({ deadlineAt, offsetMs, onExpire }: { deadlineAt: string; offsetMs: number; onExpire: () => void }) {
-  const [remaining, setRemaining] = useState(() => remainingSeconds(deadlineAt, offsetMs, Date.now()) ?? 0);
-  const expired = useRef(onExpire);
-  expired.current = onExpire;
-
-  useEffect(() => {
-    const tick = () => {
-      const left = remainingSeconds(deadlineAt, offsetMs, Date.now()) ?? 0;
-      setRemaining(left);
-      if (left === 0) expired.current();
-    };
-    tick();
-    const interval = setInterval(tick, 1000);
-    return () => clearInterval(interval);
-  }, [deadlineAt, offsetMs]);
-
-  const low = remaining <= 30;
-
-  return (
-    <span
-      role="timer"
-      aria-label={`Time remaining ${formatClock(remaining)}`}
-      className={cn(
-        "rounded-grove-control px-2 py-1 text-sm font-medium tabular-nums",
-        low ? "bg-danger-soft text-danger" : "text-text-secondary",
-      )}
-    >
-      {low ? <span aria-hidden="true">⚠ </span> : null}
-      {formatClock(remaining)}
-      {low ? <span className="ml-1">left</span> : null}
-    </span>
-  );
+function toAnswerMap(view: AttemptView): AnswerMap {
+  const map: AnswerMap = {};
+  for (const a of view.answers) map[a.questionId] = { selected: a.selectedOptionIds, flagged: a.flagged, revision: a.revision };
+  return map;
 }
 
-interface RunningAttempt {
+interface Running {
   id: string;
   deadlineAt: string | null;
   offsetMs: number;
 }
 
-export function QuizAttempt({ quiz, status }: { quiz: QuizForTaking; status: QuizAttemptStatus }) {
+// SCR-034 Assessment attempt: instructions, question view, review, result (Document 3). One
+// flow, one state: Back and the navigator never lose an answer, every answer is saved to the
+// server as it is given, and a reload resumes the running attempt with the time that is left
+// (the page hands the resumed attempt in as `initial`). The server owns the deadline, the
+// attempt count and the retake gap; this screen only shows them.
+export function QuizAttempt({ quiz, status, initial }: { quiz: QuizForTaking; status: QuizAttemptStatus; initial: AttemptView | null }) {
   const router = useRouter();
-  // The page was rendered just now, so serverNow is as fresh as the response itself.
-  const [running, setRunning] = useState<RunningAttempt | null>(() =>
-    status.inProgress
-      ? {
-          id: status.inProgress.id,
-          deadlineAt: status.inProgress.deadlineAt,
-          offsetMs: clockOffsetMs(status.serverNow, Date.now()),
-        }
+  const [phase, setPhase] = useState<AttemptPhase>(initial && initial.status === "in_progress" ? "questions" : "instructions");
+  const [running, setRunning] = useState<Running | null>(() =>
+    initial && initial.status === "in_progress"
+      ? { id: initial.id, deadlineAt: initial.deadlineAt, offsetMs: clockOffsetMs(initial.serverNow, Date.now()) }
       : null,
   );
-  const [answers, setAnswers] = useState<AnswerMap>({});
-  const [result, setResult] = useState<SubmitResult | null>(null);
+  const [questions, setQuestions] = useState<AttemptQuestion[]>(initial?.questions ?? []);
+  const [answers, setAnswers] = useState<AnswerMap>(() => (initial ? toAnswerMap(initial) : {}));
+  const [index, setIndex] = useState(0);
+  const [result, setResult] = useState<AttemptResult | null>(null);
   const [timeUp, setTimeUp] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const answersRef = useRef(answers);
+  answersRef.current = answers;
 
-  const startMutation = useMutation({
-    mutationFn: () => quizzesClientApi.startAttempt(quiz.id),
-    onSuccess: (attempt) => {
-      setError(null);
+  const autosave = useAttemptAutosave({
+    quizId: quiz.id,
+    attemptId: running?.id ?? null,
+    answers,
+    onClosed: () => setTimeUp(true),
+  });
+  const { markChanged } = autosave;
+  // Work is recoverable (DES-012): warn only while a save has not reached the server.
+  const { skipNextGuard } = useLeaveGuard(
+    phase !== "instructions" && phase !== "result" && (autosave.state === "error" || autosave.state === "saving"),
+    "Some of your answers are not saved yet. Leave anyway?",
+  );
+
+  useEffect(() => {
+    if (phase === "review") document.getElementById("review-heading")?.focus();
+  }, [phase]);
+
+  async function start(honestyAccepted: boolean) {
+    setStarting(true);
+    setError(null);
+    try {
+      const started = await quizzesClientApi.startAttempt(quiz.id, honestyAccepted);
+      const view = await quizzesClientApi.getAttempt(quiz.id, started.id);
+      setRunning({ id: started.id, deadlineAt: started.deadlineAt, offsetMs: clockOffsetMs(started.serverNow, Date.now()) });
+      setQuestions(view.questions);
+      setAnswers(toAnswerMap(view));
+      setIndex(0);
       setTimeUp(false);
-      setRunning({ id: attempt.id, deadlineAt: attempt.deadlineAt, offsetMs: clockOffsetMs(attempt.serverNow, Date.now()) });
-    },
-    onError: (err) => {
-      setError(errorMessage(err, "Could not start the quiz"));
-      router.refresh(); // pick up the server's current attempt count and block reason
-    },
-  });
+      setPhase("questions");
+    } catch (err) {
+      setError(errorMessage(err, "Could not start the assessment. Try again."));
+      router.refresh(); // pick up the server's attempt count and block reason
+    } finally {
+      setStarting(false);
+    }
+  }
 
-  const submitMutation = useMutation({
-    mutationFn: () => {
-      if (!running) throw new Error("No active attempt");
-      const payload = quiz.questions.map((q) => ({ questionId: q.id, selectedOptionIds: answers[q.id] ?? [] }));
-      return quizzesClientApi.submitAttempt(quiz.id, running.id, payload);
+  const change = useCallback(
+    (questionId: string, patch: (a: { selected: string[]; flagged: boolean }) => { selected: string[]; flagged: boolean }) => {
+      setAnswers((prev) => {
+        const current = prev[questionId] ?? { selected: [], flagged: false, revision: 0 };
+        const next = patch(current);
+        return { ...prev, [questionId]: { ...next, revision: current.revision + 1 } };
+      });
+      // markChanged reads the latest state when it flushes, after React has applied the update.
+      markChanged(questionId);
     },
-    onSuccess: (res) => {
-      setResult(res);
-      router.refresh();
-    },
-    onError: (err) => {
-      setError(errorMessage(err, "Could not submit the quiz"));
-      if (err instanceof ApiError && err.status === 409) {
-        setTimeUp(true);
-        router.refresh();
+    [markChanged],
+  );
+
+  function toggleOption(questionId: string, optionId: string, single: boolean) {
+    change(questionId, (a) => ({
+      ...a,
+      selected: single ? [optionId] : a.selected.includes(optionId) ? a.selected.filter((id) => id !== optionId) : [...a.selected, optionId],
+    }));
+  }
+  function toggleFlag(questionId: string) {
+    change(questionId, (a) => ({ ...a, flagged: !a.flagged }));
+  }
+
+  async function goToReview() {
+    setError(null);
+    await autosave.flush();
+    setPhase("review");
+  }
+
+  async function leave() {
+    const saved = await autosave.flush();
+    if (!saved) {
+      setError("Your latest answers are not saved yet. Check your connection and try again.");
+      return;
+    }
+    skipNextGuard();
+    toast.success("Your answers are saved. You can continue until the time runs out.");
+    router.push("/quizzes");
+  }
+
+  async function submit() {
+    if (!running) return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      // Everything must be on the server first: the server scores what it has saved.
+      if (!(await autosave.flush())) {
+        setError("Your latest answers are not saved yet. Check your connection and submit again.");
+        return;
       }
-    },
-  });
-
-  function toggleOption(questionId: string, optionId: string, isSingleChoice: boolean) {
-    setAnswers((prev) => {
-      const current = prev[questionId] ?? [];
-      if (isSingleChoice) return { ...prev, [questionId]: [optionId] };
-      const next = current.includes(optionId) ? current.filter((id) => id !== optionId) : [...current, optionId];
-      return { ...prev, [questionId]: next };
-    });
+      const res = await quizzesClientApi.submitAttempt(quiz.id, running.id);
+      skipNextGuard();
+      setResult(res.result);
+      setPhase("result");
+      router.refresh();
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) setTimeUp(true);
+      setError(errorMessage(err, "Could not submit. Try again."));
+    } finally {
+      setSubmitting(false);
+    }
   }
 
-  if (result) {
-    return (
-      <div className="rounded-grove-card border border-border bg-surface text-text flex flex-col gap-4 p-6 text-center">
-        <h2 className={cn("text-2xl font-semibold", result.passed ? "text-success" : "text-danger")}>
-          <span aria-hidden="true">{result.passed ? "✓ " : "✕ "}</span>
-          {result.passed ? "You passed!" : "Not quite there"}
-        </h2>
-        <p className="text-lg">Score: {result.scorePct}%</p>
-        {result.certificate ? (
-          <div className="flex flex-col gap-2">
-            <p className="text-text-secondary">Certificate issued: {result.certificate.certificateNumber}</p>
-            <Link href="/certificates" className="text-primary-text underline">
-              View my certificates
-            </Link>
-          </div>
-        ) : (
-          <p className="text-text-secondary">You need {quiz.passingScorePct}% to pass.</p>
-        )}
-      </div>
-    );
-  }
+  const stepper = <Stepper steps={[...ATTEMPT_STEPS]} current={phaseIndex(phase)} />;
 
-  if (timeUp && running) {
+  if (timeUp && phase !== "result") {
     return (
-      <div role="alert" className="rounded-grove-card border border-border bg-surface text-text flex flex-col gap-2 p-6">
-        <h2 className="text-lg font-semibold">Time is up</h2>
-        <p className="text-text-secondary">{error ?? "The time limit for this attempt has passed, so it can no longer be submitted."}</p>
-        <p className="text-sm text-text-secondary">This attempt still counts towards your attempt limit.</p>
-        <button
-          onClick={() => {
-            setRunning(null);
-            setTimeUp(false);
-            setError(null);
-            router.refresh();
-          }}
-          className={cn(buttonVariants({ variant: "outline" }), "w-fit")}
-        >
-          Back to quiz
-        </button>
-      </div>
-    );
-  }
-
-  if (!running) {
-    const blocked = describeBlock(status.blockedReason, status.nextAttemptAt);
-    return (
-      <div className="rounded-grove-card border border-border bg-surface text-text flex flex-col gap-4 p-6">
-        <p className="text-text-secondary">
-          {quiz.questions.length} questions · pass at {quiz.passingScorePct}%
-          {quiz.timeLimitSeconds ? ` · ${formatClock(quiz.timeLimitSeconds)} time limit` : ""}
-        </p>
-        <p className="text-sm" data-testid="attempts-remaining">
-          {status.attemptsRemaining === null
-            ? "Unlimited attempts"
-            : `${status.attemptsRemaining} of ${status.maxAttempts} attempts remaining`}
-          {status.quizExpiresAt && !status.blockedReason ? ` · closes ${new Date(status.quizExpiresAt).toLocaleString()}` : ""}
-        </p>
-        {quiz.timeLimitSeconds ? (
-          <p className="text-sm text-text-secondary">The timer starts when you press Start and cannot be paused. Late answers are not accepted.</p>
-        ) : null}
-        {(blocked || error) && (
-          <p role="alert" className="text-sm text-danger">
-            {error ?? blocked}
+      <div className="flex flex-col gap-4">
+        {stepper}
+        <Alert variant="grove-danger" data-testid="time-up">
+          <p className="font-medium">Time is up</p>
+          <p className="text-small">
+            The time for this attempt has ended, so it can no longer be submitted. It still counts towards your attempts. Answers you saved are kept on the server but are not scored.
           </p>
-        )}
-        <button
-          onClick={() => startMutation.mutate()}
-          disabled={startMutation.isPending || !status.canStart}
-          className={cn(buttonVariants({ variant: "gradient" }), "w-fit")}
-        >
-          {startMutation.isPending ? "Starting…" : status.attemptsUsed > 0 ? "Retake quiz" : "Start quiz"}
-        </button>
+          <button
+            type="button"
+            onClick={() => {
+              setRunning(null);
+              setTimeUp(false);
+              setPhase("instructions");
+              router.refresh();
+            }}
+            className={cn(buttonVariants({ variant: "outline" }), "mt-3 min-h-10 [@media(pointer:coarse)]:min-h-11")}
+          >
+            Back to instructions
+          </button>
+        </Alert>
       </div>
     );
   }
 
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        submitMutation.mutate();
-      }}
-      className="flex flex-col gap-6"
-    >
-      {running.deadlineAt && (
-        <div className="rounded-grove-card border border-border bg-surface text-text sticky top-2 z-10 flex items-center justify-between p-3">
-          <span className="text-sm text-text-secondary">Time remaining</span>
-          <TimerBadge deadlineAt={running.deadlineAt} offsetMs={running.offsetMs} onExpire={() => setTimeUp(true)} />
+    <div className="flex flex-col gap-4">
+      {stepper}
+
+      {running?.deadlineAt && phase !== "instructions" && phase !== "result" && (
+        <div className="sticky top-2 z-10 flex justify-end">
+          <AttemptTimer deadlineAt={running.deadlineAt} offsetMs={running.offsetMs} onExpire={() => setTimeUp(true)} />
         </div>
       )}
 
-      {quiz.questions.map((question, qIndex) => (
-        <fieldset key={question.id} className="rounded-grove-card border border-border bg-surface text-text flex flex-col gap-2 p-4">
-          <legend className="px-1 font-medium">
-            {qIndex + 1}. {question.questionText}
-          </legend>
-          {question.options.map((option) => {
-            const inputType = question.questionType === "single_choice" ? "radio" : "checkbox";
-            return (
-              <label key={option.id} className="flex items-center gap-2 text-sm">
-                <input
-                  type={inputType}
-                  name={question.id}
-                  checked={(answers[question.id] ?? []).includes(option.id)}
-                  onChange={() => toggleOption(question.id, option.id, question.questionType === "single_choice")}
-                />
-                {option.optionText}
-              </label>
-            );
-          })}
-        </fieldset>
-      ))}
+      {phase === "instructions" && <AttemptInstructions quiz={quiz} status={status} onStart={start} starting={starting} error={error} />}
 
-      {error && (
-        <p role="alert" className="text-sm text-danger">
-          {error}
-        </p>
+      {phase === "questions" && questions.length > 0 && (
+        <>
+          <AttemptQuestionView
+            questions={questions}
+            answers={answers}
+            index={index}
+            onGo={(i) => setIndex(Math.min(Math.max(i, 0), questions.length - 1))}
+            onToggleOption={toggleOption}
+            onToggleFlag={toggleFlag}
+            onReview={goToReview}
+            saveState={autosave.state}
+            onLeave={leave}
+          />
+          {error && <Alert variant="grove-danger">{error}</Alert>}
+          <div className="flex justify-end">
+            <button type="button" onClick={goToReview} className="min-h-10 rounded-grove-control px-2 text-small text-primary-text underline underline-offset-4 [@media(pointer:coarse)]:min-h-11">
+              Go to review
+            </button>
+          </div>
+        </>
       )}
 
-      <button
-        type="submit"
-        disabled={submitMutation.isPending}
-        className={cn(buttonVariants({ variant: "gradient" }), "w-fit")}
-      >
-        {submitMutation.isPending ? "Submitting…" : "Submit quiz"}
-      </button>
-    </form>
+      {phase === "review" && (
+        <>
+          <AttemptReviewPage
+            questions={questions}
+            answers={answers}
+            onGoTo={(i) => {
+              setIndex(i);
+              setPhase("questions");
+            }}
+            onSubmit={submit}
+            submitting={submitting}
+            error={error}
+          />
+        </>
+      )}
+
+      {phase === "result" && result && <AttemptResultPage result={result} />}
+    </div>
   );
 }

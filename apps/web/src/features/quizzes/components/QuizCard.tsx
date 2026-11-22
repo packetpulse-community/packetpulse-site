@@ -11,7 +11,7 @@ export function QuizCard({ quiz }: { quiz: QuizSummary }) {
       <div className="flex items-center gap-3 text-xs text-text-secondary">
         <span>{quiz.category.name}</span>
         <span>·</span>
-        <span>{quiz._count.questions} questions</span>
+        <span>{quiz.questionsPerAttempt ?? quiz._count.questions} questions</span>
         <span>·</span>
         <span>Pass at {quiz.passingScorePct}%</span>
       </div>

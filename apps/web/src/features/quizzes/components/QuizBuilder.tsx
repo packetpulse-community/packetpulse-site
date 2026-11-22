@@ -5,12 +5,13 @@ import { useForm, useFieldArray, type Control, type UseFormRegister } from "reac
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { CreateQuizSchema, type CreateQuizDto } from "@packetpulse/types";
+import { ASSESSMENT_RULES, CreateQuizSchema, type CreateQuizDto } from "@packetpulse/types";
 import { cn } from "@/shared/utils/cn";
 import { Button, buttonVariants } from "@/shared/ui/primitives/Button";
 import { quizzesClientApi } from "../api/quizzes.api";
 import { categoriesClientApi } from "@/features/categories/api/categories.api";
 import { ApiError } from "@/shared/api/http-client";
+import { QuizPolicyFields } from "./QuizPolicyFields";
 
 const inputClass = "rounded-grove-control border border-input bg-background px-3 py-2";
 
@@ -76,9 +77,15 @@ export function QuizBuilder() {
   } = useForm<CreateQuizDto>({
     resolver: zodResolver(CreateQuizSchema),
     defaultValues: {
-      passingScorePct: 70,
-      maxAttempts: 3,
-      retakeGapSeconds: 0,
+      // Document 1 section 10.2 defaults (approved 22 Nov 2026).
+      passingScorePct: ASSESSMENT_RULES.passMarkPct,
+      maxAttempts: ASSESSMENT_RULES.maxAttempts,
+      attemptWindowDays: ASSESSMENT_RULES.attemptWindowDays,
+      retakeGapSeconds: ASSESSMENT_RULES.retakeGapSeconds,
+      validityMonths: ASSESSMENT_RULES.validityMonths,
+      questionsPerAttempt: null,
+      level: "beginner",
+      visibility: "listed",
       isPublished: false,
       questions: [{ questionText: "", questionType: "single_choice", points: 1, options: [{ optionText: "", isCorrect: false }, { optionText: "", isCorrect: false }] }],
     },
@@ -121,76 +128,20 @@ export function QuizBuilder() {
           {errors.description && <p className="text-sm text-danger">{errors.description.message}</p>}
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="flex flex-col gap-1">
-            <label htmlFor="category" className="text-sm font-medium">
-              Category
-            </label>
-            <select id="category" className={inputClass} {...register("categoryId")}>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="flex flex-col gap-1">
-            <label htmlFor="passingScorePct" className="text-sm font-medium">
-              Passing score (%)
-            </label>
-            <input id="passingScorePct" type="number" min={1} max={100} className={inputClass} {...register("passingScorePct")} />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label htmlFor="timeLimitSeconds" className="text-sm font-medium">
-              Time limit (seconds, optional)
-            </label>
-            <input
-              id="timeLimitSeconds"
-              type="number"
-              min={1}
-              className={inputClass}
-              {...register("timeLimitSeconds", { setValueAs: (v) => (v === "" ? undefined : Number(v)) })}
-            />
-          </div>
+        <div className="flex flex-col gap-1 sm:max-w-xs">
+          <label htmlFor="category" className="text-sm font-medium">
+            Category
+          </label>
+          <select id="category" className={inputClass} {...register("categoryId")}>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="flex flex-col gap-1">
-            <label htmlFor="maxAttempts" className="text-sm font-medium">
-              Max attempts per member (blank = unlimited)
-            </label>
-            <input
-              id="maxAttempts"
-              type="number"
-              min={1}
-              className={inputClass}
-              {...register("maxAttempts", { setValueAs: (v) => (v === "" || v == null ? null : Number(v)) })}
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label htmlFor="retakeGapSeconds" className="text-sm font-medium">
-              Wait between attempts (seconds)
-            </label>
-            <input
-              id="retakeGapSeconds"
-              type="number"
-              min={0}
-              className={inputClass}
-              {...register("retakeGapSeconds", { setValueAs: (v) => (v === "" || v == null ? 0 : Number(v)) })}
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label htmlFor="expiresAt" className="text-sm font-medium">
-              Closes at (optional)
-            </label>
-            <input
-              id="expiresAt"
-              type="datetime-local"
-              className={inputClass}
-              {...register("expiresAt", { setValueAs: (v) => (v ? new Date(v) : null) })}
-            />
-          </div>
-        </div>
+        <QuizPolicyFields control={control} register={register} errors={errors} />
 
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" {...register("isPublished")} />
@@ -212,11 +163,17 @@ export function QuizBuilder() {
             <p className="text-sm text-danger">{errors.questions[questionIndex]?.questionText?.message}</p>
           )}
 
-          <div className="flex gap-4">
+          <div className="flex flex-wrap gap-4">
             <select aria-label={`Question ${questionIndex + 1} type`} className={inputClass} {...register(`questions.${questionIndex}.questionType`)}>
               <option value="single_choice">Single choice</option>
               <option value="multi_choice">Multiple choice</option>
             </select>
+            <input
+              placeholder="Topic (optional)"
+              aria-label={`Question ${questionIndex + 1} topic`}
+              className={cn(inputClass, "w-48")}
+              {...register(`questions.${questionIndex}.topic`, { setValueAs: (v) => (v ? v : null) })}
+            />
             <input
               type="number"
               min={1}
@@ -262,6 +219,10 @@ export function QuizBuilder() {
         Add question
       </Button>
 
+      <p className="text-small text-text-secondary">
+        {questionFields.length} questions in the pool. If you set questions per attempt, the pool must be at least twice that number.
+      </p>
+      {errors.questionsPerAttempt && <p className="text-sm text-danger">{errors.questionsPerAttempt.message}</p>}
       {errors.root && <p className="text-sm text-danger">{errors.root.message}</p>}
 
       <button type="submit" disabled={isSubmitting || mutation.isPending} className={cn(buttonVariants({ variant: "gradient" }), "w-fit")}>

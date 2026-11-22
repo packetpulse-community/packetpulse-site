@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { quizzesServerApi } from "@/features/quizzes/api/quizzes.api";
 import { QuizMetaEditForm } from "@/features/quizzes/components/QuizMetaEditForm";
+import { QuizExtraTimePanel } from "@/features/quizzes/components/QuizExtraTimePanel";
 import { HelpCircle } from "lucide-react";
 import { PageHeader } from "@/shared/components/PageHeader";
 
@@ -19,6 +20,8 @@ export default async function EditAdminQuizPage({ params }: { params: Promise<{ 
 
       <QuizMetaEditForm quiz={quiz} />
 
+      <QuizExtraTimePanel quizId={quiz.id} timed={!!quiz.timeLimitSeconds} />
+
       <p className="text-sm text-muted-foreground">Questions (read-only)</p>
 
       {quiz.questions.map((question, qIndex) => (
@@ -26,6 +29,7 @@ export default async function EditAdminQuizPage({ params }: { params: Promise<{ 
           <p className="font-medium">
             {qIndex + 1}. {question.questionText}
           </p>
+          {question.topic && <p className="text-xs text-muted-foreground">Topic: {question.topic}</p>}
           <ul className="flex flex-col gap-1 pl-4 text-sm text-muted-foreground">
             {question.options.map((option) => (
               <li key={option.id}>

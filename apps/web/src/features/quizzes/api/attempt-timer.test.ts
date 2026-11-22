@@ -30,7 +30,7 @@ describe("attempt timer", () => {
   it("explains why a start is blocked", () => {
     expect(describeBlock("limit_reached", null)).toMatch(/all your attempts/);
     expect(describeBlock("quiz_expired", null)).toMatch(/closed/);
-    expect(describeBlock("retake_gap", "2026-01-01T10:00:00.000Z")).toMatch(/retake/);
+    expect(describeBlock("retake_gap", "2026-01-01T10:00:00.000Z")).toMatch(/Next available/);
     expect(describeBlock(null, null)).toBeNull();
   });
 });

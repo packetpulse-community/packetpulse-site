@@ -12,12 +12,14 @@ export default async function QuizDetailPage({ params }: { params: Promise<{ id:
     quizzesServerApi.getForTaking(id, cookieHeader),
     quizzesServerApi.myAttempts(id, cookieHeader),
   ]);
+  // A running attempt is resumed on load, with its saved answers and the time that is left.
+  const initial = mine.status.inProgress ? await quizzesServerApi.getAttempt(id, mine.status.inProgress.id, cookieHeader) : null;
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader icon={HelpCircle} title={quiz.title} description="{quiz.description}" />
+      <PageHeader icon={HelpCircle} title={quiz.title} description={quiz.description} />
 
-      <QuizAttempt quiz={quiz} status={mine.status} />
+      <QuizAttempt quiz={quiz} status={mine.status} initial={initial} />
 
       <AttemptHistory attempts={mine.attempts} />
     </div>

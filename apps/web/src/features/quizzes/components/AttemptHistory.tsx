@@ -17,11 +17,11 @@ export function AttemptHistory({ attempts }: { attempts: QuizAttemptWithCertific
                   ? "In progress"
                   : attempt.status === "expired"
                     ? "Time ran out — not scored"
-                    : `Score: ${attempt.scorePct}%`}
+                    : `Score: ${attempt.scorePct}% · ${attempt.passed ? "Passed" : "Not passed"}`}
               </p>
             </div>
             {attempt.passed !== null && (
-              <Badge variant={attempt.passed ? "success" : "danger"}>{attempt.passed ? "Passed" : "Failed"}</Badge>
+              <Badge variant={attempt.passed ? "success" : "danger"}>{attempt.passed ? "Passed" : "Not passed"}</Badge>
             )}
           </li>
         ))}

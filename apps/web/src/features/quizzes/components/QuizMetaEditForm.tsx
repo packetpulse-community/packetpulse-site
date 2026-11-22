@@ -12,6 +12,7 @@ import { toLocalInputValue } from "../api/attempt-timer";
 import { categoriesClientApi } from "@/features/categories/api/categories.api";
 import { ApiError } from "@/shared/api/http-client";
 import { Button } from "@/shared/ui/primitives/Button";
+import { QuizPolicyFields } from "./QuizPolicyFields";
 
 const inputClass = "w-full rounded-grove-control border border-input bg-background px-3 py-2 text-sm";
 
@@ -26,6 +27,7 @@ export function QuizMetaEditForm({ quiz }: { quiz: QuizForAuthoring }) {
 
   const {
     register,
+    control,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
@@ -38,7 +40,12 @@ export function QuizMetaEditForm({ quiz }: { quiz: QuizForAuthoring }) {
       passingScorePct: quiz.passingScorePct,
       timeLimitSeconds: quiz.timeLimitSeconds ?? undefined,
       maxAttempts: quiz.maxAttempts,
+      attemptWindowDays: quiz.attemptWindowDays,
       retakeGapSeconds: quiz.retakeGapSeconds,
+      validityMonths: quiz.validityMonths,
+      questionsPerAttempt: quiz.questionsPerAttempt,
+      level: quiz.level ?? "beginner",
+      visibility: quiz.visibility,
       // datetime-local needs a local string; setValueAs turns it back into a Date on submit.
       expiresAt: toLocalInputValue(quiz.expiresAt) as unknown as Date,
       isPublished: quiz.isPublished,
@@ -59,80 +66,35 @@ export function QuizMetaEditForm({ quiz }: { quiz: QuizForAuthoring }) {
   return (
     <form onSubmit={handleSubmit((values) => mutation.mutate(values))} className="rounded-grove-card border border-border bg-surface text-text flex flex-col gap-4 p-4">
       <div className="flex flex-col gap-1">
-        <label className="text-sm font-medium">Title</label>
-        <input className={inputClass} {...register("title")} />
+        <label htmlFor="title" className="text-sm font-medium">Title</label>
+        <input id="title" className={inputClass} {...register("title")} />
         {errors.title && <p className="text-sm text-danger">{errors.title.message}</p>}
       </div>
 
       <div className="flex flex-col gap-1">
-        <label className="text-sm font-medium">Description</label>
-        <textarea rows={3} className={inputClass} {...register("description")} />
+        <label htmlFor="description" className="text-sm font-medium">Description</label>
+        <textarea id="description" rows={3} className={inputClass} {...register("description")} />
         {errors.description && <p className="text-sm text-danger">{errors.description.message}</p>}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="flex flex-col gap-1">
-          <label className="text-sm font-medium">Category</label>
-          <select className={inputClass} {...register("categoryId")}>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex flex-col gap-1">
-          <label className="text-sm font-medium">Passing score (%)</label>
-          <input type="number" min={1} max={100} className={inputClass} {...register("passingScorePct")} />
-        </div>
-        <div className="flex flex-col gap-1">
-          <label className="text-sm font-medium">Time limit (seconds)</label>
-          <input
-            type="number"
-            min={1}
-            className={inputClass}
-            {...register("timeLimitSeconds", { setValueAs: (v) => (v === "" ? undefined : Number(v)) })}
-          />
-        </div>
+      <div className="flex flex-col gap-1 sm:max-w-xs">
+        <label htmlFor="categoryId" className="text-sm font-medium">
+          Category
+        </label>
+        <select id="categoryId" className={inputClass} {...register("categoryId")}>
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="flex flex-col gap-1">
-          <label htmlFor="maxAttempts" className="text-sm font-medium">
-            Max attempts per member (blank = unlimited)
-          </label>
-          <input
-            id="maxAttempts"
-            type="number"
-            min={1}
-            className={inputClass}
-            {...register("maxAttempts", { setValueAs: (v) => (v === "" || v == null ? null : Number(v)) })}
-          />
-        </div>
-        <div className="flex flex-col gap-1">
-          <label htmlFor="retakeGapSeconds" className="text-sm font-medium">
-            Wait between attempts (seconds)
-          </label>
-          <input
-            id="retakeGapSeconds"
-            type="number"
-            min={0}
-            className={inputClass}
-            {...register("retakeGapSeconds", { setValueAs: (v) => (v === "" || v == null ? 0 : Number(v)) })}
-          />
-        </div>
-        <div className="flex flex-col gap-1">
-          <label htmlFor="expiresAt" className="text-sm font-medium">
-            Closes at (optional)
-          </label>
-          <input
-            id="expiresAt"
-            type="datetime-local"
-            className={inputClass}
-            {...register("expiresAt", { setValueAs: (v) => (v ? new Date(v) : null) })}
-          />
-        </div>
-      </div>
+      <QuizPolicyFields control={control} register={register} errors={errors} />
+
+      <p className="text-xs text-text-secondary" data-testid="quiz-version">
+        Assessment version {quiz.version}. It goes up when the pass mark, level, category, time limit or questions per attempt change.
+      </p>
 
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" {...register("isPublished")} />

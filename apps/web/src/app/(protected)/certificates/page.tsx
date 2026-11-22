@@ -21,6 +21,11 @@ export default async function CertificatesPage() {
               <p className="font-medium">{cert.quiz.title}</p>
               <p className="text-sm text-text-secondary">
                 {cert.certificateNumber} · issued {new Date(cert.issuedAt).toLocaleDateString()}
+                {cert.expiresAt
+                  ? new Date(cert.expiresAt) <= new Date()
+                    ? ` · expired ${new Date(cert.expiresAt).toLocaleDateString()}`
+                    : ` · valid until ${new Date(cert.expiresAt).toLocaleDateString()}`
+                  : ""}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
