@@ -61,7 +61,7 @@ maintenance mode.
 | `GET /api/recordings/:id` |  | maintenance |  | unapproved recording only for admin |
 | `GET /api/site-status` |  | — | yes |  |
 
-## Signed in, no specific permission — 50 routes
+## Signed in, no specific permission — 53 routes
 
 | Route | Permission | Guards that apply | Maint. | Ownership / state rule in the service |
 |---|---|---|---|---|
@@ -92,6 +92,9 @@ maintenance mode.
 | `GET /api/notifications` |  | JWT, maintenance, approved, email-verified |  | own notifications only |
 | `PUT /api/notifications/:id/read` |  | JWT, maintenance, approved, email-verified |  | own notification only |
 | `GET /api/notifications/unread-count` |  | JWT, maintenance, approved, email-verified |  | own notifications only |
+| `GET /api/quizzes/:id/attempts/:attemptId` |  | JWT, maintenance, approved, email-verified |  | own attempt only: its questions without the answer key, saved answers, deadline, server clock |
+| `GET /api/quizzes/:id/attempts/:attemptId/result` |  | JWT, maintenance, approved, email-verified |  | own attempt only; no correct answers |
+| `PUT /api/quizzes/:id/attempts/:attemptId/answers/:questionId` |  | JWT, maintenance, approved, email-verified |  | own running attempt only; idempotent autosave; refused after the deadline |
 | `POST /api/quizzes/:id/attempts/:attemptId/submit` |  | JWT, maintenance, approved, email-verified |  | own attempt |
 | `GET /api/quizzes/:id/attempts/mine` |  | JWT, maintenance, approved, email-verified |  | own attempts |
 | `GET /api/quizzes/certificates/mine` |  | JWT, maintenance, approved, email-verified |  | own certificates |
@@ -125,7 +128,7 @@ maintenance mode.
 | `POST /api/data-rights/erasure` |  | JWT, maintenance (pending, unverified and deactivated accounts allowed) |  | own account; password re-entry; schedules the erasure after the 30-day grace period and deactivates the account |
 | `DELETE /api/data-rights/erasure` |  | JWT, maintenance (pending, unverified and deactivated accounts allowed) |  | own pending deletion only; reactivates the account; refused once the erasure job has started |
 
-## Permission-gated — 49 routes
+## Permission-gated — 50 routes
 
 | Route | Permission | Guards that apply | Maint. | Ownership / state rule in the service |
 |---|---|---|---|---|
@@ -175,8 +178,9 @@ maintenance mode.
 | `PUT /api/quizzes/:id` | `quizzes:author` | JWT, maintenance, roles, approved, email-verified |  | quiz owner or admin |
 | `POST /api/quizzes/:id/attempts` | `quizzes:attempt` | JWT, maintenance, roles, approved, email-verified |  |  |
 | `GET /api/quizzes/:id/edit` | `quizzes:author` | JWT, maintenance, roles, approved, email-verified |  | quiz owner or admin |
+| `POST /api/quizzes/:id/extra-time` | `quizzes:author` | JWT, maintenance, roles, approved, email-verified |  | Admin only (403 otherwise); a reason is required; audited as `quiz_extra_time_granted` |
 | `GET /api/realtime/presence` | `admin:view-analytics` | JWT, maintenance, roles, approved, email-verified |  |  |
 | `POST /api/recordings` | `recordings:create` | JWT, maintenance, roles, approved, email-verified |  |  |
 | `POST /api/resources` | `resources:create` | JWT, maintenance, roles, approved, email-verified |  |  |
 
-_Total: 102 routes._
+_Total: 106 routes._

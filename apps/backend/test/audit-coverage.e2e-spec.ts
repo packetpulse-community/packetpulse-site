@@ -258,6 +258,11 @@ describe("Audit coverage of privileged routes (e2e)", () => {
       await api("delete", `/api/quizzes/${q.id}`).expect(200);
       return { action: "quiz_deleted", targetId: q.id };
     },
+    "POST /api/quizzes/:id/extra-time": async () => {
+      const q = await prisma.quiz.create({ data: { title: uniq(), description: "d", categoryId, createdById: adminId, timeLimitSeconds: 600 } });
+      await api("post", `/api/quizzes/${q.id}/extra-time`, { userId: ownerId, extraSeconds: 300, reason: "Approved on request for the audit test" }).expect(201);
+      return { action: "quiz_extra_time_granted", targetId: q.id };
+    },
     "DELETE /api/blogs/:id": async () => {
       const b = await makeBlog();
       await api("delete", `/api/blogs/${b.id}`).expect(200);

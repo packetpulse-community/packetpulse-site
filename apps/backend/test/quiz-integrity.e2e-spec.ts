@@ -10,6 +10,8 @@ import { acceptedConsents } from "./helpers/consents";
 
 // TASK-032 / S-7 / S-9 / D-1: attempt cap, retake gap, server-side deadline, quiz expiry,
 // and certificates that outlive the quiz that issued them.
+const HONEST = { honestyAccepted: true };
+
 describe("Quiz integrity (e2e)", () => {
   let app: INestApplication;
   let prisma: PrismaService;
@@ -99,17 +101,17 @@ describe("Quiz integrity (e2e)", () => {
     it("allows exactly maxAttempts attempts, then refuses the next with 409", async () => {
       const quiz = await makeQuiz({ maxAttempts: 2 });
       for (let i = 0; i < 2; i++) {
-        const start = await taker.post(`/api/quizzes/${quiz.id}/attempts`).expect(201);
+        const start = await taker.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST).expect(201);
         await taker.post(`/api/quizzes/${quiz.id}/attempts/${start.body.id}/submit`).send(answersFor(quiz, false)).expect(201);
       }
-      const res = await taker.post(`/api/quizzes/${quiz.id}/attempts`).expect(409);
+      const res = await taker.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST).expect(409);
       expect(res.body.message).toMatch(/all your attempts/);
       expect(await prisma.quizAttempt.count({ where: { quizId: quiz.id } })).toBe(2);
     });
 
     it("reports remaining attempts in the status block", async () => {
       const quiz = await makeQuiz({ maxAttempts: 3 });
-      const start = await taker.post(`/api/quizzes/${quiz.id}/attempts`).expect(201);
+      const start = await taker.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST).expect(201);
       await taker.post(`/api/quizzes/${quiz.id}/attempts/${start.body.id}/submit`).send(answersFor(quiz, false)).expect(201);
       const res = await taker.get(`/api/quizzes/${quiz.id}/attempts/mine`).expect(200);
       expect(res.body.attempts).toHaveLength(1);
@@ -118,14 +120,14 @@ describe("Quiz integrity (e2e)", () => {
 
     it("counts attempts per member, not per quiz", async () => {
       const quiz = await makeQuiz({ maxAttempts: 1 });
-      await taker.post(`/api/quizzes/${quiz.id}/attempts`).expect(201);
-      await other.post(`/api/quizzes/${quiz.id}/attempts`).expect(201);
+      await taker.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST).expect(201);
+      await other.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST).expect(201);
     });
 
     it("lets an unlimited quiz (maxAttempts null) be retaken freely", async () => {
       const quiz = await makeQuiz({ maxAttempts: null });
       for (let i = 0; i < 4; i++) {
-        const start = await taker.post(`/api/quizzes/${quiz.id}/attempts`).expect(201);
+        const start = await taker.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST).expect(201);
         await taker.post(`/api/quizzes/${quiz.id}/attempts/${start.body.id}/submit`).send(answersFor(quiz, false)).expect(201);
       }
       const res = await taker.get(`/api/quizzes/${quiz.id}/attempts/mine`).expect(200);
@@ -134,7 +136,7 @@ describe("Quiz integrity (e2e)", () => {
 
     it("lets parallel starts create only one attempt and never exceed the cap", async () => {
       const quiz = await makeQuiz({ maxAttempts: 1 });
-      const results = await Promise.all([1, 2, 3, 4].map(() => taker.post(`/api/quizzes/${quiz.id}/attempts`)));
+      const results = await Promise.all([1, 2, 3, 4].map(() => taker.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST)));
       expect(results.every((r) => r.status === 201)).toBe(true);
       expect(new Set(results.map((r) => r.body.id)).size).toBe(1);
       expect(await prisma.quizAttempt.count({ where: { quizId: quiz.id } })).toBe(1);
@@ -142,8 +144,8 @@ describe("Quiz integrity (e2e)", () => {
 
     it("resumes a running attempt instead of creating another, with the same deadline", async () => {
       const quiz = await makeQuiz({ maxAttempts: 3, timeLimitSeconds: 600 });
-      const first = await taker.post(`/api/quizzes/${quiz.id}/attempts`).expect(201);
-      const second = await taker.post(`/api/quizzes/${quiz.id}/attempts`).expect(201);
+      const first = await taker.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST).expect(201);
+      const second = await taker.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST).expect(201);
       expect(second.body.id).toBe(first.body.id);
       expect(second.body.deadlineAt).toBe(first.body.deadlineAt);
     });
@@ -152,9 +154,9 @@ describe("Quiz integrity (e2e)", () => {
   describe("retake gap", () => {
     it("refuses a retake inside the gap and reports when it opens", async () => {
       const quiz = await makeQuiz({ retakeGapSeconds: 3600 });
-      const start = await taker.post(`/api/quizzes/${quiz.id}/attempts`).expect(201);
+      const start = await taker.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST).expect(201);
       await taker.post(`/api/quizzes/${quiz.id}/attempts/${start.body.id}/submit`).send(answersFor(quiz, false)).expect(201);
-      const res = await taker.post(`/api/quizzes/${quiz.id}/attempts`).expect(409);
+      const res = await taker.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST).expect(409);
       expect(res.body.message).toMatch(/retake/);
       const status = (await taker.get(`/api/quizzes/${quiz.id}/attempts/mine`).expect(200)).body.status;
       expect(status).toMatchObject({ canStart: false, blockedReason: "retake_gap" });
@@ -163,30 +165,30 @@ describe("Quiz integrity (e2e)", () => {
 
     it("allows the retake once the gap has passed", async () => {
       const quiz = await makeQuiz({ retakeGapSeconds: 3600 });
-      const start = await taker.post(`/api/quizzes/${quiz.id}/attempts`).expect(201);
+      const start = await taker.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST).expect(201);
       await taker.post(`/api/quizzes/${quiz.id}/attempts/${start.body.id}/submit`).send(answersFor(quiz, false)).expect(201);
       await prisma.quizAttempt.update({ where: { id: start.body.id }, data: { submittedAt: new Date(Date.now() - 3601_000) } });
-      await taker.post(`/api/quizzes/${quiz.id}/attempts`).expect(201);
+      await taker.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST).expect(201);
     });
   });
 
   describe("server-side time limit", () => {
     it("stores the deadline at start from the quiz time limit", async () => {
       const quiz = await makeQuiz({ timeLimitSeconds: 600 });
-      const res = await taker.post(`/api/quizzes/${quiz.id}/attempts`).expect(201);
+      const res = await taker.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST).expect(201);
       const span = new Date(res.body.deadlineAt).getTime() - new Date(res.body.startedAt).getTime();
       expect(span).toBe(600_000);
     });
 
     it("has no deadline for an untimed quiz", async () => {
       const quiz = await makeQuiz();
-      const res = await taker.post(`/api/quizzes/${quiz.id}/attempts`).expect(201);
+      const res = await taker.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST).expect(201);
       expect(res.body.deadlineAt).toBeNull();
     });
 
     it("rejects a submission after the deadline, marks it expired and still counts it", async () => {
       const quiz = await makeQuiz({ timeLimitSeconds: 60, maxAttempts: 1 });
-      const start = await taker.post(`/api/quizzes/${quiz.id}/attempts`).expect(201);
+      const start = await taker.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST).expect(201);
       await prisma.quizAttempt.update({
         where: { id: start.body.id },
         data: { deadlineAt: new Date(Date.now() - SUBMIT_GRACE_MS - 1000) },
@@ -198,19 +200,19 @@ describe("Quiz integrity (e2e)", () => {
       expect(row.scorePct).toBeNull();
       expect(await prisma.certificate.count({ where: { quizAttemptId: start.body.id } })).toBe(0);
       // The cap still holds: the expired attempt used the only attempt.
-      await taker.post(`/api/quizzes/${quiz.id}/attempts`).expect(409);
+      await taker.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST).expect(409);
     });
 
     it("accepts a submission inside the grace period after the deadline", async () => {
       const quiz = await makeQuiz({ timeLimitSeconds: 60 });
-      const start = await taker.post(`/api/quizzes/${quiz.id}/attempts`).expect(201);
+      const start = await taker.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST).expect(201);
       await prisma.quizAttempt.update({ where: { id: start.body.id }, data: { deadlineAt: new Date(Date.now() - 1000) } });
       await taker.post(`/api/quizzes/${quiz.id}/attempts/${start.body.id}/submit`).send(answersFor(quiz, false)).expect(201);
     });
 
     it("keeps the deadline fixed when the quiz's time limit is edited mid-attempt", async () => {
       const quiz = await makeQuiz({ timeLimitSeconds: 600 });
-      const start = await taker.post(`/api/quizzes/${quiz.id}/attempts`).expect(201);
+      const start = await taker.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST).expect(201);
       await prisma.quiz.update({ where: { id: quiz.id }, data: { timeLimitSeconds: 5 } });
       const mine = await taker.get(`/api/quizzes/${quiz.id}/attempts/mine`).expect(200);
       expect(mine.body.status.inProgress.deadlineAt).toBe(start.body.deadlineAt);
@@ -218,7 +220,7 @@ describe("Quiz integrity (e2e)", () => {
 
     it("expires an abandoned attempt when the member next looks, and offers a new start", async () => {
       const quiz = await makeQuiz({ timeLimitSeconds: 60, maxAttempts: 2 });
-      const start = await taker.post(`/api/quizzes/${quiz.id}/attempts`).expect(201);
+      const start = await taker.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST).expect(201);
       await prisma.quizAttempt.update({
         where: { id: start.body.id },
         data: { deadlineAt: new Date(Date.now() - SUBMIT_GRACE_MS - 1000) },
@@ -226,13 +228,13 @@ describe("Quiz integrity (e2e)", () => {
       const mine = await taker.get(`/api/quizzes/${quiz.id}/attempts/mine`).expect(200);
       expect(mine.body.attempts[0].status).toBe("expired");
       expect(mine.body.status).toMatchObject({ inProgress: null, attemptsRemaining: 1, canStart: true });
-      const fresh = await taker.post(`/api/quizzes/${quiz.id}/attempts`).expect(201);
+      const fresh = await taker.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST).expect(201);
       expect(fresh.body.id).not.toBe(start.body.id);
     });
 
     it("refuses to submit an attempt that is already expired", async () => {
       const quiz = await makeQuiz({ timeLimitSeconds: 60 });
-      const start = await taker.post(`/api/quizzes/${quiz.id}/attempts`).expect(201);
+      const start = await taker.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST).expect(201);
       await prisma.quizAttempt.update({ where: { id: start.body.id }, data: { status: "expired" } });
       await taker.post(`/api/quizzes/${quiz.id}/attempts/${start.body.id}/submit`).send(answersFor(quiz, true)).expect(409);
     });
@@ -241,7 +243,7 @@ describe("Quiz integrity (e2e)", () => {
   describe("quiz expiry", () => {
     it("refuses new attempts after the quiz has expired", async () => {
       const quiz = await makeQuiz({ expiresAt: new Date(Date.now() - 1000) });
-      const res = await taker.post(`/api/quizzes/${quiz.id}/attempts`).expect(409);
+      const res = await taker.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST).expect(409);
       expect(res.body.message).toMatch(/closed/);
       const status = (await taker.get(`/api/quizzes/${quiz.id}/attempts/mine`).expect(200)).body.status;
       expect(status).toMatchObject({ canStart: false, blockedReason: "quiz_expired" });
@@ -249,12 +251,12 @@ describe("Quiz integrity (e2e)", () => {
 
     it("accepts attempts before the expiry moment", async () => {
       const quiz = await makeQuiz({ expiresAt: new Date(Date.now() + 3600_000) });
-      await taker.post(`/api/quizzes/${quiz.id}/attempts`).expect(201);
+      await taker.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST).expect(201);
     });
 
     it("lets an attempt that began before expiry still be submitted", async () => {
       const quiz = await makeQuiz({ expiresAt: new Date(Date.now() + 3600_000) });
-      const start = await taker.post(`/api/quizzes/${quiz.id}/attempts`).expect(201);
+      const start = await taker.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST).expect(201);
       await prisma.quiz.update({ where: { id: quiz.id }, data: { expiresAt: new Date(Date.now() - 1000) } });
       await taker.post(`/api/quizzes/${quiz.id}/attempts/${start.body.id}/submit`).send(answersFor(quiz, false)).expect(201);
     });
@@ -271,7 +273,7 @@ describe("Quiz integrity (e2e)", () => {
   describe("certificate retention (S-9, D-1)", () => {
     it("archives instead of deleting a quiz that has issued a certificate, keeping the verifier working", async () => {
       const quiz = await makeQuiz();
-      const start = await taker.post(`/api/quizzes/${quiz.id}/attempts`).expect(201);
+      const start = await taker.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST).expect(201);
       const submit = await taker.post(`/api/quizzes/${quiz.id}/attempts/${start.body.id}/submit`).send(answersFor(quiz, true)).expect(201);
       const number = submit.body.certificate.certificateNumber as string;
 
@@ -286,7 +288,7 @@ describe("Quiz integrity (e2e)", () => {
       expect(await prisma.certificate.count({ where: { quizId: quiz.id } })).toBe(1);
       await request(app.getHttpServer()).get(`/api/quizzes/certificates/verify/${number}`).expect(200);
       await request(app.getHttpServer()).get(`/api/quizzes/${quiz.id}`).expect(404);
-      await taker.post(`/api/quizzes/${quiz.id}/attempts`).expect(404);
+      await taker.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST).expect(404);
     });
 
     it("hard-deletes a quiz with no certificates", async () => {
@@ -297,7 +299,7 @@ describe("Quiz integrity (e2e)", () => {
 
     it("is enforced by the database too: a raw delete of a quiz with a certificate fails", async () => {
       const quiz = await makeQuiz();
-      const start = await taker.post(`/api/quizzes/${quiz.id}/attempts`).expect(201);
+      const start = await taker.post(`/api/quizzes/${quiz.id}/attempts`).send(HONEST).expect(201);
       await taker.post(`/api/quizzes/${quiz.id}/attempts/${start.body.id}/submit`).send(answersFor(quiz, true)).expect(201);
       await expect(prisma.quiz.delete({ where: { id: quiz.id } })).rejects.toBeDefined();
       expect(await prisma.certificate.count({ where: { quizId: quiz.id } })).toBe(1);

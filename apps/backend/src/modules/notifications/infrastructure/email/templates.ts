@@ -31,7 +31,7 @@ const EVENT_SUBJECTS: Record<string, string> = {
   interview: "An update on your interview",
   offer: "An update on your offer",
   assessment_result: "Your assessment result is ready",
-  badge_expiry: "A PacketPulse badge is about to expire",
+  badge_expiry: "A PacketPulse certificate is about to expire",
   billing: "A PacketPulse billing notice",
   data_export_ready: "Your PacketPulse data export is ready",
   account_deletion: "An update on your PacketPulse account deletion",

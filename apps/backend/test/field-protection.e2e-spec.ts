@@ -289,10 +289,10 @@ describe("Field-level protection (e2e)", () => {
   });
 
   describe("public responses expose only what the page needs", () => {
-    it("certificate verification returns holder name, quiz title, number and issue date only", async () => {
+    it("certificate verification returns holder name, quiz title, number, issue date and validity only", async () => {
       const res = await call("/api/quizzes/certificates/verify/:certificateNumber");
       expect(res.status).toBe(200);
-      expect(Object.keys(res.body).sort()).toEqual(["certificateNumber", "issuedAt", "quiz", "user"]);
+      expect(Object.keys(res.body).sort()).toEqual(["certificateNumber", "expired", "expiresAt", "issuedAt", "quiz", "user"]);
       expect(Object.keys(res.body.quiz)).toEqual(["title"]);
       expect(Object.keys(res.body.user).sort()).toEqual(["firstName", "lastName"]);
     });

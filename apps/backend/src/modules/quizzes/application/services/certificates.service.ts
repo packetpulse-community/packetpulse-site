@@ -21,6 +21,7 @@ export class CertificatesService {
       select: {
         certificateNumber: true,
         issuedAt: true,
+        expiresAt: true,
         revokedAt: true,
         quiz: { select: { title: true } },
         user: { select: { firstName: true, lastName: true } },
@@ -28,6 +29,7 @@ export class CertificatesService {
     });
     if (!certificate || certificate.revokedAt) throw new NotFoundException("Certificate not found");
     const { revokedAt: _revokedAt, ...visible } = certificate;
-    return visible;
+    // A certificate past its validity still verifies (it was issued) but says it has expired.
+    return { ...visible, expired: !!visible.expiresAt && visible.expiresAt <= new Date() };
   }
 }
