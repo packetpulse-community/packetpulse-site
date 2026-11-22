@@ -152,11 +152,11 @@ export const NOTIFICATION_EVENTS: readonly NotificationEventMeta[] = [
   },
   {
     type: "badge_expiry",
-    label: "Badge expiry reminders",
-    description: "Reminders 60 and 14 days before a badge expires.",
+    label: "Certificate and badge expiry reminders",
+    description: "A reminder 60 days before an assessment certificate or a badge expires.",
     channels: { in_app: IN_APP, email: email(true), whatsapp: NO },
     critical: false,
-    emitted: false,
+    emitted: true,
   },
   {
     type: "billing",
