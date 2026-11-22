@@ -80,4 +80,19 @@ BEGIN
   EXCEPTION WHEN restrict_violation THEN NULL; END;
 END $$;
 
+-- R1: existing members get a PROPOSED Fresher/Experienced choice from their 1.x level, never confirmed,
+-- and nobody is changed otherwise (no required detail was filled in or blocked).
+DO $$
+DECLARE n integer;
+BEGIN
+  SELECT count(*) INTO n FROM users WHERE id = 'fx-user-a' AND candidate_type = 'fresher' AND candidate_type_confirmed_at IS NULL;
+  IF n <> 1 THEN RAISE EXCEPTION 'student was not proposed as fresher'; END IF;
+  SELECT count(*) INTO n FROM users WHERE id = 'fx-user-b' AND candidate_type = 'experienced' AND candidate_type_confirmed_at IS NULL;
+  IF n <> 1 THEN RAISE EXCEPTION 'senior was not proposed as experienced'; END IF;
+  SELECT count(*) INTO n FROM users WHERE id = 'fx-user-admin' AND candidate_type IS NULL;
+  IF n <> 1 THEN RAISE EXCEPTION 'a member with no 1.x level got a proposal'; END IF;
+  SELECT count(*) INTO n FROM users WHERE candidate_type_confirmed_at IS NOT NULL OR years_of_experience IS NOT NULL OR domain IS NOT NULL OR current_ctc IS NOT NULL;
+  IF n <> 0 THEN RAISE EXCEPTION 'the migration filled in a detail for a member'; END IF;
+END $$;
+
 SELECT 'post-checks passed' AS result;

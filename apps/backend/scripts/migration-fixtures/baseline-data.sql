@@ -16,6 +16,11 @@ INSERT INTO users (id, first_name, last_name, email, password_hash, is_approved,
   ('fx-user-a',     'Alice','Member', 'fx-a@example.invalid',      'x', true,  true,  now(), now()),
   ('fx-user-b',     'Bob',  'Member', 'fx-b@example.invalid',      NULL, false, false, now(), now());  -- NULL hash: social-login style row
 
+-- 1.x experience levels (R1 migration maps them to a PROPOSED Fresher/Experienced choice).
+UPDATE users SET professional_experience = 'student' WHERE id = 'fx-user-a';
+UPDATE users SET professional_experience = 'senior' WHERE id = 'fx-user-b';
+UPDATE users SET professional_experience = 'mid' WHERE id = 'fx-user-mod';
+
 INSERT INTO user_roles (user_id, role_id) VALUES
   ('fx-user-admin', 'fx-role-admin'), ('fx-user-admin', 'fx-role-member'),
   ('fx-user-mod',   'fx-role-admin'),

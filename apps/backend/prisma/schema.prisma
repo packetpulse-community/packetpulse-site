@@ -28,6 +28,12 @@ enum ProfessionalExperience {
   lead
 }
 
+// PRD-002: the member chooses Fresher or Experienced; this decides which fields are required.
+enum CandidateType {
+  fresher
+  experienced
+}
+
 model User {
   id                     String    @id @default(uuid())
   firstName              String    @map("first_name")
@@ -61,6 +67,23 @@ model User {
   targetRole            String?   @map("target_role")
   careerGoals           String?   @map("career_goals")
   onboardingCompletedAt DateTime? @map("onboarding_completed_at")
+
+  // PRD-002, PRD-003, DEC-018, PRD-009 (R1). candidateType is the Fresher or Experienced choice.
+  // candidateTypeConfirmedAt is NULL while the value is only PROPOSED (the migration proposed one
+  // for each existing member from their 1.x level: student -> fresher, others -> experienced); the
+  // member confirms it once. yearsOfExperience is whole years (0 = under a year). domain is a key
+  // from DOMAIN_OPTIONS; domainOther holds the member's own words when the key is "other".
+  // currentCtc is whole rupees per year and noticePeriodDays whole days; both are compensation
+  // under the field policy (private by default, shared only under DEC-015). LinkedIn is kept in
+  // user_social_links.linkedin. All are nullable, so the migration changes nothing for anyone.
+  candidateType            CandidateType? @map("candidate_type")
+  candidateTypeConfirmedAt DateTime?      @map("candidate_type_confirmed_at")
+  yearsOfExperience        Int?           @map("years_of_experience")
+  domain                   String?
+  domainOther              String?        @map("domain_other")
+  currentCompany           String?        @map("current_company")
+  currentCtc               Int?           @map("current_ctc")
+  noticePeriodDays         Int?           @map("notice_period_days")
 
   // TASK-046 (SCR-038, S-5, D-2). deactivatedAt is set while an erasure request is waiting out its
   // grace period: the account cannot be used except to look at or cancel the request. erasedAt marks
