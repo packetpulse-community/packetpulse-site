@@ -82,7 +82,7 @@ export function DeleteUserDialog({ user, onClose }: DeleteUserDialogProps) {
           onBlur={() => setTouched(true)}
           aria-invalid={showError}
           aria-describedby="delete-user-reason-error"
-          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+          className="w-full rounded-grove-control border border-input bg-background px-3 py-2 text-sm"
         />
         <p id="delete-user-reason-error" role={showError ? "alert" : undefined} className="min-h-4 text-sm text-destructive">
           {showError ? `Enter at least ${AUDIT_REASON_MIN_LENGTH} characters explaining why.` : ""}

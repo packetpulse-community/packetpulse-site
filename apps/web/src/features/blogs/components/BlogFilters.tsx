@@ -49,13 +49,13 @@ export function BlogFilters({ availableTags = [] }: { availableTags?: string[] }
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search posts…"
           aria-label="Search posts"
-          className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm"
+          className="flex-1 rounded-grove-control border border-input bg-background px-3 py-2 text-sm"
         />
         <select
           aria-label="Filter by category"
           value={categoryId}
           onChange={(e) => handleCategoryChange(e.target.value)}
-          className="rounded-md border border-input bg-background px-3 py-2 text-sm"
+          className="rounded-grove-control border border-input bg-background px-3 py-2 text-sm"
         >
           <option value="">All categories</option>
           {categories.map((c) => (

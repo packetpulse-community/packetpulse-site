@@ -42,7 +42,7 @@ export function CommentSection({ postId, initialComments }: { postId: string; in
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="Add a comment…"
-            className="flex-1 rounded-md border border-input bg-background px-3 py-2"
+            className="flex-1 rounded-grove-control border border-input bg-background px-3 py-2"
           />
           <button type="submit" disabled={mutation.isPending} className={cn(buttonVariants({ variant: "gradient" }))}>
             Post

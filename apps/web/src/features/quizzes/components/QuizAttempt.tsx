@@ -43,7 +43,7 @@ function TimerBadge({ deadlineAt, offsetMs, onExpire }: { deadlineAt: string; of
       role="timer"
       aria-label={`Time remaining ${formatClock(remaining)}`}
       className={cn(
-        "rounded-md px-2 py-1 text-sm font-medium tabular-nums",
+        "rounded-grove-control px-2 py-1 text-sm font-medium tabular-nums",
         low ? "bg-danger-soft text-danger" : "text-text-secondary",
       )}
     >

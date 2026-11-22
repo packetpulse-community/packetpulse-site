@@ -18,7 +18,7 @@ import { Button } from "@/shared/ui/primitives/Button";
 import { Badge } from "@/shared/ui/primitives/Badge";
 import { ApiError } from "@/shared/api/http-client";
 
-const inputClass = "w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
+const inputClass = "w-full rounded-grove-control border border-input bg-background px-3 py-2 text-sm";
 
 const VISIBILITY_LABEL: Record<SkillVisibility, string> = {
   public: "Public",
@@ -100,7 +100,7 @@ export function SkillPicker({ taxonomy, initial, onSaved }: Props) {
     return (
       <li key={skill.id}>
         <label
-          className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-accent"
+          className="flex cursor-pointer items-center gap-2 rounded-grove-tag px-2 py-1.5 text-sm hover:bg-accent"
           style={{ paddingLeft: `${depth * 1.25 + 0.5}rem` }}
         >
           <input
@@ -136,7 +136,7 @@ export function SkillPicker({ taxonomy, initial, onSaved }: Props) {
         />
       </div>
 
-      <div className="max-h-80 overflow-y-auto rounded-md border border-border p-2">
+      <div className="max-h-80 overflow-y-auto rounded-grove-card border border-border p-2">
         {visible.length > 0 ? (
           <ul>{visible.map((n) => renderNode(n, 0))}</ul>
         ) : (
@@ -155,7 +155,7 @@ export function SkillPicker({ taxonomy, initial, onSaved }: Props) {
         ) : (
           <ul className="flex flex-col gap-2">
             {[...selected].map(([id, visibility]) => (
-              <li key={id} className="flex flex-wrap items-center gap-2 rounded-md border border-border px-3 py-2 text-sm">
+              <li key={id} className="flex flex-wrap items-center gap-2 rounded-grove-card border border-border px-3 py-2 text-sm">
                 <span className="font-medium">{byId.get(id)?.name ?? "Unknown skill"}</span>
                 <Badge variant="outline" size="sm">
                   Self declared
@@ -166,7 +166,7 @@ export function SkillPicker({ taxonomy, initial, onSaved }: Props) {
                   </label>
                   <select
                     id={`vis-${id}`}
-                    className="rounded-md border border-input bg-background px-2 py-1 text-xs"
+                    className="rounded-grove-control border border-input bg-background px-2 py-1 text-xs"
                     value={visibility}
                     onChange={(e) => setVisibility(id, e.target.value as SkillVisibility)}
                   >

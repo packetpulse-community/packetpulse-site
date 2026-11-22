@@ -19,12 +19,12 @@ export function AdminSearchBar({ basePath, placeholder = "Search…" }: { basePa
   }, [debouncedSearch]);
 
   return (
-    <div className="border border-border bg-surface flex flex-col gap-3 rounded-lg p-4">
+    <div className="border border-border bg-surface flex flex-col gap-3 rounded-grove-card p-4">
       <input
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         placeholder={placeholder}
-        className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm"
+        className="flex-1 rounded-grove-control border border-input bg-background px-3 py-2 text-sm"
       />
     </div>
   );

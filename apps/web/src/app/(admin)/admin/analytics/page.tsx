@@ -19,7 +19,7 @@ export default async function AdminAnalyticsPage() {
         </CardHeader>
         <CardContent className="flex flex-wrap gap-3">
           {analytics.roleDistribution.map((r) => (
-            <div key={r.role} className="rounded-lg border border-border bg-background px-4 py-3">
+            <div key={r.role} className="rounded-grove-card border border-border bg-background px-4 py-3">
               <p className="text-xl font-semibold">{r.count}</p>
               <Badge variant="secondary" className="mt-1">
                 {r.role}

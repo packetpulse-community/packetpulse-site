@@ -222,7 +222,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
               <TableRow key={`skeleton-${i}`}>
                 {columns.map((column) => (
                   <TableCell key={column.field}>
-                    <div className="h-4 animate-pulse rounded bg-muted" />
+                    <div className="h-4 animate-pulse rounded-grove-tag bg-muted" />
                   </TableCell>
                 ))}
               </TableRow>
@@ -276,7 +276,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
                 aria-label={`Page ${p}`}
                 aria-current={p === page ? "page" : undefined}
                 className={cn(
-                  "rounded-md border px-3 py-1 text-sm",
+                  "rounded-grove-card border px-3 py-1 text-sm",
                   p === page
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-input bg-background text-foreground hover:bg-accent",

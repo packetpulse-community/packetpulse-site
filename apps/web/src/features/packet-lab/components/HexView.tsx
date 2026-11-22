@@ -37,7 +37,7 @@ export function HexView({ bytes, dissection, highlight, onHighlight }: Props) {
   const inRange = (o: number) => !!highlight && o >= highlight.offset && o < highlight.offset + highlight.length;
 
   return (
-    <div className="overflow-x-auto rounded-md border border-border bg-surface-subtle p-2 font-mono text-xs" role="region" aria-label="Raw bytes in hexadecimal and ASCII">
+    <div className="overflow-x-auto rounded-grove-card border border-border bg-surface-subtle p-2 font-mono text-xs" role="region" aria-label="Raw bytes in hexadecimal and ASCII">
       <p className="sr-only">
         {bytes.length} bytes. {highlight ? `Selected bytes ${highlight.offset} to ${highlight.offset + highlight.length - 1}.` : "Select a field in the Fields tab or a byte here to highlight it."}
       </p>
@@ -45,7 +45,7 @@ export function HexView({ bytes, dissection, highlight, onHighlight }: Props) {
         {dissection.layers.map((l, i) => (
           <li
             key={`${l.id}-${i}`}
-            className="rounded border px-1.5 py-0.5 text-[11px] font-semibold text-text"
+            className="rounded-grove-tag border px-1.5 py-0.5 text-[11px] font-semibold text-text"
             style={{ backgroundColor: layerSoft(l.id), borderColor: layerColor(l.id) }}
           >
             {l.name} · bytes {l.offset}–{l.offset + l.length - 1}
@@ -70,7 +70,7 @@ export function HexView({ bytes, dissection, highlight, onHighlight }: Props) {
                       aria-label={`byte ${o}: ${hex2(b)}`}
                       onClick={() => onHighlight(fieldAt(o))}
                       className={cn(
-                        "w-5 rounded-sm border-b-2 border-transparent text-center text-text hover:bg-surface",
+                        "w-5 rounded-grove-tag border-b-2 border-transparent text-center text-text hover:bg-surface",
                         i === 7 && "mr-2",
                         inRange(o) && "bg-accent text-accent-foreground hover:bg-accent",
                       )}

@@ -12,7 +12,7 @@ import { quizzesClientApi } from "../api/quizzes.api";
 import { categoriesClientApi } from "@/features/categories/api/categories.api";
 import { ApiError } from "@/shared/api/http-client";
 
-const inputClass = "rounded-md border border-input bg-background px-3 py-2";
+const inputClass = "rounded-grove-control border border-input bg-background px-3 py-2";
 
 function errorMessage(err: unknown, fallback: string) {
   return err instanceof ApiError ? ((err.body as { message?: string })?.message ?? fallback) : fallback;

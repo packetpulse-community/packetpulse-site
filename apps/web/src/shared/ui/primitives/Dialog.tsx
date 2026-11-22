@@ -171,7 +171,7 @@ export function Dialog({ open, onClose, title, description, children, className,
             type="button"
             onClick={() => closeRef.current()}
             aria-label={`Close dialog: ${title}`}
-            className="rounded-md p-2 text-muted-foreground hover:bg-surface-subtle hover:text-text focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+            className="rounded-grove-control p-2 text-muted-foreground hover:bg-surface-subtle hover:text-text focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
           >
             <X aria-hidden="true" className="h-4 w-4" />
           </button>

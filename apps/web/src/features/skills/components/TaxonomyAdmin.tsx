@@ -15,7 +15,7 @@ import { Dialog } from "@/shared/ui/primitives/Dialog";
 import { EmptyState } from "@/shared/ui/primitives/EmptyState";
 import { ApiError } from "@/shared/api/http-client";
 
-const inputClass = "w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
+const inputClass = "w-full rounded-grove-control border border-input bg-background px-3 py-2 text-sm";
 
 function message(err: unknown, fallback: string) {
   return err instanceof ApiError ? ((err.body as { message?: string })?.message ?? fallback) : fallback;
@@ -72,7 +72,7 @@ export function TaxonomyAdmin({ taxonomy, suggestions }: { taxonomy: AdminTaxono
               <button
                 type="button"
                 aria-label={`Remove alias ${a.alias}`}
-                className="rounded hover:text-destructive"
+                className="rounded-grove-tag hover:text-destructive"
                 onClick={() => removeAlias.mutate({ id: skill.id, aliasId: a.id })}
               >
                 <X aria-hidden="true" className="h-3 w-3" />

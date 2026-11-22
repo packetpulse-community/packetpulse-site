@@ -31,7 +31,7 @@ export function DesignSystemView() {
     <div ref={wrapperRef} className="min-h-screen bg-background font-grove-sans text-text">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-foreground"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-grove-control focus:bg-background focus:px-3 focus:py-2 focus:text-foreground"
       >
         Skip to content
       </a>

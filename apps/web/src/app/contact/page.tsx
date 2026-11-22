@@ -28,7 +28,7 @@ export default function ContactPage() {
         </Reveal>
 
         <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-3">
-          <Reveal className="rounded-xl border border-border bg-surface p-8 lg:col-span-1">
+          <Reveal className="rounded-grove-card border border-border bg-surface p-8 lg:col-span-1">
             <h2 className="mb-6 text-2xl font-bold text-primary-text">Get In Touch</h2>
             <p className="mb-8 text-text-secondary">
               We're here to help and answer any questions you might have about PacketPulse. We look forward to
@@ -38,7 +38,7 @@ export default function ContactPage() {
             <div className="flex flex-col gap-6">
               {CONTACT_DETAILS.map((detail) => (
                 <div key={detail.label} className="flex items-start gap-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-grove-control bg-primary">
                     <detail.icon className="h-5 w-5 text-primary-foreground" />
                   </div>
                   <div>
@@ -56,7 +56,7 @@ export default function ContactPage() {
             </div>
           </Reveal>
 
-          <Reveal delayMs={150} className="rounded-xl border border-border bg-surface p-8 lg:col-span-2">
+          <Reveal delayMs={150} className="rounded-grove-card border border-border bg-surface p-8 lg:col-span-2">
             <h2 className="mb-6 text-2xl font-bold text-primary-text">Send Us a Message</h2>
             <ContactForm />
           </Reveal>

@@ -52,7 +52,7 @@ export function AppSidebar() {
         </div>
         <button
           onClick={handleLogout}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-surface-subtle hover:text-text"
+          className="flex w-full items-center gap-3 rounded-grove-control px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-surface-subtle hover:text-text"
         >
           <LogOut className="h-5 w-5" />
           Log out

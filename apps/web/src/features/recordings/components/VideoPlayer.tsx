@@ -39,12 +39,12 @@ export function VideoPlayer({ src, poster }: { src: string; poster?: string }) {
   }
 
   return (
-    <div className="border border-border bg-surface flex flex-col gap-3 rounded-lg p-3">
+    <div className="border border-border bg-surface flex flex-col gap-3 rounded-grove-card p-3">
       <video
         ref={videoRef}
         src={src}
         poster={poster}
-        className="w-full rounded-md"
+        className="w-full rounded-grove-control"
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
       >
@@ -77,7 +77,7 @@ export function VideoPlayer({ src, poster }: { src: string; poster?: string }) {
           <select
             value={rate}
             onChange={(e) => handleRateChange(Number(e.target.value))}
-            className="rounded-md border border-input bg-background px-2 py-1 text-sm"
+            className="rounded-grove-control border border-input bg-background px-2 py-1 text-sm"
           >
             {PLAYBACK_RATES.map((r) => (
               <option key={r} value={r}>

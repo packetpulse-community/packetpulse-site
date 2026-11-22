@@ -13,7 +13,7 @@ import { categoriesClientApi } from "@/features/categories/api/categories.api";
 import { ApiError } from "@/shared/api/http-client";
 import { Button } from "@/shared/ui/primitives/Button";
 
-const inputClass = "w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
+const inputClass = "w-full rounded-grove-control border border-input bg-background px-3 py-2 text-sm";
 
 type QuizMetaFormValues = z.infer<typeof UpdateQuizSchema>;
 

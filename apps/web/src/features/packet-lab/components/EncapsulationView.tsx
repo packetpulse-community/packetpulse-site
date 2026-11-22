@@ -22,7 +22,7 @@ function Nest({ layers, total }: { layers: Layer[]; total: number }) {
   const [outer, ...inner] = layers;
   if (!outer) return null;
   return (
-    <div className="rounded-md border-2 p-2 transition-all" style={{ borderColor: layerColor(outer.id), backgroundColor: layerSoft(outer.id) }}>
+    <div className="rounded-grove-card border-2 p-2 transition-all" style={{ borderColor: layerColor(outer.id), backgroundColor: layerSoft(outer.id) }}>
       <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2 text-xs">
         <span className="font-semibold text-text">{outer.name}</span>
         <span className="font-mono text-text-secondary">
@@ -79,18 +79,18 @@ export function EncapsulationView({ dissection }: { dissection: Dissection | nul
               if (reduced) setStep(1);
             }
           }}
-          className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="inline-flex items-center gap-1.5 rounded-grove-control bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           {auto ? <Square className="h-4 w-4" /> : <Play className="h-4 w-4" />}
           {auto ? "Stop" : reduced ? "Start building" : "Build it step by step"}
         </button>
-        <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0} className="rounded-md border border-control px-3 py-1.5 text-sm hover:bg-surface-subtle disabled:opacity-40">
+        <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0} className="rounded-grove-control border border-control px-3 py-1.5 text-sm hover:bg-surface-subtle disabled:opacity-40">
           Previous
         </button>
-        <button type="button" onClick={() => setStep((s) => Math.min(max, s + 1))} disabled={step >= max} className="rounded-md border border-control px-3 py-1.5 text-sm hover:bg-surface-subtle disabled:opacity-40">
+        <button type="button" onClick={() => setStep((s) => Math.min(max, s + 1))} disabled={step >= max} className="rounded-grove-control border border-control px-3 py-1.5 text-sm hover:bg-surface-subtle disabled:opacity-40">
           Next layer
         </button>
-        <button type="button" onClick={() => { setStep(max); setAuto(false); }} className="inline-flex items-center gap-1 rounded-md border border-control px-3 py-1.5 text-sm hover:bg-surface-subtle" aria-label="Show the finished frame">
+        <button type="button" onClick={() => { setStep(max); setAuto(false); }} className="inline-flex items-center gap-1 rounded-grove-control border border-control px-3 py-1.5 text-sm hover:bg-surface-subtle" aria-label="Show the finished frame">
           <RotateCcw className="h-4 w-4" /> Finished
         </button>
         <span className="text-xs text-text-secondary" aria-live="polite">
@@ -98,7 +98,7 @@ export function EncapsulationView({ dissection }: { dissection: Dissection | nul
         </span>
       </div>
 
-      <div className="rounded-lg border border-border bg-surface p-3">
+      <div className="rounded-grove-card border border-border bg-surface p-3">
         <p className="mb-2 text-xs uppercase tracking-wide text-text-secondary">Sender: each layer wraps the one above it (encapsulation). The receiver peels them off in the opposite order.</p>
         {step === 0 ? (
           <p className="text-sm text-text-secondary">Nothing built yet. The application has a message to send.</p>
@@ -106,7 +106,7 @@ export function EncapsulationView({ dissection }: { dissection: Dissection | nul
           <Nest layers={built} total={sample} />
         )}
         {wire && (
-          <div className="mt-3 rounded-md border-2 border-dashed border-control p-2 text-xs text-text-secondary">
+          <div className="mt-3 rounded-grove-control border-2 border-dashed border-control p-2 text-xs text-text-secondary">
             <span className="font-semibold text-text">Physical layer (OSI 1):</span> the finished frame is {sample} bytes, which is {sample * 8} bits, sent as electrical or optical signals. The bits start with the Ethernet header, then the layers above it.
           </div>
         )}

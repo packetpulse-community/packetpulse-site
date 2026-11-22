@@ -5,7 +5,7 @@ import { cn } from "@/shared/utils/cn";
 // The shimmer lives in shared/styles/motion.css and is removed under
 // prefers-reduced-motion, leaving a static block.
 export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div aria-hidden="true" className={cn("skeleton rounded-md", className)} {...props} />;
+  return <div aria-hidden="true" className={cn("skeleton rounded-grove-control", className)} {...props} />;
 }
 
 // Announces a loading screen to screen readers with a hidden label (Design

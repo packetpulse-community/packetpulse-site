@@ -36,7 +36,7 @@ export function RegistrationConsents({ policies, ticks, onToggle, error, errorId
                 onChange={(e) => onToggle(p.purpose, e.target.checked)}
                 aria-required="true"
                 aria-invalid={error && !ticks[p.purpose] ? true : undefined}
-                className="mt-0.5 h-4 w-4 shrink-0 rounded border-input accent-primary"
+                className="mt-0.5 h-4 w-4 shrink-0 rounded-grove-tag border-input accent-primary"
               />
               <label htmlFor={id} className="flex flex-col gap-0.5">
                 <span>
@@ -74,7 +74,7 @@ export function RegistrationConsents({ policies, ticks, onToggle, error, errorId
                   type="checkbox"
                   checked={!!ticks[p.purpose]}
                   onChange={(e) => onToggle(p.purpose, e.target.checked)}
-                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-input accent-primary"
+                  className="mt-0.5 h-4 w-4 shrink-0 rounded-grove-tag border-input accent-primary"
                 />
                 <label htmlFor={id} className="flex flex-col gap-0.5">
                   <span className="font-medium text-foreground">{p.label}</span>

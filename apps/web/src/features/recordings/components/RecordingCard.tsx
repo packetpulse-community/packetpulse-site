@@ -22,7 +22,7 @@ export function RecordingCard({ recording }: { recording: RecordingSummary }) {
             <PlayCircle className="h-10 w-10 text-primary-text" />
           </div>
         )}
-        <span className="absolute bottom-2 right-2 rounded bg-surface/90 px-1.5 py-0.5 text-xs text-text">
+        <span className="absolute bottom-2 right-2 rounded-grove-tag bg-surface/90 px-1.5 py-0.5 text-xs text-text">
           {formatDuration(recording.durationSeconds)}
         </span>
       </div>

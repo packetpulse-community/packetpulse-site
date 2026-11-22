@@ -35,7 +35,7 @@ export function PacketTable({ trace, rows, dissected, selectedFrame, followLates
 
   return (
     <div
-      className="max-h-72 overflow-auto rounded-md border border-border"
+      className="max-h-72 overflow-auto rounded-grove-card border border-border"
       role="region"
       aria-label="Packet list"
       tabIndex={0}
@@ -98,14 +98,14 @@ export function PacketTable({ trace, rows, dissected, selectedFrame, followLates
                 <td className="whitespace-nowrap px-2 py-1">{d?.src}</td>
                 <td className="whitespace-nowrap px-2 py-1">{d?.dst}</td>
                 <td className="px-2 py-1">
-                  <span className="rounded px-1.5 py-0.5 font-semibold" style={{ color, backgroundColor: protocolSoft(d?.protocol ?? ""), border: `1px solid ${color}` }}>
+                  <span className="rounded-grove-tag px-1.5 py-0.5 font-semibold" style={{ color, backgroundColor: protocolSoft(d?.protocol ?? ""), border: `1px solid ${color}` }}>
                     {d?.protocol}
                   </span>
                 </td>
                 <td className="px-2 py-1 text-text-secondary">{r.frame.bytes.length}</td>
                 <td className="px-2 py-1">
                   {d?.info}
-                  {r.frame.dropped && <span className="ml-2 rounded bg-danger-soft px-1 text-danger">lost: {r.frame.dropped}</span>}
+                  {r.frame.dropped && <span className="ml-2 rounded-grove-tag bg-danger-soft px-1 text-danger">lost: {r.frame.dropped}</span>}
                 </td>
               </tr>
             );

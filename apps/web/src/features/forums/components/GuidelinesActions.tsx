@@ -80,15 +80,15 @@ export function GuidelinesActions({ status }: { status: ForumGuidelinesStatus | 
         </Button>
       )}
       {canEdit && editing && (
-        <form onSubmit={publish} noValidate className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3">
+        <form onSubmit={publish} noValidate className="flex flex-col gap-2 rounded-grove-card border border-border bg-surface p-3">
           <label htmlFor="guidelines-body" className="text-sm font-medium">
             New text (one rule per line)
           </label>
-          <textarea id="guidelines-body" rows={10} value={body} onChange={(e) => setBody(e.target.value)} className="rounded-md border border-input bg-background px-3 py-2" />
+          <textarea id="guidelines-body" rows={10} value={body} onChange={(e) => setBody(e.target.value)} className="rounded-grove-control border border-input bg-background px-3 py-2" />
           <label htmlFor="guidelines-reason" className="text-sm font-medium">
             Reason for the change (recorded in the audit log)
           </label>
-          <input id="guidelines-reason" value={reason} onChange={(e) => setReason(e.target.value)} className="rounded-md border border-input bg-background px-3 py-2" />
+          <input id="guidelines-reason" value={reason} onChange={(e) => setReason(e.target.value)} className="rounded-grove-control border border-input bg-background px-3 py-2" />
           {editError && (
             <p role="alert" className="text-sm text-danger">
               ⚠ {editError}

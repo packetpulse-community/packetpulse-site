@@ -42,7 +42,7 @@ export function ModelPanel({ dissection, onFocusLayer }: Props) {
               disabled={!on}
               onClick={() => onFocusLayer(l.n)}
               className={cn(
-                "flex items-center gap-3 rounded-md border px-3 py-2 text-left transition-colors",
+                "flex items-center gap-3 rounded-grove-card border px-3 py-2 text-left transition-colors",
                 on ? "border-primary bg-surface-subtle hover:bg-border" : "border-border bg-surface text-text-secondary",
               )}
               style={{ gridColumn: 1, gridRow: i + 2 }}
@@ -69,7 +69,7 @@ export function ModelPanel({ dissection, onFocusLayer }: Props) {
           return (
             <div
               key={l.name}
-              className={cn("flex flex-col justify-center rounded-md border-2 px-3 py-2", on ? "" : "border-dashed")}
+              className={cn("flex flex-col justify-center rounded-grove-card border-2 px-3 py-2", on ? "" : "border-dashed")}
               style={{ gridColumn: 2, gridRow: `${start} / span ${rows.length}`, borderColor: layerColor(TINT[l.key] as string), backgroundColor: on ? layerSoft(TINT[l.key] as string) : "var(--grove-surface)" }}
             >
               <span className="text-sm font-semibold">{l.name}</span>
@@ -83,7 +83,7 @@ export function ModelPanel({ dissection, onFocusLayer }: Props) {
       {dissection && (
         <div>
           <p className="mb-1 text-xs text-text-secondary">Where the {dissection.length} bytes of this frame go</p>
-          <div className="flex h-7 overflow-hidden rounded border border-border" role="img" aria-label={dissection.layers.map((l) => `${l.name}: ${l.length} bytes`).join(", ")}>
+          <div className="flex h-7 overflow-hidden rounded-grove-tag border border-border" role="img" aria-label={dissection.layers.map((l) => `${l.name}: ${l.length} bytes`).join(", ")}>
             {dissection.layers.map((l, i) => (
               <div
                 key={`${l.id}-${i}`}

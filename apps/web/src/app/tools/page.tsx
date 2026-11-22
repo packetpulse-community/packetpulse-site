@@ -39,10 +39,10 @@ export default function ToolsPage() {
           <li key={href}>
             <Link
               href={href}
-              className="border border-border bg-surface transition-colors hover:bg-surface-subtle flex h-full flex-col gap-4 rounded-xl p-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="border border-border bg-surface transition-colors hover:bg-surface-subtle flex h-full flex-col gap-4 rounded-grove-card p-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <div className="flex items-center justify-between gap-3">
-                <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary-text">
+                <span className="flex h-12 w-12 items-center justify-center rounded-grove-control bg-primary/10 text-primary-text">
                   <Icon className="h-6 w-6" aria-hidden="true" />
                 </span>
                 <span className="rounded-full border border-border px-3 py-1 text-xs text-text-secondary">{badge}</span>

@@ -90,7 +90,7 @@ export function ApiDocsExplorer() {
           <button
             key={`${entry.method}-${entry.path}`}
             onClick={() => selectEndpoint(entry)}
-            className="flex flex-col gap-0.5 rounded-md border border-transparent p-2 text-left transition-colors hover:border-border hover:bg-surface-subtle"
+            className="flex flex-col gap-0.5 rounded-grove-control border border-transparent p-2 text-left transition-colors hover:border-border hover:bg-surface-subtle"
           >
             <span className="flex items-center gap-2 text-xs">
               <span className={cn("font-mono font-semibold", METHOD_COLOR[entry.method])}>{entry.method}</span>
@@ -111,7 +111,7 @@ export function ApiDocsExplorer() {
               aria-label="HTTP method"
               value={method}
               onChange={(e) => setMethod(e.target.value as EndpointEntry["method"])}
-              className="rounded-md border border-input bg-background px-3 py-2 text-sm"
+              className="rounded-grove-control border border-input bg-background px-3 py-2 text-sm"
             >
               <option value="GET">GET</option>
               <option value="POST">POST</option>
@@ -123,7 +123,7 @@ export function ApiDocsExplorer() {
               onChange={(e) => setPath(e.target.value)}
               placeholder="/blogs"
               aria-label="Request path"
-              className="min-w-0 flex-1 basis-40 rounded-md border border-input bg-background px-3 py-2 font-mono text-sm"
+              className="min-w-0 flex-1 basis-40 rounded-grove-control border border-input bg-background px-3 py-2 font-mono text-sm"
             />
             <Button variant="gradient" onClick={sendRequest} disabled={sending}>
               {sending ? "Sending…" : "Send"}
@@ -135,7 +135,7 @@ export function ApiDocsExplorer() {
               onChange={(e) => setBody(e.target.value)}
               placeholder="Request body (JSON)"
               rows={4}
-              className="rounded-md border border-input bg-background px-3 py-2 font-mono text-sm"
+              className="rounded-grove-control border border-input bg-background px-3 py-2 font-mono text-sm"
             />
           )}
           <p className="text-xs text-muted-foreground">
@@ -151,7 +151,7 @@ export function ApiDocsExplorer() {
               <span className="text-sm font-medium">Response</span>
               <Badge variant={response.status < 400 ? "success" : "danger"}>{response.status}</Badge>
             </div>
-            <pre className="max-h-96 overflow-auto rounded-md bg-background p-3 text-xs">{response.body}</pre>
+            <pre className="max-h-96 overflow-auto rounded-grove-control bg-background p-3 text-xs">{response.body}</pre>
           </Card>
         )}
       </div>

@@ -96,7 +96,7 @@ export function NewThreadForm({ categories }: { categories: ForumCategory[] }) {
         setErrors(next);
         if (Object.keys(next).length === 0) mutation.mutate();
       }}
-      className="border border-border bg-surface flex flex-col gap-4 rounded-lg p-4"
+      className="border border-border bg-surface flex flex-col gap-4 rounded-grove-card p-4"
     >
       <h2 className="text-lg font-semibold">Ask a question</h2>
 
@@ -108,7 +108,7 @@ export function NewThreadForm({ categories }: { categories: ForumCategory[] }) {
           id={`${id}-category`}
           value={categoryId}
           onChange={(e) => setCategoryId(e.target.value)}
-          className="rounded-md border border-input bg-background px-3 py-2"
+          className="rounded-grove-control border border-input bg-background px-3 py-2"
         >
           {categories.map((c) => (
             <option key={c.id} value={c.id}>
@@ -140,7 +140,7 @@ export function NewThreadForm({ categories }: { categories: ForumCategory[] }) {
           onChange={(e) => setTitle(e.target.value)}
           maxLength={200}
           placeholder="e.g. How does OSPF elect a designated router?"
-          className="rounded-md border border-input bg-background px-3 py-2"
+          className="rounded-grove-control border border-input bg-background px-3 py-2"
           {...field("title")}
         />
         {fieldError("title")}
@@ -156,7 +156,7 @@ export function NewThreadForm({ categories }: { categories: ForumCategory[] }) {
           onChange={(e) => setContent(e.target.value)}
           rows={5}
           placeholder="What did you try, and what happened?"
-          className="rounded-md border border-input bg-background px-3 py-2"
+          className="rounded-grove-control border border-input bg-background px-3 py-2"
           {...field("content")}
         />
         {fieldError("content")}

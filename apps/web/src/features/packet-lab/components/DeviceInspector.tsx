@@ -24,7 +24,7 @@ function foldState(trace: Trace, eventTimes: number[], time: number, deviceId: s
 
 function Table({ title, caption, head, rows }: { title: string; caption: string; head: [string, string]; rows: [string, string][] }) {
   return (
-    <section className="rounded-md border border-border bg-surface">
+    <section className="rounded-grove-card border border-border bg-surface">
       <h4 className="px-3 pt-2 text-sm font-semibold">{title}</h4>
       <p className="px-3 pb-1 text-xs text-text-secondary">{caption}</p>
       <table className="w-full text-left font-mono text-xs">
@@ -67,7 +67,7 @@ export function DeviceInspector({ trace, eventTimes, time, deviceId }: Props) {
           {device.kind === "host" ? "A host: it can start and end conversations." : device.kind === "switch" ? "A layer 2 switch: it forwards frames by MAC address." : "A router: it forwards packets between networks by IP address."}
         </p>
       </div>
-      <section className="rounded-md border border-border bg-surface">
+      <section className="rounded-grove-card border border-border bg-surface">
         <h4 className="px-3 pt-2 text-sm font-semibold">Interfaces</h4>
         <table className="w-full text-left font-mono text-xs">
           <thead className="text-text-secondary">

@@ -23,7 +23,7 @@ function FieldRow({ field, depth, highlight, onHighlight }: { field: Field; dept
       onClick={() => onHighlight(active ? null : { offset: field.offset, length: field.length })}
       aria-pressed={active}
       className={cn(
-        "flex w-full flex-col items-start gap-0.5 rounded px-2 py-1 text-left hover:bg-surface-subtle",
+        "flex w-full flex-col items-start gap-0.5 rounded-grove-tag px-2 py-1 text-left hover:bg-surface-subtle",
         active && "bg-warning-soft outline outline-1 -outline-offset-1 outline-warning",
       )}
       style={{ paddingLeft: 8 + depth * 14 }}
@@ -53,18 +53,18 @@ function FieldRow({ field, depth, highlight, onHighlight }: { field: Field; dept
 
 function LayerBlock({ layer, highlight, onHighlight }: { layer: Layer; highlight: ByteRange | null; onHighlight: Props["onHighlight"] }) {
   return (
-    <details open className="rounded-md border border-border bg-surface">
+    <details open className="rounded-grove-card border border-border bg-surface">
       <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm font-semibold">
         <span>{layer.name}</span>
         <span className="flex items-center gap-2 text-[11px] font-normal text-text-secondary">
-          <span className="rounded bg-surface-subtle px-1.5 py-0.5">OSI layer {layer.osi}</span>
+          <span className="rounded-grove-tag bg-surface-subtle px-1.5 py-0.5">OSI layer {layer.osi}</span>
           <button
             type="button"
             onClick={(e) => {
               e.preventDefault();
               onHighlight({ offset: layer.offset, length: layer.length });
             }}
-            className="rounded bg-surface-subtle px-1.5 py-0.5 hover:bg-border"
+            className="rounded-grove-tag bg-surface-subtle px-1.5 py-0.5 hover:bg-border"
           >
             {layer.length} bytes: show in hex
           </button>

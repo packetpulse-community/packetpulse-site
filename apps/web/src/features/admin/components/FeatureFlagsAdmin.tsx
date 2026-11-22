@@ -160,7 +160,7 @@ function ReasonDialog({ flag, next, onClose }: { flag: AdminFeatureFlag; next: b
             maxLength={500}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            className="w-full rounded-grove-control border border-input bg-background px-3 py-2 text-sm"
           />
         </div>
         {error && (

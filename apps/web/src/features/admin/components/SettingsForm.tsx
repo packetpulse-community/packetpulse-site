@@ -13,7 +13,7 @@ import { applyServerFormError } from "@/shared/api/form-errors";
 
 const FORM_FIELDS = ["adminEmail", "apiRateLimit", "maxUploadSizeMb", "maxUserResourcesCount", "sessionTimeoutMinutes", "siteDescription", "siteName"] as const;
 
-const inputClass = "w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
+const inputClass = "w-full rounded-grove-control border border-input bg-background px-3 py-2 text-sm";
 
 // Only siteName, maintenanceMode and registrationEnabled are enforced by the backend today (threat T-12);
 // every other field is stored but changes nothing, so say so next to it.

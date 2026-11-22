@@ -27,7 +27,7 @@ export function SequenceView({ trace, dissected, hops, time, selectedFrame, onSe
   const height = TOP + Math.max(frames.length, 1) * ROW + 20;
 
   return (
-    <div className="max-h-72 overflow-auto rounded-md border border-border bg-surface-subtle" role="region" aria-label="Sequence diagram of every frame on every link" tabIndex={0}>
+    <div className="max-h-72 overflow-auto rounded-grove-card border border-border bg-surface-subtle" role="region" aria-label="Sequence diagram of every frame on every link" tabIndex={0}>
       <svg viewBox={`0 0 ${WIDTH + LEFT * 2} ${height}`} className="min-w-[760px]" role="img" aria-label={`Sequence diagram with ${frames.length} frames so far. The same information is in the packet list.`}>
         {lanes.map((id) => (
           <g key={id}>

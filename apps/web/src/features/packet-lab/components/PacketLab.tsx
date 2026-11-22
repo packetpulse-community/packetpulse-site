@@ -19,7 +19,7 @@ import { TopologyView } from "./TopologyView";
 
 function Panel({ title, hint, children, className }: { title: string; hint?: string; children: React.ReactNode; className?: string }) {
   return (
-    <section className={cn("flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-sm", className)}>
+    <section className={cn("flex min-w-0 flex-col gap-3 rounded-grove-card border border-border bg-surface p-4 shadow-sm", className)}>
       <div>
         <h2 className="text-base font-semibold">{title}</h2>
         {hint && <p className="text-xs text-text-secondary">{hint}</p>}
@@ -31,7 +31,7 @@ function Panel({ title, hint, children, className }: { title: string; hint?: str
 
 function Tabs<T extends string>({ value, onChange, tabs, label }: { value: T; onChange: (v: T) => void; tabs: { id: T; label: string }[]; label: string }) {
   return (
-    <div role="tablist" aria-label={label} className="flex gap-1 rounded-md bg-surface-subtle p-1">
+    <div role="tablist" aria-label={label} className="flex gap-1 rounded-grove-control bg-surface-subtle p-1">
       {tabs.map((t) => (
         <button
           key={t.id}
@@ -40,7 +40,7 @@ function Tabs<T extends string>({ value, onChange, tabs, label }: { value: T; on
           aria-selected={value === t.id}
           onClick={() => onChange(t.id)}
           className={cn(
-            "rounded px-3 py-1.5 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus",
+            "rounded-grove-tag px-3 py-1.5 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus",
             value === t.id ? "bg-primary text-primary-foreground" : "text-text-secondary hover:bg-border",
           )}
         >
@@ -202,7 +202,7 @@ export function PacketLab({ initialScenario }: { initialScenario: string }) {
               <li key={l}>{l}</li>
             ))}
           </ul>
-          <p className="mt-3 rounded-md border border-border bg-surface p-3 text-xs">
+          <p className="mt-3 rounded-grove-card border border-border bg-surface p-3 text-xs">
             <strong>This is a simulation.</strong> Every frame is built byte by byte from the real header layouts, with real checksums, so you can download the
             capture and open it in Wireshark. Time is model time, not wall-clock time. TCP implements the state machine, MSS segmentation, slow start,
             delayed ACKs and retransmission, but not window scaling or SACK. DNS is one server, not the full recursive hierarchy. No encryption is shown.
@@ -310,7 +310,7 @@ export function PacketLab({ initialScenario }: { initialScenario: string }) {
             <p className="text-sm text-muted-foreground">No packet selected yet. Press Play or Step, then pick a row in the packet list.</p>
           )}
           {selectedDiss && selectedDiss.problems.length > 0 && (
-            <p role="alert" className="rounded-md border border-danger bg-danger-soft p-2 text-sm text-danger">
+            <p role="alert" className="rounded-grove-card border border-danger bg-danger-soft p-2 text-sm text-danger">
               Problems found: {selectedDiss.problems.join("; ")}
             </p>
           )}

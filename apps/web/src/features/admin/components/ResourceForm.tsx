@@ -15,7 +15,7 @@ import { applyServerFormError } from "@/shared/api/form-errors";
 
 const FORM_FIELDS = ["description", "externalLink", "fileUrl", "tags", "thumbnailUrl", "title"] as const;
 
-const inputClass = "w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
+const inputClass = "w-full rounded-grove-control border border-input bg-background px-3 py-2 text-sm";
 
 // Empty optional URL inputs submit as "" (not undefined) from a plain <input>,
 // which z.string().url().optional() rejects — coerce "" to undefined first.

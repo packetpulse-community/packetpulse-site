@@ -77,7 +77,7 @@ export function ReportDialog({ open, onClose, what, onSubmit }: ReportDialogProp
             onChange={(e) => setDetails(e.target.value)}
             maxLength={1000}
             rows={3}
-            className="rounded-md border border-input bg-background px-3 py-2"
+            className="rounded-grove-control border border-input bg-background px-3 py-2"
           />
           {error && (
             <p id={`${id}-error`} role="alert" className="text-sm text-danger">

@@ -89,7 +89,7 @@ export function NotificationsList() {
           const href = notificationHref(n.type, n.payload);
           const text = describeNotification(n.type, n.payload);
           return (
-            <li key={n.id} className="border border-border bg-surface flex items-start gap-3 rounded-lg px-4 py-3">
+            <li key={n.id} className="border border-border bg-surface flex items-start gap-3 rounded-grove-card px-4 py-3">
               <span
                 aria-hidden="true"
                 className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${unread ? "bg-primary" : "border border-input"}`}

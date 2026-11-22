@@ -11,7 +11,7 @@ interface PendingBannerProps {
 
 export function PendingBanner({ icon, message, href, cta }: PendingBannerProps) {
   return (
-    <div className="flex items-center justify-between rounded-lg border border-warning/40 bg-warning-soft px-4 py-3">
+    <div className="flex items-center justify-between rounded-grove-card border border-warning/40 bg-warning-soft px-4 py-3">
       <div className="flex items-center gap-3 text-sm text-foreground">
         {icon}
         {message}

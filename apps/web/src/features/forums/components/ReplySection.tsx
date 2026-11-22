@@ -83,14 +83,14 @@ function ReplyItem({
 
   if (reply.removed) {
     return (
-      <li className="border border-border bg-surface-subtle rounded-md p-3 text-sm text-muted-foreground">
+      <li className="border border-border bg-surface-subtle rounded-grove-card p-3 text-sm text-muted-foreground">
         ⊘ A moderator removed this reply for breaking the community guidelines.
       </li>
     );
   }
 
   return (
-    <li className={cn("border bg-surface rounded-md p-3", reply.isAccepted ? "border-success" : "border-border")} aria-label={reply.isAccepted ? "Accepted answer" : undefined}>
+    <li className={cn("border bg-surface rounded-grove-card p-3", reply.isAccepted ? "border-success" : "border-border")} aria-label={reply.isAccepted ? "Accepted answer" : undefined}>
       {reply.isAccepted && <Badge variant="success">✓ Accepted answer</Badge>}
       <p className="mt-1 whitespace-pre-wrap text-sm">{reply.content}</p>
       <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -216,7 +216,7 @@ export function ReplySection({
             setError(null);
             mutation.mutate();
           }}
-          className="border border-border bg-surface flex flex-col gap-2 rounded-lg p-3"
+          className="border border-border bg-surface flex flex-col gap-2 rounded-grove-card p-3"
         >
           <label htmlFor={`${id}-reply`} className="text-sm font-medium">
             Your answer
@@ -228,7 +228,7 @@ export function ReplySection({
             rows={3}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${id}-error` : undefined}
-            className="rounded-md border border-input bg-background px-3 py-2"
+            className="rounded-grove-control border border-input bg-background px-3 py-2"
           />
           {mustAccept && (
             <label className="flex items-start gap-2 text-sm">

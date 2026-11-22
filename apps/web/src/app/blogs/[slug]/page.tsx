@@ -65,7 +65,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
         </div>
 
         {post.coverImageUrl && (
-          <img src={post.coverImageUrl} alt={post.title} className="max-h-96 w-full rounded-lg object-cover" />
+          <img src={post.coverImageUrl} alt={post.title} className="max-h-96 w-full rounded-grove-control object-cover" />
         )}
 
         <div className="flex items-center gap-3">

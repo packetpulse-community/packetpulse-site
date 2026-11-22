@@ -20,8 +20,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/sha
 import { ErrorState } from "@/shared/ui/primitives/ErrorState";
 import { Skeleton } from "@/shared/ui/primitives/Skeleton";
 
-const inputClass = "rounded-md border border-input bg-background px-3 py-2.5";
-const checkboxClass = "h-4 w-4 rounded border-input accent-primary";
+const inputClass = "rounded-grove-control border border-input bg-background px-3 py-2.5";
+const checkboxClass = "h-4 w-4 rounded-grove-tag border-input accent-primary";
 
 function errorMessage(err: unknown, fallback: string) {
   return err instanceof ApiError ? ((err.body as { message?: string })?.message ?? fallback) : fallback;
@@ -131,12 +131,12 @@ function PreferencesFormBody({ view }: { view: NotificationPreferencesView }) {
                     <th scope="row" className="py-3 pr-4 font-normal">
                       <span className="font-medium">{e.label}</span>
                       {e.critical && (
-                        <span className="ml-2 inline-flex items-center gap-1 rounded bg-warning-soft px-1.5 py-0.5 text-xs font-medium text-warning">
+                        <span className="ml-2 inline-flex items-center gap-1 rounded-grove-tag bg-warning-soft px-1.5 py-0.5 text-xs font-medium text-warning">
                           <Lock className="h-3 w-3" aria-hidden="true" /> Critical
                         </span>
                       )}
                       {!e.emitted && (
-                        <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">Coming soon</span>
+                        <span className="ml-2 rounded-grove-tag bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">Coming soon</span>
                       )}
                       <span className="block text-xs text-muted-foreground">{e.description}</span>
                       {e.criticalCondition && (

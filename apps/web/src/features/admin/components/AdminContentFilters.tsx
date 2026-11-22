@@ -40,19 +40,19 @@ export function AdminContentFilters({
   }
 
   return (
-    <div className="border border-border bg-surface flex flex-col gap-3 rounded-lg p-4 sm:flex-row sm:flex-wrap sm:items-center">
+    <div className="border border-border bg-surface flex flex-col gap-3 rounded-grove-card p-4 sm:flex-row sm:flex-wrap sm:items-center">
       <input
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         placeholder="Search…"
-        className="min-w-[10rem] flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm"
+        className="min-w-[10rem] flex-1 rounded-grove-control border border-input bg-background px-3 py-2 text-sm"
       />
       {typeOptions && (
         <select
           aria-label="Filter by type"
           value={type}
           onChange={(e) => handleChange(typeParam, e.target.value)}
-          className="rounded-md border border-input bg-background px-3 py-2 text-sm"
+          className="rounded-grove-control border border-input bg-background px-3 py-2 text-sm"
         >
           <option value="">All types</option>
           {typeOptions.map((t) => (
@@ -66,7 +66,7 @@ export function AdminContentFilters({
         aria-label="Filter by category"
         value={category}
         onChange={(e) => handleChange("category", e.target.value)}
-        className="rounded-md border border-input bg-background px-3 py-2 text-sm"
+        className="rounded-grove-control border border-input bg-background px-3 py-2 text-sm"
       >
         <option value="">All categories</option>
         {CATEGORIES.map((c) => (
@@ -79,7 +79,7 @@ export function AdminContentFilters({
         aria-label="Filter by status"
         value={status}
         onChange={(e) => handleChange("status", e.target.value)}
-        className="rounded-md border border-input bg-background px-3 py-2 text-sm"
+        className="rounded-grove-control border border-input bg-background px-3 py-2 text-sm"
       >
         <option value="">All statuses</option>
         <option value="approved">Approved</option>

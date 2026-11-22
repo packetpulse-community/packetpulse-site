@@ -54,12 +54,12 @@ export function UserRoleDialog({ user, onClose }: UserRoleDialogProps) {
     >
       <div className="flex flex-col gap-2">
         {KNOWN_ROLES.map((role) => (
-          <label key={role} className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent">
+          <label key={role} className="flex items-center gap-2 rounded-grove-control px-2 py-1.5 text-sm hover:bg-accent">
             <input
               type="checkbox"
               checked={selected.includes(role)}
               onChange={() => toggleRole(role)}
-              className="h-4 w-4 rounded border-input"
+              className="h-4 w-4 rounded-grove-tag border-input"
             />
             {role}
           </label>

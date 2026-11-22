@@ -51,7 +51,7 @@ export default async function ResourceDetailPage({ params }: { params: Promise<{
         </div>
 
         {resource.thumbnailUrl && (
-          <img src={resource.thumbnailUrl} alt={resource.title} className="max-h-96 w-full rounded-lg object-cover" />
+          <img src={resource.thumbnailUrl} alt={resource.title} className="max-h-96 w-full rounded-grove-control object-cover" />
         )}
 
         <p className="whitespace-pre-wrap text-base leading-relaxed">{resource.description}</p>

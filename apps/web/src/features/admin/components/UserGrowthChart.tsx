@@ -25,7 +25,7 @@ export function UserGrowthChart({ data }: UserGrowthChartProps) {
           <div
             key={point.date}
             title={`${point.date}: ${point.count}`}
-            className="flex-1 rounded-t bg-primary transition-all hover:bg-primary/80"
+            className="flex-1 rounded-t-grove-tag bg-primary transition-all hover:bg-primary/80"
             style={{ height: `${(point.count / max) * 100}%`, minHeight: 2 }}
           />
         ))}

@@ -44,13 +44,13 @@ export function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-8 z-50 w-80 rounded-lg border border-border bg-card p-2 text-card-foreground shadow-xl">
+        <div className="absolute right-0 top-8 z-50 w-80 rounded-grove-card border border-border bg-card p-2 text-card-foreground shadow-xl">
           <ul className="flex max-h-96 flex-col gap-1 overflow-y-auto">
             {notifications?.map((n) => (
               <li key={n.id}>
                 <button
                   onClick={() => handleMarkRead(n.id)}
-                  className={`w-full rounded px-2 py-2 text-left text-sm hover:bg-accent ${n.readAt ? "text-muted-foreground" : "font-medium"}`}
+                  className={`w-full rounded-grove-tag px-2 py-2 text-left text-sm hover:bg-accent ${n.readAt ? "text-muted-foreground" : "font-medium"}`}
                 >
                   {describeNotification(n.type, n.payload)}
                 </button>

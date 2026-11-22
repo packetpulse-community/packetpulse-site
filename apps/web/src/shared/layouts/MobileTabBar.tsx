@@ -56,7 +56,7 @@ export function MobileTabBar() {
 
   const tabClass = (active: boolean) =>
     cn(
-      "flex min-h-11 min-w-16 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1 text-[11px] font-medium transition-colors",
+      "flex min-h-11 min-w-16 flex-1 flex-col items-center justify-center gap-0.5 rounded-grove-control px-2 py-1 text-[11px] font-medium transition-colors",
       active ? "text-primary-text" : "text-text-secondary hover:text-text",
     );
 
@@ -130,7 +130,7 @@ export function MobileTabBar() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="mt-2 flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-surface-subtle hover:text-text"
+                className="mt-2 flex min-h-11 w-full items-center gap-3 rounded-grove-control px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-surface-subtle hover:text-text"
               >
                 <LogOut className="h-5 w-5" />
                 Log out

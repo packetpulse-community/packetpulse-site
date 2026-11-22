@@ -88,7 +88,7 @@ export function NetworkToolRunner() {
   });
 
   return (
-    <div className="border border-border bg-surface flex flex-col gap-4 rounded-lg p-6">
+    <div className="border border-border bg-surface flex flex-col gap-4 rounded-grove-card p-6">
       <div className="flex items-center gap-2">
         <h2 className="text-lg font-semibold">Network Tools</h2>
         <Badge variant="glass">Simulated</Badge>
@@ -99,7 +99,7 @@ export function NetworkToolRunner() {
       </p>
 
       <form onSubmit={handleSubmit((dto) => mutation.mutate(dto))} className="flex flex-col gap-3 sm:flex-row">
-        <select aria-label="Tool" {...register("toolType")} className="rounded-md border border-input bg-background px-3 py-2 text-sm">
+        <select aria-label="Tool" {...register("toolType")} className="rounded-grove-control border border-input bg-background px-3 py-2 text-sm">
           {TOOL_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
               {opt.label}
@@ -109,7 +109,7 @@ export function NetworkToolRunner() {
         <input
           {...register("target")}
           placeholder="Hostname or IP (e.g. 10.0.0.1)"
-          className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm"
+          className="flex-1 rounded-grove-control border border-input bg-background px-3 py-2 text-sm"
         />
         <button type="submit" disabled={isSubmitting || mutation.isPending} className={cn(buttonVariants({ variant: "gradient" }))}>
           {mutation.isPending ? "Running…" : "Run"}
@@ -119,7 +119,7 @@ export function NetworkToolRunner() {
       {errors.root && <p className="text-sm text-destructive">{errors.root.message}</p>}
 
       {result && (
-        <div className="border border-border bg-surface rounded-lg p-4">
+        <div className="border border-border bg-surface rounded-grove-card p-4">
           <ResultView result={result} />
         </div>
       )}

@@ -48,7 +48,7 @@ export function ConfirmErasureDialog({ open, onClose, graceDays, pending, error,
           id={`${id}-password`}
           type="password"
           autoComplete="current-password"
-          className="rounded-md border border-input bg-background px-3 py-2.5"
+          className="rounded-grove-control border border-input bg-background px-3 py-2.5"
           value={password}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}

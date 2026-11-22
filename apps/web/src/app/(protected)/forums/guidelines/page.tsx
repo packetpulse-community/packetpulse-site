@@ -28,7 +28,7 @@ export default async function GuidelinesPage() {
           <p key={i}>{p}</p>
         ))}
       </div>
-      <p className="rounded-md border border-border bg-surface p-3 text-sm">Never post passwords, keys or customer data.</p>
+      <p className="rounded-grove-card border border-border bg-surface p-3 text-sm">Never post passwords, keys or customer data.</p>
       <GuidelinesActions status={status} />
     </article>
   );

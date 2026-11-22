@@ -43,19 +43,19 @@ export function ResourceFilters() {
   }
 
   return (
-    <div className="border border-border bg-surface flex flex-col gap-3 rounded-lg p-4 sm:flex-row sm:items-center">
+    <div className="border border-border bg-surface flex flex-col gap-3 rounded-grove-card p-4 sm:flex-row sm:items-center">
       <input
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         placeholder="Search resources…"
         aria-label="Search resources"
-        className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm"
+        className="flex-1 rounded-grove-control border border-input bg-background px-3 py-2 text-sm"
       />
       <select
         aria-label="Filter by type"
         value={resourceType}
         onChange={(e) => handleFilterChange("resourceType", e.target.value)}
-        className="rounded-md border border-input bg-background px-3 py-2 text-sm"
+        className="rounded-grove-control border border-input bg-background px-3 py-2 text-sm"
       >
         <option value="">All types</option>
         {RESOURCE_TYPES.map((t) => (
@@ -68,7 +68,7 @@ export function ResourceFilters() {
         aria-label="Filter by category"
         value={categoryId}
         onChange={(e) => handleFilterChange("categoryId", e.target.value)}
-        className="rounded-md border border-input bg-background px-3 py-2 text-sm"
+        className="rounded-grove-control border border-input bg-background px-3 py-2 text-sm"
       >
         <option value="">All categories</option>
         {categories.map((c) => (

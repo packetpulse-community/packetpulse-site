@@ -31,7 +31,7 @@ interface Props {
 }
 
 const btn =
-  "inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-md border border-control bg-surface px-3 text-sm font-medium text-text hover:bg-surface-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-40";
+  "inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-grove-control border border-control bg-surface px-3 text-sm font-medium text-text hover:bg-surface-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-40";
 
 export function Controls(p: Props) {
   function exportPcap() {
@@ -46,14 +46,14 @@ export function Controls(p: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-3 shadow-sm" role="group" aria-label="Playback and capture controls">
+    <div className="flex flex-col gap-3 rounded-grove-card border border-border bg-surface p-3 shadow-sm" role="group" aria-label="Playback and capture controls">
       <div className="flex flex-wrap items-center gap-2">
         <label className="sr-only" htmlFor="scenario">Scenario</label>
         <select
           id="scenario"
           value={p.scenarioId}
           onChange={(e) => p.onScenario(e.target.value)}
-          className="h-10 rounded-md border border-input bg-background px-2 text-sm"
+          className="h-10 rounded-grove-control border border-input bg-background px-2 text-sm"
         >
           {p.scenarios.map((s) => (
             <option key={s.id} value={s.id}>{s.title}</option>
@@ -70,7 +70,7 @@ export function Controls(p: Props) {
 
         <label className="flex items-center gap-1.5 text-sm text-text-secondary">
           Speed
-          <select value={p.speed} onChange={(e) => p.onSpeed(Number(e.target.value))} className="h-10 rounded-md border border-input bg-background px-2 text-sm">
+          <select value={p.speed} onChange={(e) => p.onSpeed(Number(e.target.value))} className="h-10 rounded-grove-control border border-input bg-background px-2 text-sm">
             <option value={0.5}>0.5×</option>
             <option value={1}>1×</option>
             <option value={2}>2×</option>
@@ -98,7 +98,7 @@ export function Controls(p: Props) {
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
         <label className="flex items-center gap-1.5 text-text-secondary">
           Capture at
-          <select value={p.capture} onChange={(e) => p.onCapture(e.target.value)} className="h-9 rounded-md border border-input bg-background px-2 text-sm">
+          <select value={p.capture} onChange={(e) => p.onCapture(e.target.value)} className="h-9 rounded-grove-control border border-input bg-background px-2 text-sm">
             {p.trace.devices.filter((d) => d.kind === "host").map((d) => (
               <option key={d.id} value={d.id}>{d.name}&apos;s network card</option>
             ))}

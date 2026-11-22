@@ -25,9 +25,9 @@ export function ResourcePreviewModal({
         Preview
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} title={title}>
-        {resourceType === "pdf" && <iframe src={fileUrl} className="h-[70vh] w-full rounded-md" title={title} />}
-        {resourceType === "video" && <video src={fileUrl} controls className="w-full rounded-md" />}
-        {resourceType === "diagram" && <img src={fileUrl} alt={title} className="w-full rounded-md" />}
+        {resourceType === "pdf" && <iframe src={fileUrl} className="h-[70vh] w-full rounded-grove-control" title={title} />}
+        {resourceType === "video" && <video src={fileUrl} controls className="w-full rounded-grove-control" />}
+        {resourceType === "diagram" && <img src={fileUrl} alt={title} className="w-full rounded-grove-control" />}
       </Dialog>
     </>
   );

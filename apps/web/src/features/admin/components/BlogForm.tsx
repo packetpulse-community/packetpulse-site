@@ -15,7 +15,7 @@ import { applyServerFormError } from "@/shared/api/form-errors";
 
 const FORM_FIELDS = ["content", "coverImageUrl", "tags", "title"] as const;
 
-const inputClass = "w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
+const inputClass = "w-full rounded-grove-control border border-input bg-background px-3 py-2 text-sm";
 
 const optionalUrl = z.preprocess((val) => (val === "" ? undefined : val), z.string().url().optional());
 

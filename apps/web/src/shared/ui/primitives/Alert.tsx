@@ -76,7 +76,7 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
               setDismissed(true);
               onDismiss?.();
             }}
-            className="absolute right-3 top-3 rounded-md p-1 opacity-70 hover:opacity-100"
+            className="absolute right-3 top-3 rounded-grove-control p-1 opacity-70 hover:opacity-100"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
