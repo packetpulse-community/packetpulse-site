@@ -39,3 +39,25 @@ The lead verifies this trace independently before calling anything done. "Tests 
 - Backend end-to-end tests run under `flock /tmp/packetpulse-e2e.lock`; web builds run under `flock /tmp/packetpulse-web.lock`. See `docs/ops/environments.md`.
 - Only one session at a time changes the Prisma schema. Add files to commits by explicit path.
 - Run the real builds (`next build`, `nest build`), type checks and lint before reporting done.
+
+## 5. Owner decisions and working agreement (recorded 22 Nov 2026)
+
+These come from the owner and apply to every session.
+
+**Process after every task**
+- `apps/backend/.env` is the **live production** configuration. Never run anything with it (tests, dev servers, `prisma migrate`, scripts). Only the local Docker database may be used.
+- Never run `prisma migrate deploy` against production. When a task adds a migration, the report **names each migration**. The owner applies it to the live database by hand, then tells the lead to push. Do not push before that.
+- Any new environment variable, secret or setting the owner must add goes into `apps/backend/.env.example` or `apps/web/.env.example` with a comment (what it does, default, where to set it) **in the same commit that introduces it**.
+
+**Approvals (22 Nov 2026)**
+- The recommended answer for every OPEN item in Document 1 section 10 is approved as the default (OPEN-01 forest primary; OPEN-02 name in Inter semibold now, no image logo tile; OPEN-03 to OPEN-21 as recommended). Counsel is still to confirm the legal ones (OPEN-06, 07, 20, consent wording); build to the recommended value and keep the counsel note.
+- Where something is **not** decided in the documents, do the best suggestion, then mark it **"Applied best suggestion, awaiting owner review"** in the report and in `docs/research/15-ui-ux-alignment-review.md`. Never present it as an owner decision.
+- Fresher or Experienced (PRD-002): **Fresher** = under 1 year of experience, an intern, a student, or project-work experience only; **Experienced** = everyone else. For existing members: `student` maps to Fresher, `junior`, `mid`, `senior`, `lead` map to Experienced, shown once for the member to confirm.
+- Admin approval of new members is a switch: feature flag `onboarding.instant_access`, default off (approval stays). Built; do not change the default.
+- Multi-lingual: English is the default; the product must support more than one other language through translation files, not only Hindi. Legal and consent texts stay English until counsel approves a translation.
+- No illustrations are required. Do not use the supplied illustration, moodboard, card-system or prototype assets, or copy anything from them. Reference files exist only for analysis.
+- TASK-004 restore drill is **deferred by the owner** (not needed at this scale). The backup workflow stays; it needs its secrets only if the owner turns it on.
+- TASK-001, TASK-002, TASK-006 are approved by the owner (no second engineer is available).
+- M4 to M6 work is paused until the recovery steps 1 to 6 in the Doc 15 plan are done.
+
+**People (for owner fields in documents)**: Jignesh Ameta, Product Engineer, community lead and tech lead; Karthik Binzade, Analyst, community lead and design lead (research and documentation). Product lead and operations lead were not named: Jignesh Ameta until told otherwise (assumption).

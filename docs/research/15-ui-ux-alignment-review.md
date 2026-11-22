@@ -1,6 +1,6 @@
 # 15. Alignment and traceability review against the four final 2.0 documents
 
-Part of the [research pack](00-index.md). Written 21 Nov 2026, revised the same day after the owner's ruling and again to add full traceability. Every ID and requirement text below was extracted from the four documents by script, so nothing is paraphrased or missing. The build status and evidence are my assessment, from the code, the tests and the tracker on 21 Nov 2026.
+Part of the [research pack](00-index.md). Written 21 Nov 2026 after the owner's ruling, extended with full traceability, and updated on 22 Nov 2026 with the owner's answers to O1 to O15. Every ID and requirement text below was extracted from the four documents by script, so nothing is paraphrased or missing. The build status and evidence are my assessment, from the code, the tests and the tracker on 21 Nov 2026.
 
 **Source of truth (owner ruling, 21 Nov 2026):** the four documents in `PcktP_17-Oct-docs` are the final requirements:
 
@@ -13,28 +13,28 @@ Part of the [research pack](00-index.md). Written 21 Nov 2026, revised the same 
 
 Everything else (the reference prototype, tokens file, moodboard, card system, inspiration images, the 16 Oct documents, and every document in this research pack) is reference or analysis. Where it disagrees with the four documents, the four documents win. In this review "DOC" in the owner's request is read as the DB data entities (Doc 4 section 4), and the documents themselves are listed above.
 
-**Status words.** *Met*: built and tested to what the requirement says. *Partly*: some of it is built; the evidence column says what is missing. *Not met*: built, but differently from the requirement, or the requirement is explicitly missing from something that exists. *Not started*: belongs to later milestones; nothing exists. *Decision pending*: an OPEN item the owner has not approved. *Answered*: a question the documents ask that is answered in the docs. *N/A*: deprecated or deferred by the document. Task stages: *Not started*, *Started*, *Built, awaiting review or owner*, *Blocked*. Percentages are my estimate against Doc 4's acceptance criteria, not measurements. By Doc 4's rule no task is Done until its criteria are met with evidence, its tests pass and a second reviewer agrees.
+**Status words.** *Met*: built and tested to what the requirement says. *Partly*: some of it is built; the evidence column says what is missing. *Not met*: built, but differently from the requirement, or the requirement is explicitly missing from something that exists. *Not started*: belongs to later milestones; nothing exists. *Approved*: an OPEN item the owner approved on 22 Nov 2026 as the document's recommended default (the build status is in the evidence column). *Deferred*: deferred by the owner. *Answered*: a question the documents ask that is answered in the docs. *N/A*: deprecated or deferred by the document. Task stages: *Not started*, *Started*, *Built, awaiting review or owner*, *Approved by owner*, *Deferred by owner*, *Blocked*. Percentages are my estimate against Doc 4's acceptance criteria, not measurements. By Doc 4's rule no task is Done until its criteria are met with evidence, its tests pass and a second reviewer agrees.
 
 ## 1. Verdict
 
 The colour **tokens** follow Document 2 exactly. The **experience** does not yet follow Documents 2 and 3 for one reason: I applied the colours to the existing 1.x screens instead of rebuilding the screens to the screen register and page rules. Several task briefs also drifted from the Document 1 and 4 values (section 7, R1 and R2). The first draft of this review also contained one wrong finding, R3 (export lifetime): the export is available for 7 days as Document 3 says, so R3 is removed.
 
-| Set | Items | Met | Partly | Not met | Not started | Decision pending | Answered | N/A |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| PRD requirements | 54 | 6 | 15 | 6 | 27 | 0 | 0 | 0 |
-| DEC decisions | 34 | 13 | 8 | 3 | 9 | 0 | 0 | 1 |
-| DES design rules | 12 | 1 | 9 | 1 | 1 | 0 | 0 | 0 |
-| SCR screens and dialogs | 58 | 5 | 14 | 2 | 36 | 0 | 0 | 1 |
-| WF workflows | 13 | 1 | 5 | 0 | 7 | 0 | 0 | 0 |
-| API capabilities | 53 | 11 | 9 | 0 | 33 | 0 | 0 | 0 |
-| SEC security | 13 | 3 | 7 | 1 | 2 | 0 | 0 | 0 |
-| OPS operations | 3 | 0 | 2 | 1 | 0 | 0 | 0 | 0 |
-| DB data entities | 30 | 10 | 7 | 0 | 13 | 0 | 0 | 0 |
-| TEST acceptance tests | 50 | 11 | 10 | 2 | 27 | 0 | 0 | 0 |
-| OPEN questions | 21 | 0 | 0 | 0 | 0 | 20 | 1 | 0 |
-| RISK register | 12 | 0 | 8 | 0 | 4 | 0 | 0 | 0 |
-| DEV developer questions | 10 | 0 | 1 | 0 | 0 | 0 | 9 | 0 |
-| CON contradictions | 12 | 0 | 0 | 0 | 0 | 2 | 10 | 0 |
+| Set | Items | Met | Partly | Not met | Not started | Approved by owner | Deferred by owner | Answered | N/A |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PRD requirements | 54 | 6 | 15 | 6 | 27 | 0 | 0 | 0 | 0 |
+| DEC decisions | 34 | 13 | 8 | 3 | 9 | 0 | 0 | 0 | 1 |
+| DES design rules | 12 | 1 | 9 | 1 | 1 | 0 | 0 | 0 | 0 |
+| SCR screens and dialogs | 58 | 5 | 14 | 2 | 36 | 0 | 0 | 0 | 1 |
+| WF workflows | 13 | 1 | 5 | 0 | 7 | 0 | 0 | 0 | 0 |
+| API capabilities | 53 | 11 | 9 | 0 | 33 | 0 | 0 | 0 | 0 |
+| SEC security | 13 | 3 | 7 | 1 | 2 | 0 | 0 | 0 | 0 |
+| OPS operations | 3 | 0 | 2 | 0 | 0 | 0 | 1 | 0 | 0 |
+| DB data entities | 30 | 10 | 7 | 0 | 13 | 0 | 0 | 0 | 0 |
+| TEST acceptance tests | 50 | 11 | 10 | 1 | 27 | 0 | 1 | 0 | 0 |
+| OPEN questions | 21 | 0 | 0 | 0 | 0 | 20 | 0 | 1 | 0 |
+| RISK register | 12 | 0 | 8 | 0 | 4 | 0 | 0 | 0 | 0 |
+| DEV developer questions | 10 | 0 | 1 | 0 | 0 | 0 | 0 | 9 | 0 |
+| CON contradictions | 12 | 0 | 0 | 0 | 0 | 2 | 0 | 10 | 0 |
 
 
 Scores by area (my judgement):
@@ -52,44 +52,46 @@ Scores by area (my judgement):
 | Member dashboard (SCR-004) | Very low, about 15% | 1.x site totals |
 | Screens that exist (Doc 3, 46) | Low, about 12 of 46 | Rest belong to M4 to M6 or are planned |
 
-## 2. What I need from you
+## 2. Owner decisions (22 Nov 2026) and my recheck
 
-Each row is a decision or an action only you can take. Where a document already recommends an answer it is shown, so you can answer "approve".
+The owner answered O1 to O15 on 22 Nov 2026. Each answer was rechecked against the current build and the final documents; any conflict or interpretation is stated. Where a decision is mine, it is marked "Applied best suggestion, awaiting owner review".
 
 
-| # | What I need | Why | The document's recommended default (so you can just approve) | Unblocks |
+| # | Question | Owner's answer (22 Nov 2026) | My recheck against the current stage | What I will do |
 | --- | --- | --- | --- | --- |
-| O1 | **Which backend and database serve production**: the Render service name and the Supabase project the live `DATABASE_URL` points at. Today I can only see the database in `apps/backend/.env` | RISK-01, DEV-02, DEV-10; all five pending migrations must reach that database before a backend deploy | none: a fact only you can give | Safe deploys; TASK-001, TASK-049 |
-| O2 | **Access for the restore drill**: Supabase and Render project access (or a staging project to restore into), the plan names, and where backups should be stored | OPS-01, TASK-004 is Blocked | Doc 4 TASK-004: a restore on staging whose time is recorded | M0 close; TASK-049 |
-| O3 | **Approve or change the Doc 14 answers**, especially OPEN-03, 04, 05, 06, 13, 14, 19, 20 (the policy review by your core admins) | Many built defaults are only recommendations until approved | Doc 1 s10 recommended answers | R4, R5, R6, R13; M3 and M5 sign-off |
-| O4 | **OPEN-01**: confirm forest green for primary actions, module accent for progress | M2 sign-off | Doc 1 OPEN-01: forest primary, module accent for progress, blue only for Recruitment | M2 |
-| O5 | **OPEN-02**: logotype. Do I show the name in Inter semibold now (the document's recommendation) and retire the image logo tile, or keep the current logo until a logotype is supplied? | G14 | Name in Inter semibold now; commission a logotype later | G14 |
-| O6 | **Existing members**: how do the 1.x experience levels map to the PRD-002 Fresher/Experienced choice (student, junior, mid, senior, lead)? | R1, TASK-049 rollout | Not in the documents. Suggested: student and junior = Fresher, mid, senior, lead = Experienced, shown once for confirmation | R1, TASK-023 |
-| O7 | **Admin approval gate**: today every new member waits for an admin. WF-001 describes instant onboarding (verify email, then Dashboard). Keep the gate, remove it, or make it a switch? | R15 | The documents do not mention the gate; WF-001 implies none | WF-001, TASK-022 |
-| O8 | **Fee and fees page content**: placement-fee text, worked example, refund window | SCR-002, TASK-054, OPEN-07, OPEN-09 | Doc 1 10.5 safeguards; counsel to confirm | SCR-002, M6 |
-| O9 | **Names for the owners the documents leave blank**: design lead, product lead, tech lead, operations lead, community lead; and a second engineer for reviews | TASK-001, TASK-002, TASK-005 (named alert owners), reviews | none | M0 close; TASK-005 |
-| O10 | **Hindi**: who supplies or reviews the strings | DEC-028, PRD-048, TASK-051 | Proposed in the documents | G7, R7 |
-| O11 | **Assets**: may I use the supplied logos and `Designs/illustrations` in the product, and store screenshots of the reference prototype under `docs/design/reference/` as reference pictures? | G13, G14, acceptance pictures | none | G13, G14 |
-| O12 | **Counsel**: consent wording, age rule (OPEN-20), retention periods (OPEN-06), placement fee (OPEN-07), grievance contact and breach process (PRD-045) | The documents mark these for counsel | Doc 1 s10 | R6, R14, M3 and M7 sign-off |
-| O13 | **Approve TASK-001, TASK-002, TASK-006** (audit, gap analysis and threat model, authentication decision) | M0 can only close with your approval and a second reviewer | Docs 02, 09, 10, 11 | M0 |
-| O14 | **Operational settings only you can make**: Turnstile site and secret keys (together), `TRUST_PROXY` measured, private Supabase bucket, backup secret and storage destination, uptime variables, `CSP_MODE=enforce` after a week of reports, apply the five pending migrations to the live database, promote the next preview | TASK-013, 014, 004, 005, 011; SEC-03, SEC-06, OPS-01, OPS-02 | docs/ops/*.md | M1 close |
-| O15 | **Pause M4 to M6 until the recovery plan steps 1 to 6 are done?** | New screens would otherwise be built twice | I recommend yes | Order of work |
+| O1 | Which backend and database serve production? | `apps/backend/.env` is the live production configuration. The owner applies each migration by hand after every completed task, then asks for the push. | Consistent. Everything I run uses only the local Docker database. One consequence: I must name every migration in each task report and must not push until told. | Recorded in `CLAUDE.md` section 5. Task reports will list migrations by name. |
+| O2 | Access for the restore drill | Not needed; skip it at this scale. | **Deviation from the final documents:** Doc 1 s8 lists "backups with a tested restore" as an MVP release blocker and Doc 4 makes TASK-004, OPS-01 and TEST-010 P0. Recorded as an owner waiver. **Risk to note:** Supabase free has no automatic backups, so production currently has none. The daily backup workflow exists and only needs its secrets (listed in `apps/backend/.env.example`). | TASK-004, OPS-01, TEST-010 marked Deferred by owner. No work planned. |
+| O3 | Approve the Doc 14 answers | Approved as the defaults. For anything not decided, do the best suggestion and mark it in the review status. | Consistent. Unblocks R4, R5, R13 and the OPEN-dependent work. Counsel items (OPEN-06, 07, 20, consent wording) stay marked "counsel to confirm". | All 20 open OPEN items now show Approved. Anything I decide myself is marked "Applied best suggestion, awaiting owner review". |
+| O4 | OPEN-01 forest primary | Approved | Consistent with the tokens. | None |
+| O5 | OPEN-02 logotype | Approved | Interpreted as the document's recommendation: name in Inter semibold now, retire the image logo tile. Easy to revert if you meant to keep the image logo. | G14 planned in the shell step. |
+| O6 | Existing members and Fresher/Experienced | Fresher = under 1 year of experience, intern, student or project-work experience; everyone else Experienced. | Consistent with PRD-002. The existing 1.x levels are student, junior, mid, senior, lead. `junior` is the only unclear one (it can be under or over a year). | `student` maps to Fresher, the rest to Experienced, **shown once for each existing member to confirm**. Years of experience (PRD-003) is also asked, so the choice can be sanity-checked. Marked "Applied best suggestion". |
+| O7 | Admin approval gate | Make it a switch. | **Already built:** feature flag `onboarding.instant_access`, default off, so today's behaviour is unchanged. | Nothing to build. R15 is Resolved. Default stays off. |
+| O8 | Fees page content | Review after it is built for the current stage. | Consistent. No invented prices: only the document's values (placement fee default 1%, range 0.1% to 5%, after joining, safeguards in 10.5). A public page describing a fee that does not exist yet could mislead. | Build SCR-002 as a draft behind a feature flag until M6. Marked "Applied best suggestion". |
+| O9 | Names for owners | Jignesh Ameta: Product Engineer, community lead and tech lead (V1 upgrade and V2 migration). Karthik Binzade: Analyst, community lead and design lead (research and documentation). | Product lead and operations lead were not named. No second engineer exists, so Doc 4's "second engineer review" cannot be met. | I use Jignesh Ameta as product and operations lead until told otherwise (assumption). Second-engineer reviews are waived by the owner for TASK-001, 002 and 006; for later tasks I keep an independent review pass before each push. |
+| O10 | Hindi strings | Make it multi-lingual, not just Hindi; English the default. | Consistent with PRD-048 and DEC-028 (which name Hindi) as an extension. The list of languages is not given. Legal and consent texts are versioned records; translations need counsel before they count as the accepted text. | Build translation-file based i18n for any number of locales; ship English and Hindi first; legal texts stay English. Hindi and other drafts are marked "Applied best suggestion, needs native review". |
+| O11 | Assets | No illustrations; do not take references from the supplied files. | Consistent with the ruling that those files are analysis only. Doc 2 s9 describes illustration, so this is an owner waiver. | G13 Waived by owner. Nothing is copied from the reference files. |
+| O12 | Counsel items | Approved. | Consistent; the documents still say counsel to confirm. | Build to the recommended values and keep the counsel note. |
+| O13 | Approve TASK-001, 002, 006 | Approved. | Consistent. No second reviewer is available. | Stage "Approved by owner". The password and MFA gaps from TASK-006 are now unblocked (R5, TASK-044). |
+| O14 | Operational settings | Migrations are applied by the owner after each task; add the settings to `.env.example`. | Found 9 backend variables the code reads that were not documented. | Done: added to `apps/backend/.env.example` (notification quiet hours and cap, private bucket name, test-only switches, and a section of GitHub Actions secrets and variables). |
+| O15 | Pause M4 to M6 | Approved. | Consistent. | Recovery steps 1 to 6 first. |
+
+**Still needed from the owner, none blocking:** the other languages you want after Hindi; confirmation that Jignesh Ameta is also the product lead and operations lead; whether `junior` should map to Fresher for existing members (default: Experienced with a confirmation prompt).
 
 ## 3. Milestone traceability (Doc 4 section 7)
 
-| Milestone | Tasks | Not started | Started | Awaiting review or owner | Blocked | Average complete (estimate) | Exit criterion (Doc 4 s7) | Exit criterion met? |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| M0 Audit and baseline | 6 | 0 | 2 | 3 | 1 | 61% | Verified architecture and data map; every PRD and SCR classified; restore tried; DEV-01 to DEV-10 answered | Restore not tried; reviews and approvals pending |
-| M1 Foundation | 11 | 0 | 10 | 1 | 0 | 76% | Every route denies unauthorized callers; audit log written; files private; CI green | Mostly met; owner actions (keys, bucket, backups) and CSP enforcement outstanding |
-| M2 Design system and shell | 4 | 0 | 4 | 0 | 0 | 66% | Components with all states; navigation by role; notifications by preference | Not met: tokens and shell exist, components and states incomplete (Doc 15 s3) |
-| M3 Identity, profile and community | 6 | 0 | 6 | 0 | 0 | 68% | A member can register, finish required details, ask and answer | Not met: required details differ from PRD-003; ask and answer works |
-| M4 Learn and practice | 4 | 3 | 1 | 0 | 0 | 5% | Members can enroll, submit labs and get reviews | Not met |
-| M5 Prove and verify | 3 | 2 | 1 | 0 | 0 | 25% | Verified labels only follow evidence | Not met |
-| M6 Careers | 8 | 8 | 0 | 0 | 0 | 0% | A hire can complete end to end in staging | Not met: nothing built |
-| M7 Operations | 6 | 3 | 3 | 0 | 0 | 32% | Staff can run the platform with audit and policy | Not met: moderation and data rights partly built |
-| M8 Release | 6 | 5 | 1 | 0 | 0 | 12% | Rehearsed rollout and rollback; release checklist signed | Not met |
-| M9 Improve | 2 | 2 | 0 | 0 | 0 | 0% | Alerts and dashboards active; backlog by evidence | Not met |
-| **Total** | **56** | **23** | **28** | **4** | **1** | **40%** | | By Document 4's rule none is Done: Done needs acceptance evidence, tests and a second reviewer |
+| Milestone | Tasks | Not started | Started | Awaiting review | Approved by owner | Deferred by owner | Blocked | Average complete (estimate) | Exit criterion (Doc 4 s7) | Exit criterion met? |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| M0 Audit and baseline | 6 | 0 | 2 | 0 | 3 | 1 | 0 | 67% | Verified architecture and data map; every PRD and SCR classified; restore tried; DEV-01 to DEV-10 answered | Mostly met: audit, gap analysis, threat model and DEV answers approved by the owner; restore drill deferred by the owner |
+| M1 Foundation | 11 | 0 | 10 | 1 | 0 | 0 | 0 | 76% | Every route denies unauthorized callers; audit log written; files private; CI green | Mostly met; owner actions (keys, bucket, backups) and CSP enforcement outstanding |
+| M2 Design system and shell | 4 | 0 | 4 | 0 | 0 | 0 | 0 | 66% | Components with all states; navigation by role; notifications by preference | Not met: tokens and shell exist, components and states incomplete (Doc 15 s3) |
+| M3 Identity, profile and community | 6 | 0 | 6 | 0 | 0 | 0 | 0 | 68% | A member can register, finish required details, ask and answer | Not met: required details differ from PRD-003; ask and answer works |
+| M4 Learn and practice | 4 | 3 | 1 | 0 | 0 | 0 | 0 | 5% | Members can enroll, submit labs and get reviews | Not met |
+| M5 Prove and verify | 3 | 2 | 1 | 0 | 0 | 0 | 0 | 25% | Verified labels only follow evidence | Not met |
+| M6 Careers | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 0% | A hire can complete end to end in staging | Not met: nothing built |
+| M7 Operations | 6 | 3 | 3 | 0 | 0 | 0 | 0 | 32% | Staff can run the platform with audit and policy | Not met: moderation and data rights partly built |
+| M8 Release | 6 | 5 | 1 | 0 | 0 | 0 | 0 | 12% | Rehearsed rollout and rollback; release checklist signed | Not met |
+| M9 Improve | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0% | Alerts and dashboards active; backlog by evidence | Not met |
+| **Total** | **56** | **23** | **28** | **1** | **3** | **1** | **0** | **41%** | | By Document 4's rule a task is Done only with acceptance evidence, passing tests and a second reviewer. Owner approval is recorded separately |
 
 
 Stage counts use my stage labels. A task shown as Not started with a percentage above 0 means a precursor exists but the task itself has not begun.
@@ -99,12 +101,12 @@ Stage counts use my stage labels. A task shown as Not started with a percentage 
 
 | Task | Milestone | Priority, size | Depends | Stage | Complete (estimate) | Built so far | Pending | Acceptance criteria (Doc 4) | Tests |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TASK-001 Audit the repository, data and hosting; answer DEV-01 to DEV-10; map routes, data flows, integrations and files | M0 | P0, M | none | Built, awaiting review or owner | 80% | Audit, DEV answers, route inventory (102 endpoints, 43 pages) in Docs 02, 04, 11. | Second engineer review; production comparison. | A verified map and route inventory are stored in the project; no secrets or personal data in them; a second engineer reviews | Review |
-| TASK-002 Gap analysis and documentation update: classify every PRD and SCR as Present, Partial, Missing or Different; produce the threat model and data map | M0 | P0, M | TASK-001 | Built, awaiting review or owner | 70% | Gap analysis of every PRD and SCR; threat model and data map (Doc 10). | Update Docs 1 to 4 where they differ (stack wording, roles, approval rule); approval. | Each requirement has a classification with evidence; Documents 1 to 4 updated; threat model and data map approved | Review |
+| TASK-001 Audit the repository, data and hosting; answer DEV-01 to DEV-10; map routes, data flows, integrations and files | M0 | P0, M | none | Approved by owner | 90% | Audit, DEV answers, route inventory (102 endpoints, 43 pages) in Docs 02, 04, 11. Approved by the owner 22 Nov 2026. | No second engineer is available (waived by the owner); production comparison optional. | A verified map and route inventory are stored in the project; no secrets or personal data in them; a second engineer reviews | Review |
+| TASK-002 Gap analysis and documentation update: classify every PRD and SCR as Present, Partial, Missing or Different; produce the threat model and data map | M0 | P0, M | TASK-001 | Approved by owner | 85% | Gap analysis of every PRD and SCR; threat model and data map (Doc 10). Approved by the owner 22 Nov 2026. | Update Docs 1 to 4 where they differ (stack wording DEC-021/032, roles); this is the owner's to edit. | Each requirement has a classification with evidence; Documents 1 to 4 updated; threat model and data map approved | Review |
 | TASK-003 Environments and secrets: local, preview, staging and production configured separately | M0 | P0, S | TASK-001 | Started | 70% | Environments doc, local-only test guard, .env examples. | Real preview and staging environments; proof staging never reads production data. | A new developer starts from the instructions; no secret in the repository; staging never reads production data | TEST-009 |
-| TASK-004 Backups and recovery drill | M0 | P0, S | TASK-001 | Blocked | 30% | Backup and restore-drill scripts, daily workflow, drill on the local database. | Owner access to Supabase and Render, a staging copy, a real restore with its time recorded, plan limits. | A restore on staging succeeds and its time is recorded; plan limits are listed | TEST-010 |
+| TASK-004 Backups and recovery drill | M0 | P0, S | TASK-001 | Deferred by owner | 30% | Backup and restore-drill scripts, daily workflow, drill on the local database. | Restore drill deferred by the owner 22 Nov 2026. Optional: add the backup secrets so the daily backup runs. | A restore on staging succeeds and its time is recorded; plan limits are listed | TEST-010 |
 | TASK-005 Logging, error tracking, uptime checks, alerts and an incident process | M0 | P0, M | TASK-001 | Started | 55% | Incident and monitoring docs, Server-Timing, uptime workflow, alert webhook. | Named owners, error tracking connected, an injected error reaching the owner, workflows run on GitHub. | An injected error reaches the named owner; the incident process is written | TEST-009 |
-| TASK-006 Authentication review and decision (OPEN-13): keep the current method if it meets the baseline, else a plan to close gaps | M0 | P0, S | TASK-001 | Built, awaiting review or owner | 60% | Decision record (Doc 09). | Owner approval; password policy and MFA gaps closed per the decision. | A decision record states the findings and the plan | Review |
+| TASK-006 Authentication review and decision (OPEN-13): keep the current method if it meets the baseline, else a plan to close gaps | M0 | P0, S | TASK-001 | Approved by owner | 70% | Decision record (Doc 09). Approved by the owner 22 Nov 2026. | Close the gaps per the decision: password policy (R5) and MFA (TASK-044). | A decision record states the findings and the plan | Review |
 | TASK-007 Reviewable versioned migrations and the background-work approach | M1 | P0, M | TASK-001 | Built, awaiting review or owner | 85% | Migration rehearsal script (empty, drift, fixture data), risk review, CI step. | Rehearsal against a copy of the live data. | Migrations run in order on a copy; background work runs outside web requests | TEST-009 |
 | TASK-008 Permission engine: role matrix, resource and state rules | M1 | P0, L | TASK-001 | Started | 80% | Route inventory, permission matrix e2e, shared checks. | Company-scoped roles and recruiter, mentor roles when they exist. | Every route and action in the inventory denies an unauthorized role; one shared check is used everywhere | TEST-005, TEST-006 |
 | TASK-009 Sessions and step-up | M1 | P0, M | TASK-006, TASK-008 | Started | 60% | Member 30 days and staff 30 min/8 h limits, quiet refresh. | Step-up with reason and fresh code (TEST-038). | Session limits hold; step-up asks for reason and a fresh code | TEST-007, TEST-038 |
@@ -211,7 +213,7 @@ Every row is one ID from the documents with the document's own text, where it is
 | PRD-045 | DPDP: plain notice, specific consent, easy withdrawal, export and erasure, a grievance contact, breach reporting within the required time, and processing agreements with every provider | Doc 1 Product Guide s6.7 | Planned (DEC-026) | **Partly** | Consent, export, 30-day erasure, retention built. Grievance contact, breach reporting process, processing agreements missing. |
 | PRD-046 | Resumes and certificates are private, reached through short-lived links, and every open is logged | Doc 1 Product Guide s6.7 | Confirmed | **Met** | Private files, short-lived signed links, every open logged, other users refused. |
 | PRD-047 | AI follows DEC-019: it drafts and suggests; it has no path to decide or execute the listed actions; outputs are labelled as drafts, show what was uncertain and can be overridden | Doc 1 Product Guide s6.7 | Confirmed by delegation | **Not started** | No AI features. |
-| PRD-048 | English is the default; a Hindi switch is offered; dates and numbers follow the language | Doc 1 Product Guide s6.7 | Proposed, PV (partial) | **Not started** | No language switch. |
+| PRD-048 | English is the default; a Hindi switch is offered; dates and numbers follow the language | Doc 1 Product Guide s6.7 | Proposed, PV (partial) | **Not started** | No language switch. Owner 22 Nov 2026: more than Hindi; English default. |
 | PRD-049 | The product targets WCAG 2.2 AA in light and dark themes, with keyboard access, visible focus and status never shown by color alone | Doc 1 Product Guide s6.7 | Confirmed | **Partly** | Automated scans clean; real screen-reader and device pass not done (TASK-050). |
 | PRD-050 | A member can hide their profile from named companies (for example a current employer). A hidden company never sees the profile in search or in forwarded lists | Doc 1 Product Guide s6.5 | Proposed **\[REVIEW\]** | **Not started** | Depends on M6 (TASK-052). |
 | PRD-051 | After forwarding, a recruiter is reminded when a candidate has had no status update for 10 working days; the candidate sees the last update date and a plain note that no update has been made yet | Doc 1 Product Guide s6.5 | Proposed **\[REVIEW\]** | **Not started** | Depends on M6 (TASK-053). |
@@ -250,7 +252,7 @@ Every row is one ID from the documents with the document's own text, where it is
 | DEC-025 | The earlier proposals for a new authentication library, a new data-access library, a new job queue and a cloud move are withdrawn as defaults | Doc 1 Product Guide s9 | Deprecated | **N/A** | Deprecated proposal; nothing built from it. |
 | DEC-026 | DPDP Act and Rules 2025 duties are product requirements; main duties apply from about 14 May 2027 | Doc 1 Product Guide s9 | Planned | **Partly** | Consent, export, erasure, retention built. Grievance contact, breach process rehearsal, processor agreements outstanding. |
 | DEC-027 | The earlier six-document suite and ID scheme are kept as IDs | Doc 1 Product Guide s9 | Confirmed | **Met** | IDs kept across documents; this pack uses them. |
-| DEC-028 | English and Hindi language switch | Doc 1 Product Guide s9 | Proposed (PV for navigation, titles, home) | **Not started** | No language switch (TASK-051). |
+| DEC-028 | English and Hindi language switch | Doc 1 Product Guide s9 | Proposed (PV for navigation, titles, home) | **Not started** | No language switch (TASK-051). Owner 22 Nov 2026: make it multi-lingual, English default, not only Hindi. |
 | DEC-029 | Sandbox checkout first; provider chosen later | Doc 1 Product Guide s9 | Proposed | **Not started** | No checkout. |
 | DEC-030 | ClickUp and n8n are an operations aid; the application database stays the source of truth | Doc 1 Product Guide s9 | Planned; live status unknown | **Not started** | No ClickUp or n8n (TASK-048). |
 | DEC-031 | Color guidance: neutral backgrounds, limited accents, amber warnings, red errors, both themes, adequate contrast, icons and labels with color | Doc 1 Product Guide s9 | Confirmed | **Partly** | Neutral backgrounds, limited accents, amber warnings, red errors; icon plus label audit not complete. |
@@ -436,7 +438,7 @@ Every row is one ID from the documents with the document's own text, where it is
 
 | ID | Requirement (from the document) | Defined in | Doc status | Build status | Evidence and what is pending |
 | --- | --- | --- | --- | --- | --- |
-| OPS-01 | Backups exist and a restore has been tried and timed | Doc 4 Delivery Plan s6 |  | **Not met** | Backup and restore-drill scripts proven on the local database only; no backup of the live database and no restore on staging (TASK-004 blocked). |
+| OPS-01 | Backups exist and a restore has been tried and timed | Doc 4 Delivery Plan s6 |  | **Deferred** | Restore drill deferred by the owner on 22 Nov 2026 (not needed at this scale). Note: Doc 1 s8 lists backups with a tested restore as an MVP blocker, so this is an owner waiver. Backup scripts and the daily workflow exist and work locally; the live database has no backup until the owner adds the secrets. |
 | OPS-02 | Errors, slow requests and failed background work raise alerts to a named owner | Doc 4 Delivery Plan s6 |  | **Partly** | Alert webhook and uptime probe built; no named owners; workflows never run on GitHub. |
 | OPS-03 | A written incident process: who decides, who is told, how members are informed | Doc 4 Delivery Plan s6 |  | **Partly** | docs/ops/incident-process.md written; owners are placeholders; not rehearsed. |
 
@@ -488,7 +490,7 @@ Every row is one ID from the documents with the document's own text, where it is
 | TEST-007 | Session limits for members and staff | Doc 4 Delivery Plan s9 |  | **Met** | Sessions e2e. |
 | TEST-008 | Audit entries exist for every staff action and cannot be edited | Doc 4 Delivery Plan s9 |  | **Met** | Audit log and coverage e2e. |
 | TEST-009 | Background jobs retry without duplicating; environments are separate; alerts fire; pipeline blocks on failure | Doc 4 Delivery Plan s9 |  | **Partly** | Queues e2e and migration rehearsal pass; staging separation and alert delivery not proven. |
-| TEST-010 | A backup restore on staging succeeds within the recorded time | Doc 4 Delivery Plan s9 |  | **Not met** | No restore on staging; only a local drill. |
+| TEST-010 | A backup restore on staging succeeds within the recorded time | Doc 4 Delivery Plan s9 |  | **Deferred** | Restore on staging deferred by the owner on 22 Nov 2026. |
 | TEST-011 | Invalid input gives field errors in one shape; security headers present; no stack traces shown | Doc 4 Delivery Plan s9 |  | **Partly** | Error-format e2e and headers; CSP report-only. |
 | TEST-012 | Private files: direct upload, scan, link expiry, opens logged, other users refused | Doc 4 Delivery Plan s9 |  | **Met** | Private files e2e. |
 | TEST-013 | Rate limits hold on sign-in, codes, uploads and search | Doc 4 Delivery Plan s9 |  | **Partly** | Lockout and captcha tests; upload and search limits not verified. |
@@ -534,27 +536,27 @@ Every row is one ID from the documents with the document's own text, where it is
 
 | ID | Requirement (from the document) | Defined in | Doc status | Build status | Evidence and what is pending |
 | --- | --- | --- | --- | --- | --- |
-| OPEN-01 | Primary action color; progress color. Recommended: Forest green for primary actions; progress uses the active module's accent; blue only for Recruitment | Doc 1 Product Guide s10 |  | **Decision pending** | Assumed: forest primary, module accent for progress (the document's recommendation). Unblocks: M2 sign-off. |
-| OPEN-02 | Logotype typeface. Recommended: Use the name in Inter semibold now; commission one logotype later and keep it separate from the UI font | Doc 1 Product Guide s10 |  | **Decision pending** | Not applied: product shows the 1.x image logo on a dark tile; document recommends the name in Inter semibold until a logotype exists. |
-| OPEN-03 | PP Verified versus Assessment Verified. Recommended: See 10.1 | Doc 1 Product Guide s10 |  | **Decision pending** | Definitions in 10.1 are the recommendation; nothing built (M5). |
-| OPEN-04 | Notification channels, frequency, quiet hours. Recommended: See 10.3 | Doc 1 Product Guide s10 |  | **Decision pending** | Recommended values built into the notification service (quiet hours, cap, critical events). |
-| OPEN-05 | Assessment rules. Recommended: See 10.2 | Doc 1 Product Guide s10 |  | **Decision pending** | Partly applied: attempts 3, pass mark 70. Not applied: 90-day window, 7-day gap, 24-month validity, honesty tick. |
-| OPEN-06 | Data retention. Recommended: See 10.7 | Doc 1 Product Guide s10 |  | **Decision pending** | Retention schedule built with the recommended values; counsel to confirm. |
-| OPEN-07 | Placement fee legal review and safeguards. Recommended: See 10.5 | Doc 1 Product Guide s10 |  | **Decision pending** | Fee not built; safeguards in 10.5 wait for counsel. |
-| OPEN-08 | Payment provider and GST invoicing. Recommended: Evaluate Razorpay first, with Cashfree as the comparison; hosted checkout; GST-inclusive prices shown | Doc 1 Product Guide s10 |  | **Decision pending** | No payment provider chosen. |
-| OPEN-09 | Prices. Recommended: The owner sets them; recommended method in 10.8 | Doc 1 Product Guide s10 |  | **Decision pending** | No prices. |
-| OPEN-10 | Company onboarding and verification. Recommended: See 10.6 | Doc 1 Product Guide s10 |  | **Decision pending** | Company onboarding not built. |
-| OPEN-11 | Hiring-manager role. Recommended: Add a review-only Hiring manager role after the first company pilots; not in Release 1 | Doc 1 Product Guide s10 |  | **Decision pending** | Not built (after pilots). |
-| OPEN-12 | ClickUp and n8n scope. Recommended: Decide after the audit; mirror IDs and statuses only; no resumes, contact details or compensation in ClickUp; application database stays the source of truth | Doc 1 Product Guide s10 |  | **Decision pending** | Integrations not started. |
-| OPEN-13 | Authentication policy. Recommended: See 10.9 | Doc 1 Product Guide s10 |  | **Decision pending** | Decision record drafted (Doc 09) awaiting approval; password rules still 1.x. |
-| OPEN-14 | Moderation policy and appeals. Recommended: See 10.4 | Doc 1 Product Guide s10 |  | **Decision pending** | Guidelines built from 10.4 rules; graded actions and SLAs not enforced. |
+| OPEN-01 | Primary action color; progress color. Recommended: Forest green for primary actions; progress uses the active module's accent; blue only for Recruitment | Doc 1 Product Guide s10 |  | **Approved** | Approved by the owner on 22 Nov 2026 as the document's recommended default. Forest primary, module accent for progress; applied in the tokens, not yet in screens (G2). |
+| OPEN-02 | Logotype typeface. Recommended: Use the name in Inter semibold now; commission one logotype later and keep it separate from the UI font | Doc 1 Product Guide s10 |  | **Approved** | Approved by the owner on 22 Nov 2026 (name in Inter semibold now). Interpreted as retiring the image logo tile; not yet applied (G14). |
+| OPEN-03 | PP Verified versus Assessment Verified. Recommended: See 10.1 | Doc 1 Product Guide s10 |  | **Approved** | Approved by the owner on 22 Nov 2026 as the document's recommended default. Definitions in 10.1 are the recommendation; nothing built (M5). |
+| OPEN-04 | Notification channels, frequency, quiet hours. Recommended: See 10.3 | Doc 1 Product Guide s10 |  | **Approved** | Approved by the owner on 22 Nov 2026 as the document's recommended default. Recommended values built into the notification service (quiet hours, cap, critical events). |
+| OPEN-05 | Assessment rules. Recommended: See 10.2 | Doc 1 Product Guide s10 |  | **Approved** | Approved by the owner on 22 Nov 2026 as the document's recommended default. Partly applied: attempts 3, pass mark 70. Not applied: 90-day window, 7-day gap, 24-month validity, honesty tick. |
+| OPEN-06 | Data retention. Recommended: See 10.7 | Doc 1 Product Guide s10 |  | **Approved** | Approved by the owner on 22 Nov 2026 as the document's recommended default. Retention schedule built with the recommended values; counsel to confirm. |
+| OPEN-07 | Placement fee legal review and safeguards. Recommended: See 10.5 | Doc 1 Product Guide s10 |  | **Approved** | Approved by the owner on 22 Nov 2026 as the document's recommended default. Fee not built; safeguards in 10.5 wait for counsel. |
+| OPEN-08 | Payment provider and GST invoicing. Recommended: Evaluate Razorpay first, with Cashfree as the comparison; hosted checkout; GST-inclusive prices shown | Doc 1 Product Guide s10 |  | **Approved** | Approved by the owner on 22 Nov 2026 as the document's recommended default. No payment provider chosen. |
+| OPEN-09 | Prices. Recommended: The owner sets them; recommended method in 10.8 | Doc 1 Product Guide s10 |  | **Approved** | Approved by the owner on 22 Nov 2026 as the document's recommended default. No prices. |
+| OPEN-10 | Company onboarding and verification. Recommended: See 10.6 | Doc 1 Product Guide s10 |  | **Approved** | Approved by the owner on 22 Nov 2026 as the document's recommended default. Company onboarding not built. |
+| OPEN-11 | Hiring-manager role. Recommended: Add a review-only Hiring manager role after the first company pilots; not in Release 1 | Doc 1 Product Guide s10 |  | **Approved** | Approved by the owner on 22 Nov 2026 as the document's recommended default. Not built (after pilots). |
+| OPEN-12 | ClickUp and n8n scope. Recommended: Decide after the audit; mirror IDs and statuses only; no resumes, contact details or compensation in ClickUp; application database stays the source of truth | Doc 1 Product Guide s10 |  | **Approved** | Approved by the owner on 22 Nov 2026 as the document's recommended default. Integrations not started. |
+| OPEN-13 | Authentication policy. Recommended: See 10.9 | Doc 1 Product Guide s10 |  | **Approved** | Approved by the owner on 22 Nov 2026 together with TASK-006. Password rules are still the 1.x complexity rules; change to 12 characters, breach check, no complexity is now unblocked (R5). |
+| OPEN-14 | Moderation policy and appeals. Recommended: See 10.4 | Doc 1 Product Guide s10 |  | **Approved** | Approved by the owner on 22 Nov 2026 as the document's recommended default. Guidelines built from 10.4 rules; graded actions and SLAs not enforced. |
 | OPEN-15 | Which routes and screens exist today. Recommended: A developer task, not a product decision (Document 4, TASK-001) | Doc 1 Product Guide s10 |  | **Answered** | Route and screen inventory exists (Docs 02, 11); TASK-001 review pending. |
-| OPEN-16 | Analytics provider and events. Recommended: Keep the current tool; adopt the events in section 4; no personal data in events; ask consent for non-essential tracking | Doc 1 Product Guide s10 |  | **Decision pending** | No analytics events yet. |
-| OPEN-17 | Referral and reactivation programs. Recommended: Do not build before launch; test later with rewards after a referred member completes a real action, with caps | Doc 1 Product Guide s10 |  | **Decision pending** | Recommendation: do not build before launch. |
-| OPEN-18 | Sender identity and WhatsApp provider. Recommended: Use a dedicated sending domain with email authentication; keep transactional and marketing streams apart; set up a WhatsApp Business account with approved templates now because approvals take time | Doc 1 Product Guide s10 |  | **Decision pending** | Sender domain and WhatsApp provider not set; WhatsApp records skipped:no_provider. |
-| OPEN-19 | Profile visibility default and public profiles. Recommended: Private by default; visible to staff and, after forwarding, to the recruiter; no public profile or search-engine indexing at launch (PRD-052) | Doc 1 Product Guide s10 |  | **Decision pending** | Built as recommended: private by default, no public profile. |
-| OPEN-20 | Minimum age. Recommended: 18 or older at registration, checked from date of birth (PRD-004) | Doc 1 Product Guide s10 |  | **Decision pending** | Built as recommended: 18 or older, attestation; counsel to confirm. |
-| OPEN-21 | Candidate protections. Recommended: Adopt PRD-050 (hide from named companies), PRD-051 (response reminders) and PRD-053 (status and feedback) | Doc 1 Product Guide s10 |  | **Decision pending** | Not built (M6). |
+| OPEN-16 | Analytics provider and events. Recommended: Keep the current tool; adopt the events in section 4; no personal data in events; ask consent for non-essential tracking | Doc 1 Product Guide s10 |  | **Approved** | Approved by the owner on 22 Nov 2026 as the document's recommended default. No analytics events yet. |
+| OPEN-17 | Referral and reactivation programs. Recommended: Do not build before launch; test later with rewards after a referred member completes a real action, with caps | Doc 1 Product Guide s10 |  | **Approved** | Approved by the owner on 22 Nov 2026 as the document's recommended default. Recommendation: do not build before launch. |
+| OPEN-18 | Sender identity and WhatsApp provider. Recommended: Use a dedicated sending domain with email authentication; keep transactional and marketing streams apart; set up a WhatsApp Business account with approved templates now because approvals take time | Doc 1 Product Guide s10 |  | **Approved** | Approved by the owner on 22 Nov 2026 as the document's recommended default. Sender domain and WhatsApp provider not set; WhatsApp records skipped:no_provider. |
+| OPEN-19 | Profile visibility default and public profiles. Recommended: Private by default; visible to staff and, after forwarding, to the recruiter; no public profile or search-engine indexing at launch (PRD-052) | Doc 1 Product Guide s10 |  | **Approved** | Approved by the owner on 22 Nov 2026 as the document's recommended default. Built as recommended: private by default, no public profile. |
+| OPEN-20 | Minimum age. Recommended: 18 or older at registration, checked from date of birth (PRD-004) | Doc 1 Product Guide s10 |  | **Approved** | Approved by the owner on 22 Nov 2026 as the document's recommended default. Built as recommended: 18 or older, attestation; counsel to confirm. |
+| OPEN-21 | Candidate protections. Recommended: Adopt PRD-050 (hide from named companies), PRD-051 (response reminders) and PRD-053 (status and feedback) | Doc 1 Product Guide s10 |  | **Approved** | Approved by the owner on 22 Nov 2026 as the document's recommended default. Not built (M6). |
 
 ### 5.12 RISK register (Doc 1 section 11)
 
@@ -586,7 +588,7 @@ Every row is one ID from the documents with the document's own text, where it is
 | DEV-07 | Where do resumes and certificates live and who can open them | Doc 4 Delivery Plan s3 |  | **Answered** | Recorded in Doc 02 s6, Doc 04, Docs 09 to 12; awaiting a second engineer's review (TASK-001). |
 | DEV-08 | Which providers are already connected (email, WhatsApp, payments, analytics, ClickUp, n8n, error tracking) | Doc 4 Delivery Plan s3 |  | **Answered** | Recorded in Doc 02 s6, Doc 04, Docs 09 to 12; awaiting a second engineer's review (TASK-001). |
 | DEV-09 | What tests, build checks and monitoring exist | Doc 4 Delivery Plan s3 |  | **Answered** | Recorded in Doc 02 s6, Doc 04, Docs 09 to 12; awaiting a second engineer's review (TASK-001). |
-| DEV-10 | What backups exist, how long a restore takes, and which plan limits apply | Doc 4 Delivery Plan s3 |  | **Partly** | Backups and plan limits documented; restore time not measured (TASK-004 blocked). |
+| DEV-10 | What backups exist, how long a restore takes, and which plan limits apply | Doc 4 Delivery Plan s3 |  | **Partly** | Backups and plan limits documented; restore time not measured (deferred by the owner). |
 
 ### 5.14 CON contradictions (Doc 1 section 9.1)
 
@@ -596,9 +598,9 @@ Every row is one ID from the documents with the document's own text, where it is
 | CON-03 | Instrument Sans, Neue Montreal, Therilo, Goodly versus Inter. Resolution: Inter in the product; logotype open (OPEN-02) | Doc 1 Product Guide s9.1 |  | **Answered** | Resolved in Document 1 section 9.1; the build follows the resolution. |
 | CON-04 | Jobs orange and Payments teal versus recruitment blue and Payments plum. Resolution: Latest decisions apply (DEC-005) | Doc 1 Product Guide s9.1 |  | **Answered** | Resolved in Document 1 section 9.1; the build follows the resolution. |
 | CON-05 | Information indigo equals Learning indigo. Resolution: Slate for Information (DEC-006) | Doc 1 Product Guide s9.1 |  | **Answered** | Resolved in Document 1 section 9.1; the build follows the resolution. |
-| CON-06 | Forest versus blue primary actions; teal progress. Resolution: Open (OPEN-01), recommendation in section 10 | Doc 1 Product Guide s9.1 |  | **Decision pending** | Open as OPEN-01. |
+| CON-06 | Forest versus blue primary actions; teal progress. Resolution: Open (OPEN-01), recommendation in section 10 | Doc 1 Product Guide s9.1 |  | **Approved** | Approved by the owner on 22 Nov 2026 as the document's recommended default. Open as OPEN-01. |
 | CON-07 | Placement fee not to be hard-coded versus approved at about 1%. Resolution: Owner decision applies; keep it configurable and under legal review | Doc 1 Product Guide s9.1 |  | **Answered** | Resolved in Document 1 section 9.1; the build follows the resolution. |
-| CON-08 | PP Verified and Assessment Verified overlap. Resolution: Open (OPEN-03), definitions in 10.1 | Doc 1 Product Guide s9.1 |  | **Decision pending** | Open as OPEN-03. |
+| CON-08 | PP Verified and Assessment Verified overlap. Resolution: Open (OPEN-03), definitions in 10.1 | Doc 1 Product Guide s9.1 |  | **Approved** | Approved by the owner on 22 Nov 2026 as the document's recommended default. Open as OPEN-03. |
 | CON-09 | Mandatory onboarding fields differ between documents. Resolution: Owner's list (DEC-018) | Doc 1 Product Guide s9.1 |  | **Answered** | Resolved in Document 1 section 9.1; the build follows the resolution. |
 | CON-10 | MongoDB versus Supabase PostgreSQL. Resolution: PostgreSQL (DEC-022) | Doc 1 Product Guide s9.1 |  | **Answered** | Resolved in Document 1 section 9.1; the build follows the resolution. |
 | CON-11 | New stack components proposed versus the stack that exists. Resolution: Keep the stack (DEC-023, DEC-025) | Doc 1 Product Guide s9.1 |  | **Answered** | Resolved in Document 1 section 9.1; the build follows the resolution. |
@@ -626,8 +628,8 @@ Each gap lists the requirement ids it comes from, the evidence, its stage and an
 | G10 | Tables on phones | Doc 2 s7; Doc 3 s3 | Some admin tables scroll sideways | Not started | 0% | Responsive DataTable that stacks below 768 px | none |
 | G11 | Charts | Doc 2 s10 | Re-tokened, no text summary or data table | Not started | 0% | Chart wrapper with summary and table toggle | none |
 | G12 | Unsaved work and multi-step | DES-012; Doc 2 s10 | No shared step indicator or leave-warning | Not started | 0% | Stepper and leave-guard | none |
-| G13 | Illustration missing | Doc 2 s9 | None | Not started | 0% | Network-line hero background and one small line illustration per empty state | Permission to use the supplied illustrations |
-| G14 | Brand mark | OPEN-02; Doc 2 s3 | Old image logo on a dark tile | Not started | 0% | Name in Inter semibold until a logotype exists | OPEN-02 answer |
+| G13 | Illustration missing | Doc 2 s9 | None | Waived by owner | 0% | Owner 22 Nov 2026: no illustrations required, and the supplied assets are not to be used | none |
+| G14 | Brand mark | OPEN-02; Doc 2 s3 | Old image logo on a dark tile | Not started | 0% | Name in Inter semibold until a logotype exists | none |
 | G15 | Vocabulary | Doc 2 s11.2 | Some 1.x wording remains | Not started | 0% | Pass with a banned-words test | none |
 | G16 | Copy patterns | Doc 2 s11.1 | Mixed | Not started | 0% | Copy pass per feature | none |
 | G17 | Formats | Doc 2 s11.3 | Not checked | Not started | 0% | Shared date, money, number formatters with tests | none |
@@ -647,7 +649,7 @@ Each gap lists the requirement ids it comes from, the evidence, its stage and an
 | R12 | Follow and useful votes | PRD-025, API-022 | Reply likes only; no follow | Not started | 0% | Add follow and 'useful' vote semantics | none |
 | R13 | Moderation policy mechanics | PRD-028, OPEN-14 (10.4), TASK-043 | No graded actions, SLAs, or appeals by a different admin | Started | 35% | Implement steps 1 to 5, SLAs and appeals | Approve OPEN-14 |
 | R14 | Breach and grievance | PRD-045, SEC-09, SCR-038 | No grievance contact, no breach process rehearsal | Not started | 0% | Add the grievance contact to SCR-038; write and rehearse the breach process | Contact person; counsel |
-| R15 | Admin-approval gate | WF-001, SCR-004 (instant dashboard) | Every new member waits for an admin; documents describe instant onboarding | Not started | 0% | Make it a feature flag (default per owner) | Owner decision: keep or remove the gate |
+| R15 | Admin-approval gate | WF-001, SCR-004 (instant dashboard) | Documents describe instant onboarding; the build gates every new member | Resolved | 100% | Done: feature flag `onboarding.instant_access`, default off (approval stays); owner approved 22 Nov 2026 | none |
 
 
 Removed after checking: **R3** (export link lifetime): the export is available for 7 days, matching Doc 3 SCR-038 (`EXPORT_AVAILABLE_DAYS = 7`); only the download link itself lasts 5 minutes. **R8 to R11** were checked and are Met: guidelines acceptance (PRD-054), email code (PRD-001), notification rules (PRD-041), session limits (SEC-05). The earlier draft also treated the card system and moodboard colours as requirements; Document 1 replaces both (DEC-003, CON-02), so those gaps are gone.
@@ -664,7 +666,7 @@ Prevention is in the repository now: `CLAUDE.md` requires every task to start fr
 
 | Step | Work | Closes | Needs |
 | --- | --- | --- | --- |
-| 0 | Answer section 2 (O6, O7 first) | | owner |
+| 0 | Owner answers O1 to O15 (done 22 Nov 2026) | | done |
 | 1 | Requirement fixes: onboarding to PRD-003 and PRD-002, DOC resumes, completeness (PRD-008), LinkedIn check, with tests that assert the document's values | R1, R2, G19; TEST-001, 003, 004 | O6 |
 | 2 | UI foundations: fonts, module scoping, `PageHeader`, card components, container, radius, `DataTable`, chart wrapper, `Stepper` and leave-guard | G1 to G4, G8 to G12 | none |
 | 3 | Shell: workspace label, language switch, brand mark | G7, G14, R7 | O5, O10 |

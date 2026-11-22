@@ -8,7 +8,7 @@ Evidence is from the repository at the head of `feat/2.0-stabilise`. Paths and f
 
 | Milestone | Tasks | In progress | Open | Blocked |
 | --- | --- | --- | --- | --- |
-| M0 Audit and baseline | 6 | 5 | 0 | 1 |
+| M0 Audit and baseline | 6 | 5 | 0 | 0 |
 | M1 Foundation | 11 | 11 | 0 | 0 |
 | M2 Design system and shell | 4 | 4 | 0 | 0 |
 | M3 Identity, profile, community | 6 | 6 | 0 | 0 |
@@ -18,7 +18,7 @@ Evidence is from the repository at the head of `feat/2.0-stabilise`. Paths and f
 | M7 Operations | 6 | 3 | 3 | 0 |
 | M8 Release | 6 | 1 | 5 | 0 |
 | M9 Improve | 2 | 0 | 2 | 0 |
-| **Total** | **56** | **32** | **23** | **1** |
+| **Total** | **56** | **32** | **23** | **0** |
 
 **Next in Document 4 order:** close M0 (TASK-001, 002, 006 need your approval or a second reviewer; TASK-003 and 005 are doable now; TASK-004 is blocked on hosting access), then start M1 with TASK-008 (permission engine), which almost everything else depends on.
 
@@ -26,12 +26,12 @@ Evidence is from the repository at the head of `feat/2.0-stabilise`. Paths and f
 
 | Task | Status | Evidence and what remains |
 | --- | --- | --- |
-| TASK-001 Audit repo, data, hosting; DEV-01 to DEV-10 | In progress | Audit and DEV answers in Docs 01, 02 (s6) and 04. Remaining: a stored route inventory (102 endpoints, 43 pages) and a second engineer's review |
-| TASK-002 Gap analysis, doc update, threat model, data map | In progress | Every PRD and SCR classified in Doc 02. Threat model and data map drafted in [Doc 10](10-threat-model-and-data-map.md). Remaining: update Docs 1 to 4 (stack wording in DEC-021 and DEC-032, roles, the approval rule) and approval |
+| TASK-001 Audit repo, data, hosting; DEV-01 to DEV-10 | Approved by owner | Audit and DEV answers in Docs 02, 04, 11 (102 endpoints, 43 pages). **Approved by the owner 22 Nov 2026**; no second engineer is available (waived) |
+| TASK-002 Gap analysis, doc update, threat model, data map | Approved by owner | Every PRD and SCR classified (Doc 02, Doc 15); threat model and data map (Doc 10). **Approved by the owner 22 Nov 2026**. The owner may still restate stack wording in DEC-021 and DEC-032 |
 | TASK-003 Environments and secrets | In progress | Done: e2e suite refuses any non-local database (`apps/backend/test/require-local-db.cjs`, verified against the remote host); `docs/ops/environments.md` and README list the four environments and every variable; `.env.example` files updated. Remaining: create real preview and staging environments so "staging never reads production data" is true in practice |
-| TASK-004 Backups and recovery drill | **Blocked** | Needs access to the Supabase and Render projects and a staging copy to restore into. None in the repo. Blocker: owner to provide access and name the plan |
+| TASK-004 Backups and recovery drill | Deferred by owner (22 Nov 2026) | Backup and restore-drill scripts, a daily encrypted backup workflow and a local drill exist. The owner deferred the restore drill on 22 Nov 2026 (not needed at this scale). Doc 1 s8 lists a tested restore as an MVP blocker, so this is an owner waiver. Supabase free has no automatic backups: production has none until the owner adds the backup secrets (see `apps/backend/.env.example`) |
 | TASK-005 Logging, error tracking, uptime, alerts, incident process | In progress | Done: `docs/ops/incident-process.md` and `docs/ops/monitoring.md` (owners left as placeholders); a `Server-Timing` header (`db;dur=..;desc="n queries", app;dur=..`, on outside production, off in production unless `SERVER_TIMING=true`) so the browser Network panel shows where each request spends time. Remaining: name the owners, set up an uptime check on `/api/health`, add error tracking and alert routing, then inject a test error (TEST-009) |
-| TASK-006 Authentication review and decision (OPEN-13) | In progress | Decision record drafted: [Doc 09](09-auth-review-decision-record.md). Awaiting the owner's approval |
+| TASK-006 Authentication review and decision (OPEN-13) | Approved by owner | Decision record Doc 09. **Approved by the owner 22 Nov 2026**. Unblocks the password policy (12 characters, breach check, no complexity; R5) and TASK-044 |
 
 ## M1 Foundation
 
@@ -198,4 +198,8 @@ Evidence is from the repository at the head of `feat/2.0-stabilise`. Paths and f
 - Migrations added: the data rights migration (`20261121210000_data_rights`) and the resume migration. Apply every migration newer than `20261121120000_skill_taxonomy` to the database before deploying the backend.
 - Verified together: backend e2e 453 across 31 suites, web unit tests 443, `next build` 54 pages, migration rehearsal passes, dependency audit gate passes (0 critical, 2 high allowlisted).
 - **Policy review pack for the core admins:** [Doc 14](14-policy-review-pack.md). Their answers unblock DEC-035 and several M3 and M7 tasks.
+
+## Owner decisions of 22 Nov 2026
+
+Recorded in `CLAUDE.md` section 5 and in [Doc 15](15-ui-ux-alignment-review.md) section 2: production is the `.env` database and the owner applies migrations by hand after each task and then asks for the push; the restore drill is deferred; every OPEN recommended default is approved (counsel still to confirm the legal ones); forest primary and the name in Inter semibold; Fresher/Experienced rule; admin approval stays a switch (`onboarding.instant_access`, default off, already built); multi-lingual with English default; no illustrations and no use of the reference assets; M4 to M6 paused until recovery steps 1 to 6 are done.
 
