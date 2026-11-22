@@ -13,8 +13,6 @@ const NOT_CHECKED_YET = [
   "features/profile/",
   "features/auth/",
   "features/landing/",
-  "features/dashboard/",
-  "app/(protected)/dashboard/",
   "app/page.tsx",
 ];
 

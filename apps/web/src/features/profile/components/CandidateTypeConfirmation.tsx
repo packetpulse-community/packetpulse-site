@@ -5,7 +5,7 @@ import { useMutation } from "@tanstack/react-query";
 import { CANDIDATE_TYPE_LABELS, type CandidateType, type OnboardingStatus } from "@packetpulse/types";
 import { onboardingClientApi } from "@/features/onboarding/api/onboarding.api";
 import { CandidateTypeChoice } from "@/features/onboarding/components/DetailsFields";
-import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/primitives/Alert";
+import { Alert, AlertTitle } from "@/shared/ui/primitives/Alert";
 import { buttonVariants } from "@/shared/ui/primitives/Button";
 import { cn } from "@/shared/utils/cn";
 import { ApiError } from "@/shared/api/http-client";
@@ -24,7 +24,8 @@ export function CandidateTypeConfirmation({ proposed, onConfirmed }: { proposed:
   return (
     <Alert variant="grove-information" role="region" aria-labelledby="confirm-type-title">
       <AlertTitle id="confirm-type-title">Please confirm that you are {CANDIDATE_TYPE_LABELS[proposed]}</AlertTitle>
-      <AlertDescription>
+      {/* A div, not AlertDescription (a <p>): a form inside a paragraph is invalid HTML and warns on hydration. */}
+      <div className="text-sm [&_p]:leading-relaxed">
         <form
           noValidate
           className="mt-2 flex flex-col gap-3"
@@ -40,7 +41,7 @@ export function CandidateTypeConfirmation({ proposed, onConfirmed }: { proposed:
             {save.isPending ? "Saving…" : `Confirm ${CANDIDATE_TYPE_LABELS[value]}`}
           </button>
         </form>
-      </AlertDescription>
+      </div>
     </Alert>
   );
 }

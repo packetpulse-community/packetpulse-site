@@ -1,25 +1,14 @@
+import type { ForumReputation, NotificationListResponse, ProfileSummary } from "@packetpulse/types";
 import { apiFetch } from "@/shared/api/http-client";
+import { normalizeNotificationList, type Notification } from "@/features/notifications/api/notifications.api";
 
-export interface DashboardStats {
-  real: {
-    totalUsers: number;
-    totalBlogPosts: number;
-    totalResources: number;
-    totalRecordings: number;
-    totalForumThreads: number;
-    onlineCount: number;
-  };
-  // Explicitly mocked network-monitoring figures — the backend labels these
-  // `simulated` on purpose (no real network probing happens server-side); the
-  // UI must keep that label visible rather than presenting them as live data.
-  simulated: {
-    networks: number;
-    devicesMonitored: number;
-    activeAlerts: number;
-    uptimePct: number;
-  };
-}
-
-export const dashboardServerApi = {
-  stats: (cookieHeader: string) => apiFetch<DashboardStats>("/dashboard/stats", { cookieHeader }),
+// What the member dashboard reads, one call each, so one failure leaves the rest of the page working.
+// The 1.x site-wide totals (GET /dashboard/stats) are no longer shown to members: SCR-004 is the loop tracker,
+// next step, completeness and getting-started list. The admin overview has the totals.
+export const memberDashboardServerApi = {
+  summary: (cookieHeader: string) => apiFetch<ProfileSummary>("/onboarding/summary", { cookieHeader }),
+  certificates: (cookieHeader: string) => apiFetch<{ id: string }[]>("/quizzes/certificates/mine", { cookieHeader }),
+  reputation: (userId: string, cookieHeader: string) => apiFetch<ForumReputation>(`/forums/reputation/${userId}`, { cookieHeader }),
+  notifications: async (cookieHeader: string): Promise<NotificationListResponse> =>
+    normalizeNotificationList(await apiFetch<NotificationListResponse | Notification[]>("/notifications?page=1&pageSize=5", { cookieHeader })),
 };
