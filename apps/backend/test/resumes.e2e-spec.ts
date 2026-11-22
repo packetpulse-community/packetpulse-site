@@ -1,3 +1,5 @@
+import { readFileSync } from "fs";
+import { join } from "path";
 import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import cookieParser from "cookie-parser";
@@ -171,9 +173,18 @@ describe("Resumes (e2e)", () => {
       expect((await overview("noconsent")).consentGranted).toBe(false);
     });
 
-    it("accepts PDF and DOCX only, up to 5 MB", async () => {
+    it("accepts PDF, DOC and DOCX only, up to 5 MB (PRD-007)", async () => {
       const bad = (over: object) => http().post("/api/resumes/upload-url").set(as("owner")).send({ originalName: "cv.pdf", contentType: PDF_TYPE, sizeBytes: 1000, ...over });
-      expect((await bad({ contentType: "application/msword", originalName: "cv.doc" })).status).toBe(400);
+      for (const ok of [
+        { contentType: PDF_TYPE, originalName: "cv.pdf" },
+        { contentType: "application/msword", originalName: "cv.doc" },
+        { contentType: DOCX_TYPE, originalName: "cv.docx" },
+        { contentType: DOCX_TYPE, originalName: "cv.docx", sizeBytes: 5 * 1024 * 1024 },
+      ]) {
+        const res = await bad(ok);
+        expect(res.status).toBe(201);
+        await wipeResumes("owner");
+      }
       expect((await bad({ contentType: "image/png", originalName: "cv.png" })).status).toBe(400);
       expect((await bad({ contentType: "application/x-msdownload", originalName: "cv.exe" })).status).toBe(400);
       expect((await bad({ sizeBytes: 5 * 1024 * 1024 + 1 })).status).toBe(400);
@@ -435,6 +446,26 @@ describe("Resumes (e2e)", () => {
       expect((await storage.headObject(file.bucket, file.path)).exists).toBe(false);
       expect((await http().get(`/api/resumes/${resume.id}/link`).set(as("owner"))).status).toBe(404);
       expect((await http().get(`/api/files/${file.id}/link`).set(as("admin"))).status).toBe(404);
+    });
+
+    it("a legacy DOC is read through the same worker and its suggestions are shown for review", async () => {
+      const { start, done } = await upload("owner", readFileSync(join(__dirname, "fixtures", "sample-resume.doc")), "cv.doc", "application/msword");
+      expect(start.status).toBe(201);
+      const { resume, overview: o } = await settled("owner", done!.body.id);
+      expect(resume.status).toBe("ready");
+      expect(o.suggestions.some((x: { kind: string }) => x.kind === "experience")).toBe(true);
+      await wipeResumes("owner");
+    });
+
+    it("a DOC that cannot be read ends in a plain failure and manual entry is not blocked", async () => {
+      const junk = Buffer.concat([Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]), Buffer.alloc(900, 7)]);
+      const { done } = await upload("owner", junk, "broken.doc", "application/msword");
+      const { resume } = await settled("owner", done!.body.id);
+      expect(["failed", "rejected"]).toContain(resume.status);
+      expect(resume.failureMessage).toContain("enter your details by hand");
+      expect(resume.failureMessage).not.toMatch(/worker|exception|stack/i);
+      const manual = await http().put("/api/skills/mine").set(as("owner")).send({ skills: [] });
+      expect(manual.status).not.toBe(403);
     });
 
     it("a PDF with JavaScript is removed the same way", async () => {

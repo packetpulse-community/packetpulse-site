@@ -30,10 +30,11 @@ export function formatBytes(n: number): string {
 
 const BY_EXTENSION: Record<string, (typeof RESUME_CONTENT_TYPES)[number]> = {
   pdf: "application/pdf",
+  doc: "application/msword",
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 };
 
-/** The content type to send, or null when the file is not a PDF or DOCX. The extension decides when the browser gives no type. */
+/** The content type to send, or null when the file is not a PDF, DOC or DOCX. The extension decides when the browser gives no type. */
 export function resumeContentType(file: { name: string; type: string }): (typeof RESUME_CONTENT_TYPES)[number] | null {
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
   const byExt = BY_EXTENSION[ext];
@@ -44,8 +45,7 @@ export function resumeContentType(file: { name: string; type: string }): (typeof
 
 /** A plain sentence when the file cannot be uploaded, or null. Checked before anything is sent. */
 export function validateResumeFile(file: { name: string; type: string; size: number }): string | null {
-  if (/\.doc$/i.test(file.name)) return "Older Word files (.doc) are not accepted. Open it in Word and save it as .docx or PDF, then try again.";
-  if (!resumeContentType(file)) return "Choose a PDF or a Word (.docx) file.";
+  if (!resumeContentType(file)) return "Choose a PDF or a Word (.doc or .docx) file.";
   if (file.size <= 0) return "That file is empty. Choose another one.";
   if (file.size > RESUME_MAX_BYTES) return `That file is ${formatBytes(file.size)}. The limit is ${formatBytes(RESUME_MAX_BYTES)}. Try a smaller version.`;
   return null;

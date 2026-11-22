@@ -25,17 +25,18 @@ const resume = (over: Partial<ResumeView> = {}): ResumeView => ({
 });
 
 describe("file checks before upload", () => {
-  it("accepts a PDF and a DOCX, with or without a browser-provided type", () => {
+  it("accepts a PDF, a DOC and a DOCX, with or without a browser-provided type (PRD-007)", () => {
     expect(validateResumeFile(PDF)).toBeNull();
     expect(validateResumeFile(DOCX)).toBeNull();
+    expect(validateResumeFile({ name: "cv.doc", type: "application/msword", size: 100 })).toBeNull();
+    expect(resumeContentType({ name: "CV.DOC", type: "" })).toBe("application/msword");
     expect(validateResumeFile({ ...PDF, type: "" })).toBeNull();
     expect(resumeContentType({ name: "CV.PDF", type: "" })).toBe("application/pdf");
   });
 
-  it("refuses other types in plain words, and tells a .doc user what to do", () => {
-    expect(validateResumeFile({ ...PDF, name: "cv.png", type: "image/png" })).toBe("Choose a PDF or a Word (.docx) file.");
+  it("refuses other types in plain words", () => {
+    expect(validateResumeFile({ ...PDF, name: "cv.png", type: "image/png" })).toBe("Choose a PDF or a Word (.doc or .docx) file.");
     expect(validateResumeFile({ ...PDF, name: "cv.exe", type: "application/x-msdownload" })).toContain("PDF or a Word");
-    expect(validateResumeFile({ name: "cv.doc", type: "application/msword", size: 100 })).toContain("save it as .docx or PDF");
     // A name that says pdf but a type that says otherwise is not trusted.
     expect(validateResumeFile({ name: "cv.pdf", type: "image/png", size: 100 })).not.toBeNull();
   });

@@ -14,6 +14,7 @@ import { JOB_PARSE, MAX_PARSE_RUNS, PARSE_MAX_ATTEMPTS, PARSE_RECLAIM_AFTER_MS, 
 import { idempotencyJobId } from "../../notifications/infrastructure/queue/queue-config";
 
 const PDF = "application/pdf";
+const DOC = "application/msword";
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 export type ParseOutcome = "parsed" | "failed" | "rejected" | "skipped";
@@ -49,7 +50,7 @@ export class ResumeParseService {
 
     const resume = await this.prisma.resume.findUnique({ where: { id: resumeId }, include: { file: true } });
     if (!resume || resume.file.status !== "available") return this.finish(resumeId, "failed", "failed", now);
-    const kind = resume.file.contentType === PDF ? "pdf" : resume.file.contentType === DOCX ? "docx" : null;
+    const kind = resume.file.contentType === PDF ? "pdf" : resume.file.contentType === DOCX ? "docx" : resume.file.contentType === DOC ? "doc" : null;
     if (!kind) return this.finish(resumeId, "failed", "unreadable", now);
 
     try {

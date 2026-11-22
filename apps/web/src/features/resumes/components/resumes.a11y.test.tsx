@@ -80,7 +80,7 @@ describe("upload panel", () => {
   it("idle: one button to choose a file, the limits in words, and a labelled file input", async () => {
     const body = await check(<UploadPanel {...base} />);
     expect(buttons(body)).toEqual(["Choose a resume"]);
-    expect(body.textContent).toContain("PDF or Word (.docx), up to 5.0 MB");
+    expect(body.textContent).toContain("PDF or Word (.doc or .docx), up to 5.0 MB");
     expect(body.querySelector('input[type="file"]')?.getAttribute("accept")).toContain(".pdf");
   });
 

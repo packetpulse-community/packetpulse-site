@@ -1,3 +1,5 @@
+import { readFileSync } from "fs";
+import { join } from "path";
 import { strToU8 } from "fflate";
 import { DocumentExtractor } from "../src/modules/resumes/infrastructure/document-extractor";
 import { parseResumeText, SkillIndexEntry } from "../src/modules/resumes/domain/resume-text-parser";
@@ -155,5 +157,31 @@ describe("Resume text parser", () => {
     const out = kinds(`SKILLS\nOSPF <script>alert(1)</script> ${strToU8("x").length}`);
     expect(out).toHaveLength(1);
     expect(JSON.stringify(out)).not.toContain("<script>");
+  });
+});
+
+// R2 / PRD-007: legacy Word (.doc) is accepted and read through the same isolated worker.
+describe("Resume text extraction: legacy DOC", () => {
+  const extractor = new DocumentExtractor();
+  const sampleDoc = () => readFileSync(join(__dirname, "fixtures", "sample-resume.doc"));
+
+  it("reads the text of a real Word 97-2003 file", async () => {
+    const res = await extractor.extract(sampleDoc(), "doc");
+    expect(res.ok).toBe(true);
+    expect(res.ok && res.text).toContain("Senior Network Engineer, Example Networks Pvt Ltd");
+    expect(res.ok && res.text).toContain("OSPF, BGP");
+  });
+
+  it("refuses a file that is not a Word binary, plainly and without crashing", async () => {
+    expect(await extractor.extract(Buffer.from("just some text, not an OLE file".padEnd(600, " ")), "doc")).toEqual({ ok: false, code: "unreadable" });
+    expect(await extractor.extract(makePdf(SAMPLE_LINES), "doc")).toEqual({ ok: false, code: "unreadable" });
+    const truncated = sampleDoc().subarray(0, 700);
+    const res = await extractor.extract(truncated, "doc");
+    expect(res.ok).toBe(false);
+  });
+
+  it("refuses a DOC that carries a macro project", async () => {
+    const withMacro = Buffer.concat([sampleDoc(), Buffer.from("_VBA_PROJECT", "utf16le")]);
+    expect(await extractor.extract(withMacro, "doc")).toEqual({ ok: false, code: "unsafe_content" });
   });
 });

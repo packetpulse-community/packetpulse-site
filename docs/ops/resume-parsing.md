@@ -37,13 +37,13 @@ still works), *rejected* (the content check removed the file).
 | Idempotent | Conditional claim (`parsing` + not claimed in the last 5 minutes); suggestions are unique by (resume, fingerprint); a repeated or racing job is skipped. Queue job id = resume id + run number. |
 | Retries | Only infrastructure errors (storage unreachable, worker crash) retry: 3 attempts, exponential backoff. A file problem ends in a plain failed state at once. After the last attempt the resume is `failed` (`failed` code). |
 | Sweep | Every 10 minutes (`resume-sweep` scheduler; off when `NODE_ENV=test` unless `RESUMES_SCHEDULER=on`): re-queues a parse that has been stuck for 5 minutes, marks one failed after 5 runs, drops uploads never completed after 24 hours. |
-| Parser library | `pdfjs-dist` 6.4.299 (published 2026-10-03) and `fflate` 0.8.3, both older than two weeks, exact versions, no advisory in `pnpm audit --prod`. pdfjs's optional native canvas package is removed by a root `pnpm.overrides` entry (`"@napi-rs/canvas": "-"`): we never render. |
+| Parser library | `pdfjs-dist` 6.4.299 (published 2026-10-03), `fflate` 0.8.3 and `word-extractor` 1.0.4 (DOC only), all older than two weeks, exact versions, no advisory in `pnpm audit --prod`. pdfjs's optional native canvas package is removed by a root `pnpm.overrides` entry (`"@napi-rs/canvas": "-"`): we never render. |
 
 ## Values the documents leave open, and the default chosen
 
 | Value | Document says | Default chosen | Where |
 |---|---|---|---|
-| File types | PRD-007 "PDF, DOC and DOCX"; task brief "PDF and DOCX only" | PDF and DOCX. Legacy DOC is refused (it is a macro-capable binary format and cannot be read safely here) | `RESUME_CONTENT_TYPES`, `FILE_CONTENT_TYPES.resume` |
+| File types | PRD-007 "PDF, DOC and DOCX" | PDF, DOC and DOCX, as the document says. DOC text is read only in the isolated worker by `word-extractor` 1.0.4 (published 2021, MIT, passes the audit gate); a DOC with a macro project is refused, and one that cannot be read falls back to manual entry with the usual plain message | `RESUME_CONTENT_TYPES`, `FILE_CONTENT_TYPES.resume`, `extract.worker.cjs` |
 | Size cap | 5 MB | 5 MB (the existing pipeline cap) | `RESUME_MAX_BYTES` |
 | Which consent gates upload | PRD-010 lists "resume sharing" | `resume_sharing` must be `granted` (any policy version) before the first upload and each replacement | `ResumesService.startUpload` |
 | Resume visibility | "private by default" | Always private: the only readers are the owner and, with `resume_sharing`, staff via `canOpen`. No setting makes it more public. Recruiter access is not built (SCR-020, later) | `canOpen`, `ResumeView.visibility` |

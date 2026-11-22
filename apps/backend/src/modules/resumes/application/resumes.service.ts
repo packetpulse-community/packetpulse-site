@@ -34,7 +34,7 @@ const fileSelect = { originalName: true, contentType: true, sizeBytes: true } as
 
 export const CONSENT_NEEDED_MESSAGE =
   "Please agree to share your resume with PacketPulse reviewers before uploading. You can change your mind at any time in your privacy settings.";
-export const FILE_NOT_ACCEPTED_MESSAGE = "We could not accept this file. Check that it is a PDF or a Word (.docx) file under 5 MB, then try again.";
+export const FILE_NOT_ACCEPTED_MESSAGE = "We could not accept this file. Check that it is a PDF or a Word (.doc or .docx) file under 5 MB, then try again.";
 
 // Resume upload, versions and suggestions (TASK-024). The bytes travel through the private file
 // pipeline (signed direct upload, type and size checks, scan, one canOpen policy, access log);

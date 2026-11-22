@@ -7,13 +7,15 @@ import { FILE_MAX_BYTES } from "./files";
 // blocks entering the same details by hand. Values the documents leave open are the constants
 // below (listed in docs/ops/resume-parsing.md).
 
-/** PRD-007: "PDF, DOC and DOCX up to 5 MB". Owner decision (task brief): legacy DOC is not accepted. */
+/** PRD-007: "PDF, DOC and DOCX up to 5 MB". */
 export const RESUME_MAX_BYTES = FILE_MAX_BYTES;
 export const RESUME_CONTENT_TYPES = [
   "application/pdf",
+  "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 ] as const;
-export const RESUME_ACCEPT_ATTRIBUTE = ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+export const RESUME_ACCEPT_ATTRIBUTE =
+  ".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 /** The newest versions kept per member (the current one included). Older ones are deleted on replace. Default, not in the docs. */
 export const RESUME_MAX_VERSIONS = 5;
 /** Parsing gives up after this long (the worker is terminated). Default, not in the docs. */

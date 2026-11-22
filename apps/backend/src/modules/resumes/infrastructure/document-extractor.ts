@@ -16,7 +16,7 @@ const WORKER_LIMITS = { maxOldGenerationSizeMb: 192, maxYoungGenerationSizeMb: 3
 export class DocumentExtractor {
   private readonly logger = new Logger(DocumentExtractor.name);
 
-  extract(bytes: Buffer, kind: "pdf" | "docx", timeoutMs = RESUME_PARSE_TIMEOUT_MS): Promise<ExtractResult> {
+  extract(bytes: Buffer, kind: "pdf" | "docx" | "doc", timeoutMs = RESUME_PARSE_TIMEOUT_MS): Promise<ExtractResult> {
     return new Promise<ExtractResult>((resolve, reject) => {
       let settled = false;
       const done = (fn: () => void) => {

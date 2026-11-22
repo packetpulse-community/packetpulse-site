@@ -6,6 +6,8 @@
 //     declared sizes, then only word/document.xml and a few tiny metadata parts are inflated. The XML
 //     is turned into text with plain string replacement (no XML parser, so no entity expansion, no
 //     external fetch).
+//   - DOC (legacy Word 97-2003, an OLE container): word-extractor reads the text stream only; nothing is
+//     run. A file that carries a VBA project is refused, and any failure is a plain "unreadable".
 //   - PDF: pdfjs-dist reads the text layer with eval and XFA off and no rendering. Documents that
 //     carry JavaScript, launch actions, embedded files or rich media are refused.
 // It answers with ONE message: { ok: true, text, pages } or { ok: false, code } (codes from
@@ -98,6 +100,27 @@ function extractDocx(bytes) {
   return text.trim().length === 0 ? fail("no_text") : { ok: true, text, pages: null };
 }
 
+const OLE_MAGIC = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
+// OLE directory names are UTF-16LE: a macro project has a "_VBA_PROJECT" stream and a "PROJECTwm" stream.
+// (Plain "VBA" is not used: a resume may list it as a skill.)
+const u16 = (s) => s.split("").join("\0") + "\0";
+const VBA_MARKERS = [u16("_VBA_PROJECT"), u16("PROJECTwm")];
+
+async function extractDoc(bytes) {
+  if (bytes.length < 512 || OLE_MAGIC.some((b, i) => bytes[i] !== b)) return fail("unreadable");
+  const raw = latin1(bytes);
+  if (VBA_MARKERS.some((m) => raw.includes(m))) return fail("unsafe_content");
+  const WordExtractor = require("word-extractor");
+  let doc;
+  try {
+    doc = await new WordExtractor().extract(Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength));
+  } catch {
+    return fail("unreadable");
+  }
+  const text = String(doc.getBody() || "").replace(/\r\n?/g, "\n").slice(0, MAX_TEXT_CHARS);
+  return text.trim().length === 0 ? fail("no_text") : { ok: true, text, pages: null };
+}
+
 // Names in a PDF may hide letters as #xx: normalise before looking for risky keys.
 function unsafePdfKeys(bytes) {
   // Compressed stream bodies are skipped: random bytes there would match by chance.
@@ -157,7 +180,7 @@ async function extractPdf(bytes) {
   const u8 = new Uint8Array(bytes);
   let result;
   try {
-    result = kind === "pdf" ? await extractPdf(u8) : await extractDocx(u8);
+    result = kind === "pdf" ? await extractPdf(u8) : kind === "doc" ? await extractDoc(u8) : await extractDocx(u8);
   } catch (e) {
     if (process.env.RESUME_WORKER_DEBUG) console.error(e);
     result = fail("failed");

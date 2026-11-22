@@ -103,7 +103,7 @@ export function UploadPanel({ phase, error, enabled, consentGranted, hasCurrent,
             <FileUp aria-hidden="true" className="h-4 w-4" />
             {hasCurrent ? "Replace my resume" : "Choose a resume"}
           </Button>
-          <p className="text-sm text-text-secondary">PDF or Word (.docx), up to {formatBytes(RESUME_MAX_BYTES)}.</p>
+          <p className="text-sm text-text-secondary">PDF or Word (.doc or .docx), up to {formatBytes(RESUME_MAX_BYTES)}.</p>
         </div>
       )}
       {error && (
