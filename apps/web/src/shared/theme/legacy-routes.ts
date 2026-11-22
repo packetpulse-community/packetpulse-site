@@ -29,7 +29,7 @@ export interface RouteGroup {
 export const ROUTE_GROUPS: readonly RouteGroup[] = [
   { id: "design-system", label: "Design system", prefixes: ["/design-system"], status: "migrated", scope: "page" },
   { id: "landing", label: "Home (landing)", prefixes: ["/"], status: "migrated", scope: "page" },
-  { id: "marketing", label: "About, contact, privacy, terms", prefixes: ["/about", "/contact", "/privacy", "/terms"], status: "migrated", scope: "page" },
+  { id: "marketing", label: "About, contact, privacy, terms, fees", prefixes: ["/about", "/contact", "/privacy", "/terms", "/fees"], status: "migrated", scope: "page" },
   { id: "blogs", label: "Blogs (public)", prefixes: ["/blogs"], status: "migrated", scope: "page" },
   { id: "tools", label: "Tools hub (public)", prefixes: ["/tools"], status: "migrated", scope: "page" },
   { id: "auth", label: "Sign in, register, recovery, onboarding", prefixes: ["/login", "/register", "/forgot-password", "/verify-email", "/onboarding"], status: "migrated", scope: "page" },

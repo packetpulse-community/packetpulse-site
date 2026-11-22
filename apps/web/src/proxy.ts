@@ -17,7 +17,7 @@ const SKIP_PREFIXES = ["/refresh", "/login", "/register", "/forgot-password", "/
 // shows the right state from the non-httpOnly presence cookie instead (shared/auth/session-hint).
 // Pages that DO read the session on the server (blogs, resources, the app) still go through
 // /refresh when the 15-minute access cookie has lapsed.
-const STATIC_PUBLIC_PATHS = new Set(["/", "/about", "/contact", "/privacy", "/terms"]);
+const STATIC_PUBLIC_PATHS = new Set(["/", "/about", "/contact", "/privacy", "/terms", "/fees"]);
 const STATIC_PUBLIC_PREFIXES = ["/tools"];
 
 function isStaticPublic(pathname: string) {
