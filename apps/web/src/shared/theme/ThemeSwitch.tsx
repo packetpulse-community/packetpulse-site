@@ -3,13 +3,15 @@
 import { useId } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { cn } from "@/shared/utils/cn";
+import { useT } from "@/shared/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/locales";
 import type { ThemePreference } from "./theme";
 import { useTheme } from "./useTheme";
 
-const OPTIONS: { value: ThemePreference; label: string; Icon: typeof Sun }[] = [
-  { value: "light", label: "Light", Icon: Sun },
-  { value: "dark", label: "Dark", Icon: Moon },
-  { value: "system", label: "System", Icon: Monitor },
+const OPTIONS: { value: ThemePreference; label: MessageKey; Icon: typeof Sun }[] = [
+  { value: "light", label: "theme.light", Icon: Sun },
+  { value: "dark", label: "theme.dark", Icon: Moon },
+  { value: "system", label: "theme.system", Icon: Monitor },
 ];
 
 /**
@@ -20,14 +22,16 @@ const OPTIONS: { value: ThemePreference; label: string; Icon: typeof Sun }[] = [
 export function ThemeSwitch({ compact = false, className }: { compact?: boolean; className?: string }) {
   const { preference, setPreference } = useTheme();
   const name = useId();
+  const t = useT();
 
   return (
     <div
       role="radiogroup"
-      aria-label="Colour theme"
+      aria-label={t("theme.label")}
       className={cn("inline-flex items-center gap-0.5 rounded-grove-control border border-border bg-surface p-0.5", className)}
     >
-      {OPTIONS.map(({ value, label, Icon }) => {
+      {OPTIONS.map(({ value, label: labelKey, Icon }) => {
+        const label = t(labelKey);
         const id = `${name}-${value}`;
         const selected = preference === value;
         return (

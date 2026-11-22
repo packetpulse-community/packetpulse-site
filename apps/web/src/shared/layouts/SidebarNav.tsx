@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { activeItemId, type NavSection } from "@/shared/config/navigation";
+import { navItemLabel, navSectionLabel } from "@/shared/config/nav-labels";
+import { useT } from "@/shared/i18n/I18nProvider";
 import { moduleForPath } from "@/shared/theme/module-scope";
 import { cn } from "@/shared/utils/cn";
 
@@ -18,6 +20,7 @@ export function SidebarNav({
   size?: "default" | "touch";
 }) {
   const pathname = usePathname();
+  const t = useT();
   const activeId = activeItemId(
     sections.flatMap((s) => s.items),
     pathname,
@@ -29,7 +32,7 @@ export function SidebarNav({
         <div key={section.id} className="flex flex-col gap-1">
           {section.showHeading && (
             <p className="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              {section.label}
+              {navSectionLabel(t, section)}
             </p>
           )}
           {section.items.map((item) => {
@@ -51,7 +54,7 @@ export function SidebarNav({
                 )}
               >
                 <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-                {item.label}
+                {navItemLabel(t, item)}
               </Link>
             );
           })}

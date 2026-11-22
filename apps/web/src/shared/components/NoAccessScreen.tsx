@@ -1,4 +1,7 @@
+"use client";
+
 import { ShieldAlert } from "lucide-react";
+import { useT } from "@/shared/i18n/I18nProvider";
 import { StatusScreen } from "./StatusScreen";
 
 // SCR-043 "no access": says in plain words why, and gives a valid destination
@@ -6,19 +9,21 @@ import { StatusScreen } from "./StatusScreen";
 // something their role does not allow.
 export function NoAccessScreen({
   mode,
-  destination = { label: "Go to your dashboard", href: "/dashboard" },
+  destination,
 }: {
   mode?: "page" | "embedded";
-  destination?: { label: string; href: string };
+  /** Only the target: the label is always the translated "Go to your dashboard". */
+  destination?: { href: string };
 }) {
+  const t = useT();
   return (
     <StatusScreen
       mode={mode}
       icon={<ShieldAlert className="h-6 w-6" />}
-      title="You do not have access to this page"
-      action={destination}
+      title={t("status.noAccess.title")}
+      action={{ label: t("status.goToDashboard"), href: destination?.href ?? "/dashboard" }}
     >
-      <p>Your account does not include this area. If you think it should, ask an administrator to check your role.</p>
+      <p>{t("status.noAccess.body")}</p>
     </StatusScreen>
   );
 }

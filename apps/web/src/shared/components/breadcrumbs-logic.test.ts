@@ -12,9 +12,9 @@ describe("buildCrumbs", () => {
 
   it("names a thread, never its id", () => {
     expect(buildCrumbs(`/forums/${UUID}`)).toEqual([
-      { label: "Home", href: "/dashboard" },
-      { label: "Forums", href: "/forums" },
-      { label: "Thread", href: null },
+      { label: "Home", labelKey: "crumb.home", href: "/dashboard" },
+      { label: "Forums", labelKey: "crumb.forums", href: "/forums" },
+      { label: "Thread", labelKey: "crumb.thread", href: null },
     ]);
   });
 
@@ -44,9 +44,9 @@ describe("buildCrumbs", () => {
 
   it("does not link a crumb whose path has no page", () => {
     expect(buildCrumbs("/settings/notifications")).toEqual([
-      { label: "Home", href: "/dashboard" },
-      { label: "Settings", href: null },
-      { label: "Notification settings", href: null },
+      { label: "Home", labelKey: "crumb.home", href: "/dashboard" },
+      { label: "Settings", labelKey: "crumb.settings", href: null },
+      { label: "Notification settings", labelKey: "crumb.notification-settings", href: null },
     ]);
   });
 

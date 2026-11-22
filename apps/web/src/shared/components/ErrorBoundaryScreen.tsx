@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo } from "react";
 import { TriangleAlert } from "lucide-react";
+import { useT } from "@/shared/i18n/I18nProvider";
 import { logClientEvent } from "@/shared/utils/clientLogger";
 import { errorReference, randomReference } from "@/shared/utils/errorReference";
 import { StatusScreen } from "./StatusScreen";
@@ -18,6 +19,7 @@ export function ErrorBoundaryScreen({
   reset: () => void;
   mode?: "page" | "embedded";
 }) {
+  const t = useT();
   const reference = useMemo(() => errorReference(error.digest, randomReference()), [error.digest]);
 
   useEffect(() => {
@@ -33,12 +35,12 @@ export function ErrorBoundaryScreen({
     <StatusScreen
       mode={mode}
       icon={<TriangleAlert className="h-6 w-6" />}
-      title="Something went wrong"
-      action={{ label: "Try again", onClick: reset }}
+      title={t("status.error.title")}
+      action={{ label: t("status.error.tryAgain"), onClick: reset }}
       reference={reference}
-      secondary={<a href="/dashboard" className="underline underline-offset-4 hover:text-foreground">Go to your dashboard</a>}
+      secondary={<a href="/dashboard" className="underline underline-offset-4 hover:text-foreground">{t("status.goToDashboard")}</a>}
     >
-      <p>We could not load this page. Nothing you entered has been lost. Try again in a moment.</p>
+      <p>{t("status.error.body")}</p>
     </StatusScreen>
   );
 }

@@ -10,14 +10,17 @@ import { cn } from "@/shared/utils/cn";
 import { buttonVariants } from "@/shared/ui/primitives/Button";
 import { useSessionHint, type SessionHint } from "@/shared/auth/session-hint";
 import { ThemeSwitch } from "@/shared/theme/ThemeSwitch";
+import { useT } from "@/shared/i18n/I18nProvider";
+import { LanguageSwitch } from "@/shared/i18n/LanguageSwitch";
+import type { MessageKey } from "@/shared/i18n/locales";
 
-const NAV_LINKS = [
-  { href: "/", label: "Home", Icon: Home },
-  { href: "/about", label: "About", Icon: Info },
-  { href: "/resources", label: "Resources", Icon: Book },
-  { href: "/blogs", label: "Blogs", Icon: FileText },
-  { href: "/tools", label: "Tools", Icon: Wrench },
-  { href: "/contact", label: "Contact", Icon: Phone },
+const NAV_LINKS: { href: string; label: MessageKey; Icon: typeof Home }[] = [
+  { href: "/", label: "site.nav.home", Icon: Home },
+  { href: "/about", label: "site.nav.about", Icon: Info },
+  { href: "/resources", label: "site.nav.resources", Icon: Book },
+  { href: "/blogs", label: "site.nav.blogs", Icon: FileText },
+  { href: "/tools", label: "site.nav.tools", Icon: Wrench },
+  { href: "/contact", label: "site.nav.contact", Icon: Phone },
 ];
 
 function NavLink({
@@ -28,11 +31,12 @@ function NavLink({
   onClick,
 }: {
   href: string;
-  label: string;
+  label: MessageKey;
   Icon: typeof Home;
   active: boolean;
   onClick?: () => void;
 }) {
+  const t = useT();
   return (
     <Link
       href={href}
@@ -42,8 +46,8 @@ function NavLink({
         active ? "bg-primary text-primary-foreground" : "text-text-secondary hover:bg-surface-subtle hover:text-text",
       )}
     >
-      <Icon className="h-4 w-4" />
-      {label}
+      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+      {t(label)}
     </Link>
   );
 }
@@ -52,6 +56,7 @@ function NavLink({
 // presence cookie has been read (the first paint of a prerendered page) a same-size placeholder
 // is shown, so the page never briefly claims the wrong state.
 function AuthActions({ hint, mobile, onNavigate }: { hint: SessionHint; mobile?: boolean; onNavigate?: () => void }) {
+  const t = useT();
   if (hint === "unknown") {
     return <div aria-hidden="true" className={mobile ? "h-20" : "h-9 w-44"} />;
   }
@@ -62,8 +67,8 @@ function AuthActions({ hint, mobile, onNavigate }: { hint: SessionHint; mobile?:
         onClick={onNavigate}
         className={cn(buttonVariants({ variant: "default", size: mobile ? "default" : "sm" }), mobile ? "w-full" : "h-auto py-2")}
       >
-        <LayoutDashboard className="mr-1.5 h-4 w-4" />
-        Dashboard
+        <LayoutDashboard className="me-1.5 h-4 w-4" aria-hidden="true" />
+        {t("common.dashboard")}
       </Link>
     );
   }
@@ -74,22 +79,23 @@ function AuthActions({ hint, mobile, onNavigate }: { hint: SessionHint; mobile?:
         onClick={onNavigate}
         className={cn("flex items-center text-sm font-medium text-text-secondary transition-colors hover:text-text", !mobile && "px-3 py-2")}
       >
-        <LogIn className="mr-1.5 h-4 w-4" />
-        Sign In
+        <LogIn className="me-1.5 h-4 w-4" aria-hidden="true" />
+        {t("common.signIn")}
       </Link>
       <Link
         href="/register"
         onClick={onNavigate}
         className={cn(buttonVariants({ variant: "default", size: mobile ? "default" : "sm" }), mobile ? "w-full" : "h-auto py-2")}
       >
-        <UserPlus className="mr-1.5 h-4 w-4" />
-        Sign Up
+        <UserPlus className="me-1.5 h-4 w-4" aria-hidden="true" />
+        {t("common.signUp")}
       </Link>
     </>
   );
 }
 
 export function Navbar() {
+  const t = useT();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -125,7 +131,7 @@ export function Navbar() {
         showTransparent ? "bg-transparent" : "border border-border bg-surface/95 backdrop-blur",
       )}
     >
-      <nav className="container flex h-16 items-center justify-between gap-4">
+      <nav className="container flex min-h-16 items-center justify-between gap-4">
         <Link href="/" className="flex shrink-0 items-center gap-2">
           <BrandLogo priority />
         </Link>
@@ -138,16 +144,17 @@ export function Navbar() {
 
         <div className="hidden flex-1 items-center justify-end gap-3 lg:flex">
           <div className="relative">
-            <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
               type="search"
-              placeholder="Search"
-              aria-label="Search the site (coming soon)"
+              placeholder={t("common.search")}
+              aria-label={t("site.searchSoonLabel")}
               disabled
-              title="Search coming soon"
-              className="w-40 rounded-grove-control border border-control bg-surface py-1.5 pl-9 pr-3 text-sm text-muted-foreground disabled:cursor-not-allowed disabled:opacity-60"
+              title={t("site.searchSoonTitle")}
+              className="w-40 max-w-full rounded-grove-control border border-control bg-surface py-1.5 ps-9 pe-3 text-sm text-muted-foreground disabled:cursor-not-allowed disabled:opacity-60"
             />
           </div>
+          <LanguageSwitch />
           <ThemeSwitch compact />
           <AuthActions hint={sessionHint} />
         </div>
@@ -159,7 +166,7 @@ export function Navbar() {
             setHidden(false);
           }}
           className="flex h-11 w-11 items-center justify-center rounded-grove-control text-text hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring lg:hidden"
-          aria-label={mobileOpen ? "Close menu" : "Open menu"}
+          aria-label={mobileOpen ? t("common.closeMenu") : t("common.openMenu")}
           aria-expanded={mobileOpen}
         >
           {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -177,7 +184,10 @@ export function Navbar() {
                 onClick={() => setMobileOpen(false)}
               />
             ))}
-            <ThemeSwitch className="self-start" />
+            <div className="flex flex-wrap items-center gap-2">
+              <ThemeSwitch />
+              <LanguageSwitch />
+            </div>
             <div className="flex flex-col gap-3 pt-2">
               <AuthActions hint={sessionHint} mobile onNavigate={() => setMobileOpen(false)} />
             </div>

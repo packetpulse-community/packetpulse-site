@@ -3,6 +3,8 @@
 
 export interface Crumb {
   label: string;
+  /** Message key for a registered title, so it can be translated. Absent for a page's own title (a thread's, a quiz's). */
+  labelKey?: string;
   /** null = shown as text, because that path has no page of its own. */
   href: string | null;
 }
@@ -84,6 +86,18 @@ function lookup(segments: string[]): RouteTitle | undefined {
   return undefined;
 }
 
+/** "My certificates" -> "my-certificates": the part after crumb. in the message key. */
+export function crumbSlug(label: string): string {
+  return label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+/** The message key for a registered crumb title (or "crumb.details" for an id); undefined for a guessed title. */
+export function crumbKey(segments: string[]): string | undefined {
+  const known = lookup(segments);
+  if (known) return `crumb.${crumbSlug(known.label)}`;
+  return looksLikeId(segments[segments.length - 1] ?? "") ? "crumb.details" : undefined;
+}
+
 /** The label for one crumb: registry first, then a readable guess — NEVER a raw id. */
 export function crumbLabel(segments: string[]): string {
   const known = lookup(segments);
@@ -103,13 +117,14 @@ export function buildCrumbs(pathname: string, lastTitle?: string | null): Crumb[
   const segments = pathname.split("/").filter(Boolean);
   if (segments.length < MIN_SEGMENTS_FOR_BREADCRUMBS) return [];
 
-  const crumbs: Crumb[] = [{ label: "Home", href: "/dashboard" }];
+  const crumbs: Crumb[] = [{ label: "Home", labelKey: "crumb.home", href: "/dashboard" }];
   segments.forEach((_, index) => {
     const upTo = segments.slice(0, index + 1);
     const isLast = index === segments.length - 1;
     const entry = lookup(upTo);
     const label = isLast && lastTitle?.trim() ? lastTitle.trim() : crumbLabel(upTo);
-    crumbs.push({ label, href: isLast || entry?.linkable === false ? null : `/${upTo.join("/")}` });
+    const titled = isLast && !!lastTitle?.trim();
+    crumbs.push({ label, ...(titled || !crumbKey(upTo) ? {} : { labelKey: crumbKey(upTo) }), href: isLast || entry?.linkable === false ? null : `/${upTo.join("/")}` });
   });
   return crumbs;
 }

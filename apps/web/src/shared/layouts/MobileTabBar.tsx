@@ -5,11 +5,14 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Ellipsis, LogOut, X } from "lucide-react";
 import { useAuth } from "@/shared/auth/AuthProvider";
-import { primaryRoleLabel } from "@/shared/auth/permissions";
+import { primaryRoleId } from "@/shared/auth/permissions";
 import { moduleForPath } from "@/shared/theme/module-scope";
 import { activeItemId, navigationFor } from "@/shared/config/navigation";
 import { authApi } from "@/features/auth/api/auth.api";
 import { cn } from "@/shared/utils/cn";
+import { useT } from "@/shared/i18n/I18nProvider";
+import { LanguageSwitch } from "@/shared/i18n/LanguageSwitch";
+import { navMobileLabel } from "@/shared/config/nav-labels";
 import { ThemeSwitch } from "@/shared/theme/ThemeSwitch";
 import { SidebarNav } from "./SidebarNav";
 
@@ -20,6 +23,7 @@ export function MobileTabBar() {
   const pathname = usePathname();
   const router = useRouter();
   const auth = useAuth();
+  const t = useT();
   const [moreOpen, setMoreOpen] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const moreButtonRef = useRef<HTMLButtonElement>(null);
@@ -64,7 +68,7 @@ export function MobileTabBar() {
   return (
     <>
       <nav
-        aria-label="Primary"
+        aria-label={t("nav.primary")}
         className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <ul className="flex overflow-x-auto px-1 pt-1">
@@ -75,7 +79,7 @@ export function MobileTabBar() {
               <li key={tab.id} className="flex flex-1">
                 <Link href={tab.href} aria-current={active ? "page" : undefined} data-module={moduleForPath(tab.href)} className={tabClass(active)}>
                   <Icon className="h-5 w-5" aria-hidden="true" />
-                  {tab.mobileLabel ?? tab.label}
+                  {navMobileLabel(t, tab)}
                 </Link>
               </li>
             );
@@ -90,7 +94,7 @@ export function MobileTabBar() {
               className={tabClass(moreActive)}
             >
               <Ellipsis className="h-5 w-5" aria-hidden="true" />
-              More
+              {t("common.more")}
             </button>
           </li>
         </ul>
@@ -102,7 +106,7 @@ export function MobileTabBar() {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="More"
+            aria-label={t("nav.more")}
             className="absolute inset-x-0 bottom-0 flex max-h-[85vh] flex-col rounded-t-grove-panel border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] shadow-grove-overlay"
           >
             <div className="flex items-center justify-between border-b border-border px-4 py-3">
@@ -110,22 +114,24 @@ export function MobileTabBar() {
                 <span className="text-sm font-medium text-text">
                   {auth.firstName} {auth.lastName}
                 </span>
-                <span className="text-xs text-muted-foreground">{primaryRoleLabel(auth)}</span>
+                <span className="text-xs text-muted-foreground">{t.dynamic(`role.${primaryRoleId(auth)}`, "Member")}</span>
               </div>
               <button
                 ref={closeRef}
                 type="button"
                 onClick={() => setMoreOpen(false)}
-                aria-label="Close menu"
+                aria-label={t("common.closeMenu")}
                 className="flex h-11 w-11 items-center justify-center rounded-grove-control text-text-secondary hover:text-text"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <nav aria-label="More" className="flex flex-col gap-1 overflow-y-auto p-4">
+            <nav aria-label={t("nav.more")} className="flex flex-col gap-1 overflow-y-auto p-4">
               <div className="px-3 pb-2 pt-1">
-                <p className="mb-1.5 text-xs font-medium text-text-secondary">Theme</p>
+                <p className="mb-1.5 text-xs font-medium text-text-secondary">{t("theme.label")}</p>
                 <ThemeSwitch />
+                <p className="mb-1.5 mt-3 text-xs font-medium text-text-secondary">{t("language.label")}</p>
+                <LanguageSwitch showLabel={false} />
               </div>
               <SidebarNav sections={mobile.more} onNavigate={() => setMoreOpen(false)} size="touch" />
               <button
@@ -133,8 +139,8 @@ export function MobileTabBar() {
                 onClick={handleLogout}
                 className="mt-2 flex min-h-11 w-full items-center gap-3 rounded-grove-control px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-surface-subtle hover:text-text"
               >
-                <LogOut className="h-5 w-5" />
-                Log out
+                <LogOut className="h-5 w-5" aria-hidden="true" />
+                {t("common.logOut")}
               </button>
             </nav>
           </div>

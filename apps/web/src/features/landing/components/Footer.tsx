@@ -1,6 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import { Send, MessageCircle } from "lucide-react";
 import { BrandLogo } from "@/shared/components/BrandLogo";
+import { useT } from "@/shared/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/locales";
 import { SessionAwareLink } from "@/shared/auth/SessionAwareLink";
 
 // lucide-react dropped brand/logo icons (trademark reasons) — small inline SVGs
@@ -28,14 +32,14 @@ function LinkedinIcon(props: React.SVGProps<SVGSVGElement>) {
 
 const QUICK_LINK_CLASS = "text-sm text-text-secondary transition-colors hover:text-text";
 
-const QUICK_LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/about", label: "About" },
-  { href: "/resources", label: "Resources" },
-  { href: "/recordings", label: "Recordings" },
-  { href: "/blogs", label: "Blogs" },
-  { href: "/tools", label: "Tools" },
-  { href: "/contact", label: "Contact" },
+const QUICK_LINKS: { href: string; label: MessageKey }[] = [
+  { href: "/", label: "site.nav.home" },
+  { href: "/about", label: "site.nav.about" },
+  { href: "/resources", label: "site.nav.resources" },
+  { href: "/recordings", label: "site.nav.recordings" },
+  { href: "/blogs", label: "site.nav.blogs" },
+  { href: "/tools", label: "site.nav.tools" },
+  { href: "/contact", label: "site.nav.contact" },
 ];
 
 // Same real accounts the reference community site (packetpulse.vercel.app) links to.
@@ -47,6 +51,7 @@ const SOCIAL_LINKS = [
 ];
 
 export function Footer() {
+  const t = useT();
   return (
     <footer className="border-t border-border bg-surface">
       <div className="container grid gap-10 py-14 md:grid-cols-3">
@@ -54,9 +59,7 @@ export function Footer() {
           <Link href="/">
             <BrandLogo />
           </Link>
-          <p className="max-w-xs text-sm text-text-secondary">
-            A thriving community of networking professionals. Learn, share, and advance your networking career.
-          </p>
+          <p className="max-w-xs text-sm text-text-secondary">{t("footer.tagline")}</p>
           <div className="flex gap-3">
             {SOCIAL_LINKS.map(({ href, label, Icon }) => (
               <a
@@ -74,25 +77,25 @@ export function Footer() {
         </div>
 
         <div>
-          <h2 className="mb-4 text-sm font-semibold">Quick Links</h2>
+          <h2 className="mb-4 text-sm font-semibold">{t("footer.quickLinks")}</h2>
           <ul className="flex flex-col gap-2">
             {QUICK_LINKS.map((link) => (
               <li key={link.href + link.label}>
                 <Link href={link.href} className={QUICK_LINK_CLASS}>
-                  {link.label}
+                  {t(link.label)}
                 </Link>
               </li>
             ))}
             <SessionAwareLink
               asListItem
-              signedOut={{ href: "/login", label: "Sign In" }}
-              signedIn={{ href: "/dashboard", label: "Dashboard" }}
+              signedOut={{ href: "/login", label: t("common.signIn") }}
+              signedIn={{ href: "/dashboard", label: t("common.dashboard") }}
               className={QUICK_LINK_CLASS}
               placeholderClassName="h-5 w-16"
             />
             <SessionAwareLink
               asListItem
-              signedOut={{ href: "/register", label: "Join Us" }}
+              signedOut={{ href: "/register", label: t("common.joinUs") }}
               signedIn={null}
               className={QUICK_LINK_CLASS}
               placeholderClassName="h-5 w-16"
@@ -101,7 +104,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h2 className="mb-4 text-sm font-semibold">Contact Us</h2>
+          <h2 className="mb-4 text-sm font-semibold">{t("footer.contactUs")}</h2>
           <ul className="flex flex-col gap-2 text-sm text-text-secondary">
             <li>
               <a href="mailto:packetpulse25@gmail.com" className="hover:text-text">
@@ -119,7 +122,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-border py-6 text-center text-sm text-text-secondary">
-        © {new Date().getFullYear()} Packet Pulse. All rights reserved.
+        {t("footer.copyright", { year: new Date().getFullYear() })}
       </div>
     </footer>
   );

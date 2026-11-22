@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Command } from "cmdk";
 import { useAuth } from "@/shared/auth/AuthProvider";
 import { navigationFor } from "@/shared/config/navigation";
+import { useT } from "@/shared/i18n/I18nProvider";
 
 // The primary cross-domain navigation mechanism (plan §6) — fuzzy-searches across
 // domains rather than requiring the user to know where something lives in a menu
@@ -15,6 +16,7 @@ export function CommandPalette() {
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const router = useRouter();
   const auth = useAuth();
+  const t = useT();
   // Role-aware: only what this person may use (the server re-checks every page anyway).
   const entries = useMemo(() => navigationFor(auth).palette, [auth]);
 
@@ -77,32 +79,34 @@ export function CommandPalette() {
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Command palette"
+        aria-label={t("palette.title")}
         onKeyDown={trapTab}
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-lg rounded-grove-card border border-border bg-surface text-text shadow-grove-overlay"
       >
-        <Command label="Command palette">
+        <Command label={t("palette.title")}>
           <Command.Input
             autoFocus
-            aria-label="Search PacketPulse"
-            placeholder="Search PacketPulse…"
+            aria-label={t("palette.searchLabel")}
+            placeholder={t("palette.searchPlaceholder")}
             className="w-full border-b border-border bg-transparent px-4 py-3 outline-none"
           />
           <Command.List className="max-h-96 overflow-y-auto p-2">
-            <Command.Empty className="px-2 py-4 text-center text-sm text-muted-foreground">No results.</Command.Empty>
+            <Command.Empty className="px-2 py-4 text-center text-sm text-muted-foreground">{t("palette.empty")}</Command.Empty>
             {groups.map((group) => (
-              <Command.Group key={group} heading={group} className="px-2 py-1 text-xs text-muted-foreground">
+              <Command.Group
+                key={group}
+                heading={t.dynamic(entries.find((c) => c.group === group)?.groupKey ?? "", group)} className="px-2 py-1 text-xs text-muted-foreground">
                 {entries
                   .filter((c) => c.group === group)
                   .map((cmd) => (
                     <Command.Item
                       key={cmd.id}
-                      value={`${cmd.label} ${cmd.keywords?.join(" ") ?? ""}`}
+                      value={`${t.dynamic(cmd.labelKey, cmd.label)} ${cmd.label} ${cmd.keywords?.join(" ") ?? ""}`}
                       onSelect={() => go(cmd.href)}
                       className="cursor-pointer rounded-grove-tag px-2 py-2 text-sm data-[selected=true]:bg-surface-subtle"
                     >
-                      {cmd.label}
+                      {t.dynamic(cmd.labelKey, cmd.label)}
                     </Command.Item>
                   ))}
               </Command.Group>

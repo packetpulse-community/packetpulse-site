@@ -5,9 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { useAuth } from "@/shared/auth/AuthProvider";
-import { primaryRoleLabel } from "@/shared/auth/permissions";
+import { primaryRoleId } from "@/shared/auth/permissions";
 import { navigationFor } from "@/shared/config/navigation";
 import { authApi } from "@/features/auth/api/auth.api";
+import { useT } from "@/shared/i18n/I18nProvider";
 import { BrandLogo } from "@/shared/components/BrandLogo";
 import { SidebarNav } from "./SidebarNav";
 
@@ -16,6 +17,7 @@ import { SidebarNav } from "./SidebarNav";
 export function AppSidebar() {
   const router = useRouter();
   const auth = useAuth();
+  const t = useT();
   const { sidebar } = useMemo(() => navigationFor(auth), [auth]);
 
   async function handleLogout() {
@@ -34,7 +36,7 @@ export function AppSidebar() {
         </Link>
       </div>
 
-      <nav aria-label="Main" className="flex flex-1 flex-col gap-1 overflow-y-auto p-4">
+      <nav aria-label={t("nav.main")} className="flex flex-1 flex-col gap-1 overflow-y-auto p-4">
         <SidebarNav sections={sidebar} />
       </nav>
 
@@ -47,15 +49,15 @@ export function AppSidebar() {
             <span className="text-sm font-medium text-text">
               {auth?.firstName} {auth?.lastName}
             </span>
-            <span className="text-xs text-muted-foreground">{auth ? primaryRoleLabel(auth) : "Member"}</span>
+            <span className="text-xs text-muted-foreground">{t.dynamic(`role.${auth ? primaryRoleId(auth) : "member"}`, "Member")}</span>
           </div>
         </div>
         <button
           onClick={handleLogout}
           className="flex w-full items-center gap-3 rounded-grove-control px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-surface-subtle hover:text-text"
         >
-          <LogOut className="h-5 w-5" />
-          Log out
+          <LogOut className="h-5 w-5" aria-hidden="true" />
+          {t("common.logOut")}
         </button>
       </div>
     </aside>

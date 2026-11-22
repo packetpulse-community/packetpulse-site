@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useT } from "@/shared/i18n/I18nProvider";
 import { buttonVariants } from "@/shared/ui/primitives/Button";
 import { cn } from "@/shared/utils/cn";
 
@@ -23,6 +26,7 @@ interface StatusScreenProps {
 // One layout for every SCR-043 error screen so they share structure: one H1, one
 // primary action, plain language, tokens only (works in both themes).
 export function StatusScreen({ icon, title, children, action, reference, secondary, mode = "page" }: StatusScreenProps) {
+  const t = useT();
   const Wrapper = mode === "page" ? "main" : "div";
   return (
     <Wrapper
@@ -54,7 +58,7 @@ export function StatusScreen({ icon, title, children, action, reference, seconda
       {secondary && <div className="text-sm text-muted-foreground">{secondary}</div>}
       {reference && (
         <p className="text-xs text-muted-foreground">
-          If this keeps happening, tell support this reference: <code className="font-mono text-foreground">{reference}</code>
+          {t("status.reference")} <code className="font-mono text-foreground">{reference}</code>
         </p>
       )}
     </Wrapper>
