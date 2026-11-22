@@ -1,6 +1,8 @@
 "use client";
 
 import { Toaster } from "sonner";
+import { usePathname } from "next/navigation";
+import { moduleForPath } from "@/shared/theme/module-scope";
 import { LegacyScope } from "@/shared/theme/LegacyScope";
 import { useTheme } from "@/shared/theme/useTheme";
 import { CommandPalette } from "@/shared/components/CommandPalette";
@@ -17,6 +19,7 @@ import { MobileTabBar } from "./MobileTabBar";
 // just an admin-only exception.
 export function WorkflowShell({ children }: { children: React.ReactNode }) {
   const { resolved } = useTheme();
+  const pathname = usePathname();
   return (
     <BreadcrumbsProvider>
       <div className="min-h-screen bg-background text-foreground">
@@ -27,7 +30,14 @@ export function WorkflowShell({ children }: { children: React.ReactNode }) {
         <div className="lg:ml-[232px]">
           <AppTopbar />
           <Breadcrumbs />
-          <main id="main" tabIndex={-1} className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-8 pb-24 outline-none lg:px-8 lg:pb-8">
+          {/* Page container (Document 2 section 7): content up to 1160 px, padding 16/24/32/40.
+              data-module scopes the module accent for this page only; the shell around it stays neutral. */}
+          <main
+            id="main"
+            tabIndex={-1}
+            data-module={moduleForPath(pathname)}
+            className="container flex flex-col gap-4 py-8 pb-24 outline-none lg:pb-8"
+          >
             <ResendVerificationBanner />
             <ConsentBanner />
             {/* Dark tokens for screens not yet migrated to Grove (see theme/legacy-routes.ts). */}

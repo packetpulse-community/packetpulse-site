@@ -88,6 +88,8 @@ const config: Config = {
           "on-destructive": "var(--grove-on-destructive)",
           scrim: "var(--grove-scrim)",
         },
+        // The active module's accent (see shared/styles/module-scope.css). Without data-module it is the brand.
+        module: { DEFAULT: "var(--module-accent)", soft: "var(--module-accent-soft)" },
         "module-community": { DEFAULT: "var(--module-community)", soft: "var(--module-community-soft)" },
         "module-learning": { DEFAULT: "var(--module-learning)", soft: "var(--module-learning-soft)" },
         "module-recruitment": {
@@ -149,7 +151,7 @@ const config: Config = {
         small: ["0.875rem", { lineHeight: "1.25rem" }],
         section: ["1.5rem", { lineHeight: "2rem", fontWeight: "600" }],
         "card-title": ["1.0625rem", { lineHeight: "1.5rem", fontWeight: "600" }],
-        page: ["clamp(1.875rem, 1.2rem + 2.2vw, 3rem)", { lineHeight: "1.15", fontWeight: "700" }],
+        page: ["clamp(1.875rem, 1.25rem + 1.6vw, 3rem)", { lineHeight: "1.15", fontWeight: "700" }],
         metric: ["1.875rem", { lineHeight: "2.25rem", fontWeight: "600" }],
       },
       keyframes: {

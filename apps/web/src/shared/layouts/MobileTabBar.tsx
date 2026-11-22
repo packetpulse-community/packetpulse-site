@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Ellipsis, LogOut, X } from "lucide-react";
 import { useAuth } from "@/shared/auth/AuthProvider";
 import { primaryRoleLabel } from "@/shared/auth/permissions";
+import { moduleForPath } from "@/shared/theme/module-scope";
 import { activeItemId, navigationFor } from "@/shared/config/navigation";
 import { authApi } from "@/features/auth/api/auth.api";
 import { cn } from "@/shared/utils/cn";
@@ -57,7 +58,7 @@ export function MobileTabBar() {
   const tabClass = (active: boolean) =>
     cn(
       "flex min-h-11 min-w-16 flex-1 flex-col items-center justify-center gap-0.5 rounded-grove-control px-2 py-1 text-[11px] font-medium transition-colors",
-      active ? "text-primary-text" : "text-text-secondary hover:text-text",
+      active ? "text-module" : "text-text-secondary hover:text-text",
     );
 
   return (
@@ -72,7 +73,7 @@ export function MobileTabBar() {
             const active = tab.group === activeGroup;
             return (
               <li key={tab.id} className="flex flex-1">
-                <Link href={tab.href} aria-current={active ? "page" : undefined} className={tabClass(active)}>
+                <Link href={tab.href} aria-current={active ? "page" : undefined} data-module={moduleForPath(tab.href)} className={tabClass(active)}>
                   <Icon className="h-5 w-5" aria-hidden="true" />
                   {tab.mobileLabel ?? tab.label}
                 </Link>

@@ -1,0 +1,58 @@
+/* Module scoping (DEC-005, Document 2 section 4.2, G2).
+   "Module colors identify function; they do not replace the brand. Never make a whole page one module
+   color. The shell, neutrals and primary buttons stay the same everywhere (DES-005)."
+
+   An element with data-module="community|learning|recruitment|payments" re-points two variables for its
+   subtree: --module-accent (the accent) and --module-accent-soft (its soft background). Without a
+   data-module the accent is the brand, so admin and settings stay neutral. Primary buttons use the brand
+   tokens, not these, and never change. Light and dark values come from grove-tokens.css. */
+:root {
+  --module-accent: var(--grove-brand-text);
+  --module-accent-soft: var(--grove-subtle);
+}
+
+[data-module="community"] {
+  --module-accent: var(--module-community);
+  --module-accent-soft: var(--module-community-soft);
+}
+
+[data-module="learning"] {
+  --module-accent: var(--module-learning);
+  --module-accent-soft: var(--module-learning-soft);
+}
+
+[data-module="recruitment"] {
+  --module-accent: var(--module-recruitment);
+  --module-accent-soft: var(--module-recruitment-soft);
+}
+
+[data-module="payments"] {
+  --module-accent: var(--module-payments);
+  --module-accent-soft: var(--module-payments-soft);
+}
+
+@layer components {
+  /* Progress bars and meters: the fill takes the active module's accent. */
+  .module-progress {
+    background-color: var(--module-accent);
+  }
+
+  /* Icon tile (page header, card heading): soft background, accent glyph. */
+  .module-tile {
+    background-color: var(--module-accent-soft);
+    color: var(--module-accent);
+  }
+
+  /* Soft background for a tinted area (never a whole page). */
+  .module-soft {
+    background-color: var(--module-accent-soft);
+  }
+
+  /* Active navigation (Document 2 section 6, Selected): subtle tint plus an inset marker bar in the
+     module accent. Never colour alone: the item also carries aria-current. */
+  .module-nav-active {
+    background-color: var(--grove-subtle);
+    color: var(--grove-text);
+    box-shadow: inset 3px 0 0 var(--module-accent);
+  }
+}

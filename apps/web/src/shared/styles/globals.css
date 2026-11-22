@@ -1,5 +1,6 @@
 /* Signal Grove tokens: the default theme (light on :root, dark on .dark). */
 @import "./grove-tokens.css";
+@import "./module-scope.css";
 
 @tailwind base;
 @tailwind components;
