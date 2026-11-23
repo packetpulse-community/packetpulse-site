@@ -16,9 +16,9 @@ Evidence is from the repository at the head of `feat/2.0-stabilise`. Paths and f
 | M5 Prove and verify | 3 | 1 | 2 | 0 |
 | M6 Careers | 8 | 0 | 8 | 0 |
 | M7 Operations | 6 | 3 | 3 | 0 |
-| M8 Release | 6 | 1 | 5 | 0 |
+| M8 Release | 6 | 3 | 3 | 0 |
 | M9 Improve | 2 | 0 | 2 | 0 |
-| **Total** | **56** | **32** | **23** | **0** |
+| **Total** | **56** | **34** | **21** | **0** |
 
 **Next in Document 4 order:** close M0 (TASK-001, 002, 006 need your approval or a second reviewer; TASK-003 and 005 are doable now; TASK-004 is blocked on hosting access), then start M1 with TASK-008 (permission engine), which almost everything else depends on.
 
@@ -82,7 +82,7 @@ Evidence is from the repository at the head of `feat/2.0-stabilise`. Paths and f
 
 | Task | Status | Evidence and what remains |
 | --- | --- | --- |
-| TASK-032 Assessment engine | In progress | Quizzes, attempts, scoring, certificates. **Done on `feat/2.0-stabilise`:** per-quiz attempt cap (`maxAttempts`, default 3, null = unlimited), retake gap, server-side `deadlineAt` fixed at start and enforced on submit (5 s grace, late = 409, attempt marked expired and still counted), quiz `expiresAt`, lazy expiry of abandoned attempts, resume of a running attempt, certificate retention (`Certificate` FKs are NO ACTION; deleting a quiz that issued certificates archives it), SCR-034 shows attempts remaining and a server-clock timer. Migration `20261120185429_quiz_integrity`; 22 e2e tests in `quiz-integrity.e2e-spec.ts` (full e2e 223 pass), 5 web unit tests. Fixes S-7, S-9, D-1, D-4 (except `version`). **Remains:** quiz `version`, autosave of answers (PRD-017), expiry as a scheduled job (currently lazy), certificate validity period, admin quiz table wording (see below), browser walkthrough of SCR-034 |
+| TASK-032 Assessment engine | In progress | Done (22 Nov): for new quizzes 3 attempts per 90 days, 7-day retake gap, 70% pass mark (60 to 80), randomised pool at least twice an attempt, honesty statement, per-answer autosave with resume, weak topics without correct answers, 24-month validity with a 60-day reminder, admin extra time with audit, the SCR-034 flow. Existing quizzes keep their limits until edited. Remaining: browser check of dark mode, locked screen, extra-time panel and timer announcements; evidence link (M5); include extra-time grants in the data export |
 | TASK-033 Evidence submission and review | Open | Only self-entered `UserCertification` rows |
 | TASK-034 Badge lifecycle, public verification page | Open | A public certificate verifier exists (precursor); no labels, expiry, revoke flow |
 
@@ -109,10 +109,10 @@ Evidence is from the repository at the head of `feat/2.0-stabilise`. Paths and f
 | --- | --- | --- |
 | TASK-049 Staged rollout of existing members | Open | Needs TASK-004 and TASK-017 first |
 | TASK-050 Accessibility and device pass | In progress | Done: axe-core component scan in the unit tests and a route scan runner; every scanned page, in light, dark and 375px, reports 0 violations; `docs/ops/accessibility.md` with a manual checklist. Remaining: a real screen-reader and device pass by a person, which automation cannot replace |
-| TASK-051 Localization | Open | `lang="en"`, no i18n |
+| TASK-051 Localization | In progress | Done (22 Nov) for the shell: translation-file i18n with English default and Hindi first (any further language = one JSON file), language switch with announcement, formatters for dates and Indian digit grouping, `docs/ops/i18n.md`. Remaining: every other feature's strings, Hindi native review, owner decision on per-request rendering (every route is now dynamic) |
 | TASK-052 Hide from companies | Open | Depends on M6 |
 | TASK-053 Recruiter reminders and status messages | Open | Depends on M6 |
-| TASK-054 Public trust pages | Open | Privacy page is a 24-line placeholder; Fees and How verification works do not exist |
+| TASK-054 Public trust pages | In progress | Done (22 Nov): community guidelines page and a draft Fees page (SCR-002) behind the `pages.fees` switch (off by default, no prices). Remaining: Fees wording review, How verification works page, trust-page links from badges, privacy and terms are placeholders |
 | TASK-055 AI drafting behind review gates | Open | None |
 | TASK-056 Post-launch monitoring | Open | Depends on TASK-005, TASK-045 |
 
@@ -206,4 +206,8 @@ Recorded in `CLAUDE.md` section 5 and in [Doc 15](15-ui-ux-alignment-review.md) 
 ## Recovery batch 1 (22 Nov 2026)
 
 Verified independently: 15 commits, all authored by the owner, no attribution lines; backend e2e 469 across 31 suites; web unit tests 540; `next build` 54 pages; migration rehearsal and dependency audit gate pass. **Migration for the owner to apply before the next backend deploy:** `20261122100000_candidate_type_required_details`. Neither session viewed the new screens in a browser; see Doc 15 section 6.3 (F1 to F8).
+
+## Recovery batch 2 (22 Nov 2026)
+
+Verified independently: backend e2e 498 across 32 suites, web unit tests 621, `tsc`, `next build`, migration rehearsal and dependency audit gate pass; 16 commits, all authored by the owner, no attribution lines. **Migrations for the owner to apply (in order, before the next backend deploy):** `20261122100000_candidate_type_required_details` (batch 1) and `20261122140000_assessment_engine` (run the duplicate-answers check in Doc 15 F11 first). New feature switch `pages.fees` (off by default). Home, Dashboard, shell, wordmark, language switch and the assessment attempt flow are built; the open follow-ups are F9 to F16 in [Doc 15](15-ui-ux-alignment-review.md) section 6.3.
 
