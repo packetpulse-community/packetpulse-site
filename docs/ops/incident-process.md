@@ -85,6 +85,8 @@ Channels, in order: email to affected members (the platform sends through Resend
 
 ### Regulator and legal duty (DPDP)
 
+The full personal-data-breach procedure (who decides, who is told and when, decision tree, templates, evidence list, rehearsal script and log) is in [breach-response.md](breach-response.md). The section below is the summary.
+
 PacketPulse processes personal data of people in India, so the Digital Personal Data Protection Act, 2023 and its Rules apply. As understood today, a personal data breach must be reported to the Data Protection Board of India and to each affected person. The Rules set a short initial deadline and a more detailed report afterwards. **Counsel must confirm the current applicability, the exact deadlines (the drafts discussed 72 hours for the detailed report), the required content and the form of the notice before the first real incident, and this document must be updated with the answer.** Until then: treat the clock as running from the moment the incident lead is aware of a possible breach, and involve counsel in the first hour of any SEV1.
 
 `[OWNER: counsel contact and confirmed deadlines]`
