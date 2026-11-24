@@ -1,7 +1,6 @@
 import { Logger, Module, OnModuleInit } from "@nestjs/common";
-import { BullModule, InjectQueue } from "@nestjs/bullmq";
+import { InjectJobQueue, JobQueuesModule, type JobQueue } from "../../common/jobs";
 import { ConfigService } from "@nestjs/config";
-import { Queue } from "bullmq";
 import { NotificationsModule } from "../notifications";
 import { AdminModule } from "../admin";
 import { QuizzesController } from "./presentation/controllers/quizzes.controller";
@@ -14,7 +13,7 @@ import { AssessmentProcessor } from "./infrastructure/assessment.processor";
 import { ASSESSMENT_QUEUE, EXPIRY_CHECK_EVERY_MS, EXPIRY_SCHEDULER_ID, JOB_EXPIRY_REMINDERS } from "./application/assessment-expiry.constants";
 
 @Module({
-  imports: [NotificationsModule, AdminModule, BullModule.registerQueue({ name: ASSESSMENT_QUEUE })],
+  imports: [NotificationsModule, AdminModule, JobQueuesModule.register(ASSESSMENT_QUEUE)],
   controllers: [QuizzesController],
   providers: [QuizzesService, QuizAttemptsService, CertificatesService, QuizExtraTimeService, CertificateExpiryService, AssessmentProcessor],
 })
@@ -22,7 +21,7 @@ export class QuizzesModule implements OnModuleInit {
   private readonly logger = new Logger(QuizzesModule.name);
 
   constructor(
-    @InjectQueue(ASSESSMENT_QUEUE) private readonly queue: Queue,
+    @InjectJobQueue(ASSESSMENT_QUEUE) private readonly queue: JobQueue,
     private readonly config: ConfigService,
   ) {}
 
@@ -31,9 +30,9 @@ export class QuizzesModule implements OnModuleInit {
   async onModuleInit() {
     if (this.config.get<string>("NODE_ENV") === "test" && this.config.get<string>("ASSESSMENT_SCHEDULER") !== "on") return;
     try {
-      await this.queue.upsertJobScheduler(
+      await this.queue.schedule(
         EXPIRY_SCHEDULER_ID,
-        { every: EXPIRY_CHECK_EVERY_MS },
+        EXPIRY_CHECK_EVERY_MS,
         { name: JOB_EXPIRY_REMINDERS, data: {}, opts: { removeOnComplete: { count: 7 }, removeOnFail: { count: 7 } } },
       );
     } catch (err) {

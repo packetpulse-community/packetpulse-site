@@ -1,7 +1,6 @@
 import { Logger, Module, OnModuleInit } from "@nestjs/common";
-import { BullModule, InjectQueue } from "@nestjs/bullmq";
+import { InjectJobQueue, JobQueuesModule, type JobQueue } from "../../common/jobs";
 import { ConfigService } from "@nestjs/config";
-import { Queue } from "bullmq";
 import { ConsentModule } from "../consent";
 import { FilesModule } from "../files";
 import { ResumesController } from "./presentation/resumes.controller";
@@ -14,7 +13,7 @@ import { JOB_SWEEP, RESUME_QUEUE, ResumeJob, SWEEP_EVERY_MS, SWEEP_SCHEDULER_ID 
 // Resume upload, parsing and review (TASK-024). Files go through FilesModule's private pipeline;
 // FeatureFlagsService and StorageProvider come from global modules.
 @Module({
-  imports: [BullModule.registerQueue({ name: RESUME_QUEUE }), FilesModule, ConsentModule],
+  imports: [JobQueuesModule.register(RESUME_QUEUE), FilesModule, ConsentModule],
   controllers: [ResumesController],
   providers: [ResumesService, ResumeParseService, DocumentExtractor, ResumeProcessor],
   exports: [ResumesService],
@@ -23,7 +22,7 @@ export class ResumesModule implements OnModuleInit {
   private readonly logger = new Logger(ResumesModule.name);
 
   constructor(
-    @InjectQueue(RESUME_QUEUE) private readonly queue: Queue<ResumeJob>,
+    @InjectJobQueue(RESUME_QUEUE) private readonly queue: JobQueue<ResumeJob>,
     private readonly config: ConfigService,
   ) {}
 
@@ -33,7 +32,7 @@ export class ResumesModule implements OnModuleInit {
   async onModuleInit() {
     if (this.config.get<string>("NODE_ENV") === "test" && this.config.get<string>("RESUMES_SCHEDULER") !== "on") return;
     try {
-      await this.queue.upsertJobScheduler(SWEEP_SCHEDULER_ID, { every: SWEEP_EVERY_MS }, { name: JOB_SWEEP, data: {}, opts: { removeOnComplete: { count: 24 }, removeOnFail: { count: 24 } } });
+      await this.queue.schedule(SWEEP_SCHEDULER_ID, SWEEP_EVERY_MS, { name: JOB_SWEEP, data: {}, opts: { removeOnComplete: { count: 24 }, removeOnFail: { count: 24 } } });
     } catch (err) {
       this.logger.error(`The resume sweep could not be scheduled: ${(err as Error).message}`);
     }

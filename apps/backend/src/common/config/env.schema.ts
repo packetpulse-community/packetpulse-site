@@ -14,7 +14,15 @@ const BaseEnvSchema = z.object({
   PORT: z.coerce.number().int().default(4000),
   PLATFORM_MODE: PlatformModeSchema,
   DATABASE_URL: z.string().min(1),
-  REDIS_URL: z.string().min(1),
+  // Redis mode (owner request 24 Nov 2026, docs/ops/redis-usage.md). on = BullMQ queues, Redis counters
+  // and pub/sub, as before. off = no connection to Redis at all: jobs and counters live in Postgres,
+  // realtime runs in-process. Unset = the database flag `infrastructure.redis` decides (default on).
+  // Applied at backend start, never hot-switched. The environment variable wins over the flag.
+  REDIS_MODE: z.enum(["on", "off"]).optional(),
+  // Required only when the mode is on (checked at start, because the mode can come from the database flag).
+  REDIS_URL: z.string().min(1).optional(),
+  // BullMQ key prefix, for tests that need an isolated queue namespace. Leave unset in production.
+  QUEUE_PREFIX: z.string().optional(),
   JWT_ACCESS_SECRET: z.string().min(32),
   JWT_REFRESH_SECRET: z.string().min(32),
   JWT_ACCESS_EXPIRES_IN: z.string().default("15m"),

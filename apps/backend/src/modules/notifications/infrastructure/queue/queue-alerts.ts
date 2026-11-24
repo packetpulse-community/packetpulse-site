@@ -1,5 +1,6 @@
 import { Logger } from "@nestjs/common";
-import { Job, UnrecoverableError } from "bullmq";
+import { UnrecoverableError } from "bullmq";
+import type { QueuedJob } from "../../../../common/jobs";
 import { notifyAlertWebhook } from "./alert-webhook";
 
 export function recipientDomain(address: string | undefined): string {
@@ -22,7 +23,7 @@ export function logQueueAlert(
 export function handleJobFailed(
   logger: Logger,
   queue: string,
-  job: Job | undefined,
+  job: QueuedJob | undefined,
   error: Error,
   extra: Record<string, unknown> = {},
 ) {

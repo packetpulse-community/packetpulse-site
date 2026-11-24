@@ -1,6 +1,6 @@
 import { Logger, Optional } from "@nestjs/common";
-import { OnWorkerEvent, Processor, WorkerHost } from "@nestjs/bullmq";
-import { Job, UnrecoverableError } from "bullmq";
+import { UnrecoverableError } from "bullmq";
+import { JobProcessor, type JobHandler, type QueuedJob } from "../../../../common/jobs";
 import { Prisma } from "@prisma/client";
 import { PrismaService } from "../../../../prisma/prisma.service";
 import { RealtimeEmitterService } from "../../../../common/realtime/realtime-emitter.service";
@@ -9,8 +9,8 @@ import { FanoutJobData } from "../../application/services/notifications.service"
 import { FANOUT_QUEUE, STALL_SETTINGS } from "./queue-config";
 import { handleJobFailed, handleJobStalled, handleWorkerError } from "./queue-alerts";
 
-@Processor(FANOUT_QUEUE, { concurrency: 5, ...STALL_SETTINGS })
-export class FanoutProcessor extends WorkerHost {
+@JobProcessor(FANOUT_QUEUE, { concurrency: 5, ...STALL_SETTINGS })
+export class FanoutProcessor implements JobHandler {
   private readonly logger = new Logger(FanoutProcessor.name);
 
   constructor(
@@ -19,10 +19,9 @@ export class FanoutProcessor extends WorkerHost {
     // Optional: without it only the in-app row is written, as before TASK-021.
     @Optional() private readonly dispatcher?: NotificationDispatcher,
   ) {
-    super();
   }
 
-  async process(job: Job<FanoutJobData>) {
+  async process(job: QueuedJob<FanoutJobData>) {
     const { userId, type, payload } = job.data;
     let notification;
     try {
@@ -57,17 +56,14 @@ export class FanoutProcessor extends WorkerHost {
     }
   }
 
-  @OnWorkerEvent("failed")
-  onFailed(job: Job<FanoutJobData> | undefined, error: Error) {
+  onFailed(job: QueuedJob<FanoutJobData> | undefined, error: Error) {
     handleJobFailed(this.logger, FANOUT_QUEUE, job, error, { type: job?.data.type });
   }
 
-  @OnWorkerEvent("stalled")
   onStalled(jobId: string) {
     handleJobStalled(this.logger, FANOUT_QUEUE, jobId);
   }
 
-  @OnWorkerEvent("error")
   onError(error: Error) {
     handleWorkerError(this.logger, FANOUT_QUEUE, error);
   }

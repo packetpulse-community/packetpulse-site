@@ -1,7 +1,6 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from "@nestjs/common";
-import { InjectQueue } from "@nestjs/bullmq";
 import { ConfigService } from "@nestjs/config";
-import { Queue } from "bullmq";
+import { InjectJobQueue, type JobQueue } from "../../../common/jobs";
 import { Prisma } from "@prisma/client";
 import {
   DEFAULT_SKILL_VISIBILITY,
@@ -49,7 +48,7 @@ export class ResumesService {
     private readonly consent: ConsentService,
     private readonly flags: FeatureFlagsService,
     private readonly config: ConfigService,
-    @InjectQueue(RESUME_QUEUE) private readonly queue: Queue<ResumeJob>,
+    @InjectJobQueue(RESUME_QUEUE) private readonly queue: JobQueue<ResumeJob>,
   ) {}
 
   // ------------------------------------------------------------------------------ reading

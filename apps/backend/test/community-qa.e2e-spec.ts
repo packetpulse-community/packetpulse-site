@@ -2,8 +2,7 @@ import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import cookieParser from "cookie-parser";
 import request from "supertest";
-import { getQueueToken } from "@nestjs/bullmq";
-import type { Queue } from "bullmq";
+import { getJobQueueToken, type JobQueue } from "../src/common/jobs";
 import { FANOUT_QUEUE, idempotencyJobId } from "../src/modules/notifications/infrastructure/queue/queue-config";
 import { AppModule } from "../src/app.module";
 import { PrismaService } from "../src/prisma/prisma.service";
@@ -55,7 +54,7 @@ describe("Community Q&A, guidelines and reputation (e2e)", () => {
   // The job the dispatcher path consumes. Asserting the queued job (not the finished row) keeps the
   // test stable when another process on the same Redis consumes the queue first.
   const fanoutJob = (who: string, type: string, key: string) =>
-    app.get<Queue>(getQueueToken(FANOUT_QUEUE)).getJob(idempotencyJobId("fanout", ids[who], type, key));
+    app.get<JobQueue>(getJobQueueToken(FANOUT_QUEUE)).getJob(idempotencyJobId("fanout", ids[who], type, key));
   let n = 0;
   const thread = (author: string, extra: object = {}) =>
     prisma.forumThread.create({ data: { categoryId, authorId: ids[author], title: `${PREFIX} thread ${++n}`, content: "content body", slug: `${PREFIX}-${n}`, ...extra } });

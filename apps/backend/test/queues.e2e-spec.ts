@@ -1,8 +1,9 @@
 import { Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { BullModule, getQueueToken } from "@nestjs/bullmq";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Queue, Worker } from "bullmq";
+import { getJobQueueToken, type JobQueue } from "../src/common/jobs";
+import { REDIS_MODES, jobInfraImports } from "./helpers/redis-modes";
 import { randomUUID } from "node:crypto";
 import { EmailQueueService } from "../src/modules/notifications/application/services/email-queue.service";
 import { NotificationsService } from "../src/modules/notifications/application/services/notifications.service";
@@ -15,16 +16,17 @@ import { RealtimeEmitterService } from "../src/common/realtime/realtime-emitter.
 // TEST-009 (job part, TASK-016): background jobs retry without duplicating.
 // Runs the real queue services and processors on an isolated BullMQ prefix with a mailer
 // test double, so parallel suites on the same Redis never see these jobs (and vice versa).
-describe("Background jobs (e2e)", () => {
+describe.each(REDIS_MODES)("Background jobs (e2e), Redis mode %s", (mode) => {
   const prefix = `test-queues-${randomUUID().slice(0, 8)}`;
   const redisUrl = process.env.REDIS_URL!;
   let moduleRef: TestingModule;
-  let emailQueue: Queue;
-  let fanoutQueue: Queue;
+  let emailQueue: JobQueue;
+  let fanoutQueue: JobQueue;
   let emails: EmailQueueService;
   let notifications: NotificationsService;
   let processor: EmailProcessor;
   let errorLog: jest.SpyInstance;
+  let realDbRef: PrismaService | undefined;
 
   // Mailer double: counts sends and fails the next N calls (permanently or not).
   const mailer = {
@@ -62,25 +64,35 @@ describe("Background jobs (e2e)", () => {
       .map((l) => JSON.parse(l) as Record<string, unknown>);
 
   beforeAll(async () => {
+    // The Postgres driver needs a working $queryRaw; the fan-out processor's notification table stays a stub.
+    const realDb = new PrismaService();
+    const prismaForMode =
+      mode === "off"
+        ? { ...prismaStub, $queryRaw: realDb.$queryRaw.bind(realDb), $executeRaw: realDb.$executeRaw.bind(realDb), $transaction: realDb.$transaction.bind(realDb) }
+        : prismaStub;
+    realDbRef = realDb;
+    const config = { get: (k: string) => ({ QUEUE_BACKOFF_MS: "50", FRONTEND_URL: "http://localhost:3000", REDIS_URL: redisUrl })[k] };
     moduleRef = await Test.createTestingModule({
-      imports: [
-        BullModule.forRoot({ connection: { url: redisUrl }, prefix }),
-        BullModule.registerQueue({ name: "email" }, { name: "fanout" }),
-      ],
+      imports: jobInfraImports(mode, {
+        prefix,
+        queues: ["email", "fanout"],
+        globals: [
+          { provide: PrismaService, useValue: prismaForMode },
+          { provide: ConfigService, useValue: config },
+        ],
+      }),
       providers: [
         EmailQueueService,
         NotificationsService,
         EmailProcessor,
         FanoutProcessor,
         { provide: MailerService, useValue: mailer },
-        { provide: PrismaService, useValue: prismaStub },
         { provide: RealtimeEmitterService, useValue: realtimeStub },
-        { provide: ConfigService, useValue: { get: (k: string) => ({ QUEUE_BACKOFF_MS: "50", FRONTEND_URL: "http://localhost:3000" })[k] } },
       ],
     }).compile();
     await moduleRef.init();
-    emailQueue = moduleRef.get(getQueueToken("email"));
-    fanoutQueue = moduleRef.get(getQueueToken("fanout"));
+    emailQueue = moduleRef.get(getJobQueueToken("email"));
+    fanoutQueue = moduleRef.get(getJobQueueToken("fanout"));
     emails = moduleRef.get(EmailQueueService);
     notifications = moduleRef.get(NotificationsService);
     processor = moduleRef.get(EmailProcessor);
@@ -96,15 +108,16 @@ describe("Background jobs (e2e)", () => {
 
   afterAll(async () => {
     // Only this run's prefix is touched.
-    await emailQueue.obliterate({ force: true });
-    await fanoutQueue.obliterate({ force: true });
+    await emailQueue.obliterate();
+    await fanoutQueue.obliterate();
     await moduleRef.close();
+    await realDbRef?.$disconnect();
   });
 
   it("a job that fails twice then succeeds is sent exactly once and completes", async () => {
     mailer.failNext = 2;
     const job = await emails.sendPasswordResetOtp("retry@example.com", "123456");
-    await waitFor(async () => (await job.getState()) === "completed");
+    await waitFor(async () => (await emailQueue.getState(job.id!)) === "completed");
     expect(mailer.sends).toBe(1);
     expect((await emailQueue.getJob(job.id!))!.attemptsMade).toBe(3);
     expect(alertLines()).toHaveLength(0);
@@ -114,13 +127,13 @@ describe("Background jobs (e2e)", () => {
     const a = await emails.sendVerificationEmail("dupe@example.com", "tok-1");
     const b = await emails.sendVerificationEmail("dupe@example.com", "tok-1");
     expect(b.id).toBe(a.id);
-    await waitFor(async () => (await a.getState()) === "completed");
+    await waitFor(async () => (await emailQueue.getState(a.id!)) === "completed");
     await new Promise((r) => setTimeout(r, 300));
     expect(mailer.sends).toBe(1);
     // a different token is a different logical job
     const c = await emails.sendVerificationEmail("dupe@example.com", "tok-2");
     expect(c.id).not.toBe(a.id);
-    await waitFor(async () => (await c.getState()) === "completed");
+    await waitFor(async () => (await emailQueue.getState(c.id!)) === "completed");
     expect(mailer.sends).toBe(2);
     // the job id never contains the token or address
     expect(a.id).not.toContain("tok-1");
@@ -130,7 +143,7 @@ describe("Background jobs (e2e)", () => {
   it("a job that always fails ends failed after the configured attempts, with an alert line", async () => {
     mailer.failNext = 99;
     const job = await emails.sendPasswordResetOtp("always@example.com", "999999");
-    await waitFor(async () => (await job.getState()) === "failed");
+    await waitFor(async () => (await emailQueue.getState(job.id!)) === "failed");
     const stored = (await emailQueue.getJob(job.id!))!;
     expect(stored.attemptsMade).toBe(5);
     expect(mailer.sends).toBe(0);
@@ -155,7 +168,7 @@ describe("Background jobs (e2e)", () => {
     mailer.failNext = 99;
     mailer.failPermanent = true;
     const job = await emails.sendPasswordChangedNotice("perm@example.com");
-    await waitFor(async () => (await job.getState()) === "failed");
+    await waitFor(async () => (await emailQueue.getState(job.id!)) === "failed");
     expect((await emailQueue.getJob(job.id!))!.attemptsMade).toBe(1);
     await waitFor(() => alertLines().length > 0);
     expect(alertLines()[0]).toMatchObject({ event: "job_failed", permanent: true, attempts: 1 });
@@ -164,7 +177,7 @@ describe("Background jobs (e2e)", () => {
   it("an invalid recipient fails at once without calling the mailer", async () => {
     mailer.failNext = 0;
     const job = await emails.sendPasswordChangedNotice("not-an-address");
-    await waitFor(async () => (await job.getState()) === "failed");
+    await waitFor(async () => (await emailQueue.getState(job.id!)) === "failed");
     expect((await emailQueue.getJob(job.id!))!.attemptsMade).toBe(1);
     expect(mailer.sends).toBe(0);
   });
@@ -174,12 +187,12 @@ describe("Background jobs (e2e)", () => {
     const a = await notifications.notify("u1", "forum_reply" as never, { threadId: "t" }, "reply-1");
     const b = await notifications.notify("u1", "forum_reply" as never, { threadId: "t" }, "reply-1");
     expect(b.id).toBe(a.id);
-    await waitFor(async () => (await a.getState()) === "completed");
+    await waitFor(async () => (await fanoutQueue.getState(a.id!)) === "completed");
     expect(prismaStub.notification.create).toHaveBeenCalledTimes(1);
     const c = await notifications.notify("u1", "forum_reply" as never, { threadId: "t" });
     const d = await notifications.notify("u1", "forum_reply" as never, { threadId: "t" });
     expect(c.id).not.toBe(d.id);
-    await waitFor(async () => (await d.getState()) === "completed" && (await c.getState()) === "completed");
+    await waitFor(async () => (await fanoutQueue.getState(d.id!)) === "completed" && (await fanoutQueue.getState(c.id!)) === "completed");
     expect(prismaStub.notification.create).toHaveBeenCalledTimes(3);
   });
 
@@ -187,11 +200,12 @@ describe("Background jobs (e2e)", () => {
     prismaStub.notification.create.mockClear();
     realtimeStub.emit.mockRejectedValueOnce(new Error("socket down"));
     const job = await notifications.notify("u2", "forum_reply" as never, {}, "reply-rt");
-    await waitFor(async () => (await job.getState()) === "completed");
+    await waitFor(async () => (await fanoutQueue.getState(job.id!)) === "completed");
     expect(prismaStub.notification.create).toHaveBeenCalledTimes(1);
   });
 
-  it("a stalled job is detected and raises an alert", async () => {
+  // BullMQ lock-renewal probe. The Postgres driver's stalled reclaim is tested in redis-off.e2e-spec.ts.
+  (mode === "on" ? it : it.skip)("a stalled job is detected and raises an alert", async () => {
     const stallPrefixQueue = new Queue("email-stall-probe", { connection: { url: redisUrl }, prefix });
     // Never finishes and never renews its lock, so the lock lapses like a crashed worker's.
     const worker = new Worker("email-stall-probe", () => new Promise(() => undefined), {

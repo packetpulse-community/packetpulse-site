@@ -1,7 +1,6 @@
 import { ConflictException, Injectable, Logger, NotFoundException } from "@nestjs/common";
-import { InjectQueue } from "@nestjs/bullmq";
 import { ConfigService } from "@nestjs/config";
-import { Queue } from "bullmq";
+import { InjectJobQueue, type JobQueue } from "../../../common/jobs";
 import { Prisma } from "@prisma/client";
 import { DAY_MS, EXPORT_AVAILABLE_DAYS, EXPORT_LINK_TTL_SECONDS, EXPORT_MAX_ATTEMPTS, DataExportLink } from "@packetpulse/types";
 import { PrismaService } from "../../../prisma/prisma.service";
@@ -30,7 +29,7 @@ export class DataExportService {
     private readonly audit: AdminActivityLogService,
     private readonly collector: ExportCollectorService,
     private readonly emails: EmailQueueService,
-    @InjectQueue(DATA_RIGHTS_QUEUE) private readonly queue: Queue<DataRightsJob>,
+    @InjectJobQueue(DATA_RIGHTS_QUEUE) private readonly queue: JobQueue<DataRightsJob>,
   ) {}
 
   private get bucket() {
@@ -40,8 +39,7 @@ export class DataExportService {
   async enqueue(requestId: string, opts: { replaceFinished?: boolean } = {}) {
     // A finished job with this id is remembered for a day and would swallow a re-queue.
     if (opts.replaceFinished) {
-      const old = await this.queue.getJob(idempotencyJobId("data-export", requestId));
-      if (old && ((await old.isFailed()) || (await old.isCompleted()))) await old.remove();
+      await this.queue.removeFinished(idempotencyJobId("data-export", requestId));
     }
     return this.queue.add(
       JOB_EXPORT,

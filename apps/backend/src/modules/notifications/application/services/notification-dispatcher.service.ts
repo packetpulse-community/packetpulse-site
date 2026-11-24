@@ -1,7 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { InjectQueue } from "@nestjs/bullmq";
 import { ConfigService } from "@nestjs/config";
-import { Job, Queue } from "bullmq";
+import { InjectJobQueue, type JobQueue, type QueuedJob } from "../../../../common/jobs";
 import { randomUUID } from "node:crypto";
 import { NotificationChannel, NotificationDeliveryStatus, Prisma } from "@prisma/client";
 import {
@@ -44,7 +43,7 @@ export interface DeliveryDecision {
   /** Set when the email was deferred by quiet hours. */
   deferredUntil?: Date;
   /** The queued email job, when one was created. */
-  job?: Job<EmailJobData>;
+  job?: QueuedJob<EmailJobData>;
 }
 
 // Events whose email is sent through the legacy EmailQueueService senders
@@ -74,7 +73,7 @@ export class NotificationDispatcher {
     private readonly prisma: PrismaService,
     private readonly config: ConfigService,
     private readonly flags: FeatureFlagsService,
-    @InjectQueue(EMAIL_QUEUE) private readonly emailQueue: Queue<EmailJobData>,
+    @InjectJobQueue(EMAIL_QUEUE) private readonly emailQueue: JobQueue<EmailJobData>,
   ) {}
 
   /** Effective policy numbers (env override or the Document 1 default). */
@@ -264,7 +263,7 @@ export class NotificationDispatcher {
     });
     if (outcome === "capped") return { channel: "email", status: "skipped", reasonCode: "frequency_cap", deliveryId };
 
-    let job: Job<EmailJobData>;
+    let job: QueuedJob<EmailJobData>;
     try {
       const backoff = Number(this.config.get("QUEUE_BACKOFF_MS"));
       const opts = emailJobOptions(Number.isFinite(backoff) && backoff > 0 ? backoff : undefined);

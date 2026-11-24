@@ -1,7 +1,6 @@
 import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from "@nestjs/common";
-import { InjectQueue } from "@nestjs/bullmq";
 import { ConfigService } from "@nestjs/config";
-import { Queue } from "bullmq";
+import { InjectJobQueue, type JobQueue } from "../../../common/jobs";
 import { Prisma } from "@prisma/client";
 import { DAY_MS, ERASURE_GRACE_DAYS } from "@packetpulse/types";
 import { PrismaService } from "../../../prisma/prisma.service";
@@ -33,7 +32,7 @@ export class AccountErasureService {
     private readonly config: ConfigService,
     private readonly audit: AdminActivityLogService,
     private readonly emails: EmailQueueService,
-    @InjectQueue(DATA_RIGHTS_QUEUE) private readonly queue: Queue<DataRightsJob>,
+    @InjectJobQueue(DATA_RIGHTS_QUEUE) private readonly queue: JobQueue<DataRightsJob>,
   ) {}
 
   private pageLink() {
@@ -140,8 +139,7 @@ export class AccountErasureService {
       select: { id: true },
     });
     for (const r of due) {
-      const old = await this.queue.getJob(idempotencyJobId("data-erase", r.id));
-      if (old && ((await old.isFailed()) || (await old.isCompleted()))) await old.remove();
+      await this.queue.removeFinished(idempotencyJobId("data-erase", r.id));
       await this.enqueueErase(r.id);
     }
     return due.length;

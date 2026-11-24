@@ -1,6 +1,6 @@
 import { Logger, Optional } from "@nestjs/common";
-import { OnWorkerEvent, Processor, WorkerHost } from "@nestjs/bullmq";
-import { Job, UnrecoverableError } from "bullmq";
+import { UnrecoverableError } from "bullmq";
+import { JobProcessor, type JobHandler, type QueuedJob } from "../../../../common/jobs";
 import { MailDeliveryError, MailerService } from "../email/mailer.service";
 import { renderEmail } from "../email/templates";
 import { NotificationDispatcher } from "../../application/services/notification-dispatcher.service";
@@ -12,8 +12,8 @@ const ADDRESS = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Resend's default limit is 2 requests/second — the limiter paces bulk sends
 // (e.g. new-content announcements) instead of letting them fail with 429s.
-@Processor(EMAIL_QUEUE, { limiter: { max: 2, duration: 1000 }, ...STALL_SETTINGS })
-export class EmailProcessor extends WorkerHost {
+@JobProcessor(EMAIL_QUEUE, { limiter: { max: 2, duration: 1000 }, ...STALL_SETTINGS })
+export class EmailProcessor implements JobHandler {
   private readonly logger = new Logger(EmailProcessor.name);
 
   constructor(
@@ -21,10 +21,9 @@ export class EmailProcessor extends WorkerHost {
     // Optional: without it jobs run exactly as before and no delivery row is updated.
     @Optional() private readonly dispatcher?: NotificationDispatcher,
   ) {
-    super();
   }
 
-  async process(job: Job<EmailJobData>) {
+  async process(job: QueuedJob<EmailJobData>) {
     const { to, template } = job.data;
     // Errors that retrying cannot fix are UnrecoverableError: the job fails at once.
     if (typeof to !== "string" || !ADDRESS.test(to)) throw new UnrecoverableError("Invalid recipient address");
@@ -45,13 +44,11 @@ export class EmailProcessor extends WorkerHost {
   }
 
   // Log recipient domain and job id only — never the address, body, code or link.
-  @OnWorkerEvent("completed")
-  onCompleted(job: Job<EmailJobData>) {
+  onCompleted(job: QueuedJob<EmailJobData>) {
     this.logger.log(`Email sent: template=${job.data.template?.name} domain=${recipientDomain(job.data.to)} job=${job.id}`);
   }
 
-  @OnWorkerEvent("failed")
-  onFailed(job: Job<EmailJobData> | undefined, error: Error) {
+  onFailed(job: QueuedJob<EmailJobData> | undefined, error: Error) {
     if (job?.data.deliveryId) {
       const final = error instanceof UnrecoverableError || job.attemptsMade >= (job.opts.attempts ?? 1);
       const log = final ? this.dispatcher?.markFailed : this.dispatcher?.markRetry;
@@ -63,12 +60,10 @@ export class EmailProcessor extends WorkerHost {
     });
   }
 
-  @OnWorkerEvent("stalled")
   onStalled(jobId: string) {
     handleJobStalled(this.logger, EMAIL_QUEUE, jobId);
   }
 
-  @OnWorkerEvent("error")
   onError(error: Error) {
     handleWorkerError(this.logger, EMAIL_QUEUE, error);
   }

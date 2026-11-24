@@ -1,7 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { InjectQueue } from "@nestjs/bullmq";
 import { ConfigService } from "@nestjs/config";
-import { Queue } from "bullmq";
+import { InjectJobQueue, type JobQueue } from "../../../common/jobs";
 import { Prisma } from "@prisma/client";
 import { RESUME_PARSE_TIMEOUT_MS } from "@packetpulse/types";
 import type { ResumeFailureCode } from "@packetpulse/types";
@@ -33,7 +32,7 @@ export class ResumeParseService {
     private readonly storage: StorageProvider,
     private readonly extractor: DocumentExtractor,
     private readonly config: ConfigService,
-    @InjectQueue(RESUME_QUEUE) private readonly queue: Queue<ResumeJob>,
+    @InjectJobQueue(RESUME_QUEUE) private readonly queue: JobQueue<ResumeJob>,
   ) {}
 
   private async skillIndex(): Promise<SkillIndexEntry[]> {

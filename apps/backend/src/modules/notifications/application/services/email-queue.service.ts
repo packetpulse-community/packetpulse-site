@@ -1,7 +1,6 @@
 import { Injectable, Optional } from "@nestjs/common";
-import { InjectQueue } from "@nestjs/bullmq";
 import { ConfigService } from "@nestjs/config";
-import { Queue } from "bullmq";
+import { InjectJobQueue, type JobQueue } from "../../../../common/jobs";
 import { frontendUrl } from "../../../../common/config/frontend-url";
 import type { NotificationEventType } from "@packetpulse/types";
 import { NotificationDispatcher } from "./notification-dispatcher.service";
@@ -22,7 +21,7 @@ export interface EmailJobData {
 @Injectable()
 export class EmailQueueService {
   constructor(
-    @InjectQueue(EMAIL_QUEUE) private readonly emailQueue: Queue<EmailJobData>,
+    @InjectJobQueue(EMAIL_QUEUE) private readonly emailQueue: JobQueue<EmailJobData>,
     private readonly config: ConfigService,
     // Optional so the queue services still work in isolation (and in the queue tests): without
     // the dispatcher these senders enqueue directly, exactly as before TASK-021.

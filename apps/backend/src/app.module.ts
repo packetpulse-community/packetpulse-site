@@ -22,6 +22,8 @@ import { ForumsModule } from "./modules/forums";
 import { QuizzesModule } from "./modules/quizzes";
 import { AdminModule } from "./modules/admin";
 import { RedisModule } from "./common/redis/redis.module";
+import { RedisModeModule } from "./common/redis/redis-mode";
+import { JobsCoreModule } from "./common/jobs";
 import { SupabaseModule } from "./common/supabase/supabase.module";
 import { NotificationsModule } from "./modules/notifications";
 import { RealtimeModule } from "./modules/realtime";
@@ -50,6 +52,8 @@ import { ServerTimingModule } from "./common/server-timing";
     ServerTimingModule,
     SiteStatusModule,
     SupabaseModule,
+    RedisModeModule.forRoot(),
+    JobsCoreModule.forRoot(),
     RedisModule,
     ObservabilityLoggerModule,
     HealthModule,

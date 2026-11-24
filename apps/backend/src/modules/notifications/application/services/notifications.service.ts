@@ -1,6 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { InjectQueue } from "@nestjs/bullmq";
-import { Queue } from "bullmq";
+import { InjectJobQueue, type JobQueue } from "../../../../common/jobs";
 import { NotificationType } from "@prisma/client";
 import { ConfigService } from "@nestjs/config";
 import { PrismaService } from "../../../../prisma/prisma.service";
@@ -20,7 +19,7 @@ export interface FanoutJobData {
 @Injectable()
 export class NotificationsService {
   constructor(
-    @InjectQueue(FANOUT_QUEUE) private readonly fanoutQueue: Queue<FanoutJobData>,
+    @InjectJobQueue(FANOUT_QUEUE) private readonly fanoutQueue: JobQueue<FanoutJobData>,
     private readonly prisma: PrismaService,
     private readonly config: ConfigService,
   ) {}

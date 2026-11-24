@@ -1,6 +1,6 @@
 import { Logger } from "@nestjs/common";
-import { OnWorkerEvent, Processor, WorkerHost } from "@nestjs/bullmq";
-import { Job, UnrecoverableError } from "bullmq";
+import { UnrecoverableError } from "bullmq";
+import { JobProcessor, type JobHandler, type QueuedJob } from "../../../common/jobs";
 import { STALL_SETTINGS } from "../../notifications/infrastructure/queue/queue-config";
 import { handleJobFailed, handleJobStalled, handleWorkerError } from "../../notifications/infrastructure/queue/queue-alerts";
 import { AccountErasureService } from "../application/account-erasure.service";
@@ -8,8 +8,8 @@ import { DataExportService } from "../application/data-export.service";
 import { RetentionService } from "../application/retention.service";
 import { DATA_RIGHTS_QUEUE, JOB_ERASE, JOB_EXPORT, JOB_SWEEP, STALLED_AFTER_MS, DataRightsJob } from "../application/data-rights.constants";
 
-@Processor(DATA_RIGHTS_QUEUE, { concurrency: 2, ...STALL_SETTINGS })
-export class DataRightsProcessor extends WorkerHost {
+@JobProcessor(DATA_RIGHTS_QUEUE, { concurrency: 2, ...STALL_SETTINGS })
+export class DataRightsProcessor implements JobHandler {
   private readonly logger = new Logger(DataRightsProcessor.name);
 
   constructor(
@@ -17,10 +17,9 @@ export class DataRightsProcessor extends WorkerHost {
     private readonly erasure: AccountErasureService,
     private readonly retention: RetentionService,
   ) {
-    super();
   }
 
-  async process(job: Job<DataRightsJob>) {
+  async process(job: QueuedJob<DataRightsJob>) {
     const now = new Date();
     switch (job.name) {
       case JOB_EXPORT:
@@ -47,20 +46,17 @@ export class DataRightsProcessor extends WorkerHost {
     return { erasures, expired, requeued, retention };
   }
 
-  @OnWorkerEvent("failed")
-  async onFailed(job: Job<DataRightsJob> | undefined, error: Error) {
+  async onFailed(job: QueuedJob<DataRightsJob> | undefined, error: Error) {
     handleJobFailed(this.logger, DATA_RIGHTS_QUEUE, job, error, { job: job?.name });
     if (!job || job.name !== JOB_EXPORT || !job.data.requestId) return;
     const final = error instanceof UnrecoverableError || job.attemptsMade >= (job.opts.attempts ?? 1);
     if (final) await this.exports.fail(job.data.requestId, "job_failed").catch(() => undefined);
   }
 
-  @OnWorkerEvent("stalled")
   onStalled(jobId: string) {
     handleJobStalled(this.logger, DATA_RIGHTS_QUEUE, jobId);
   }
 
-  @OnWorkerEvent("error")
   onError(error: Error) {
     handleWorkerError(this.logger, DATA_RIGHTS_QUEUE, error);
   }

@@ -1,8 +1,8 @@
 import { Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { BullModule, getQueueToken } from "@nestjs/bullmq";
 import { Test, TestingModule } from "@nestjs/testing";
-import { Queue } from "bullmq";
+import { getJobQueueToken, type JobQueue } from "../src/common/jobs";
+import { REDIS_MODES, jobInfraImports } from "./helpers/redis-modes";
 import { randomUUID } from "node:crypto";
 import { NOTIFICATION_EVENTS } from "@packetpulse/types";
 import { EmailQueueService } from "../src/modules/notifications/application/services/email-queue.service";
@@ -25,15 +25,15 @@ const istToday = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice
 const IST_23H = () => new Date(`${istToday()}T23:00:00+05:30`); // inside quiet hours
 const IST_NOON = () => new Date(`${istToday()}T12:00:00+05:30`);
 
-describe("Notification dispatcher (e2e)", () => {
+describe.each(REDIS_MODES)("Notification dispatcher (e2e), Redis mode %s", (mode) => {
   const prefix = `test-notify-${randomUUID().slice(0, 8)}`;
   let moduleRef: TestingModule;
   let prisma: PrismaService;
   let dispatcher: NotificationDispatcher;
   let emails: EmailQueueService;
   let notifications: NotificationsService;
-  let emailQueue: Queue;
-  let fanoutQueue: Queue;
+  let emailQueue: JobQueue;
+  let fanoutQueue: JobQueue;
   const userIds: string[] = [];
   const sent: { to: string; subject: string; text: string }[] = [];
   const mailer = {
@@ -77,12 +77,18 @@ describe("Notification dispatcher (e2e)", () => {
 
   beforeAll(async () => {
     moduleRef = await Test.createTestingModule({
-      imports: [
-        BullModule.forRoot({ connection: { url: process.env.REDIS_URL! }, prefix }),
-        BullModule.registerQueue({ name: "email" }, { name: "fanout" }),
-      ],
+      imports: jobInfraImports(mode, {
+        prefix,
+        queues: ["email", "fanout"],
+        globals: [
+          PrismaService,
+          {
+            provide: ConfigService,
+            useValue: { get: (k: string) => ({ QUEUE_BACKOFF_MS: "50", FRONTEND_URL: "http://localhost:3000", REDIS_URL: process.env.REDIS_URL })[k] },
+          },
+        ],
+      }),
       providers: [
-        PrismaService,
         EmailQueueService,
         NotificationsService,
         NotificationDispatcher,
@@ -91,10 +97,6 @@ describe("Notification dispatcher (e2e)", () => {
         { provide: FeatureFlagsService, useValue: { isEnabled: async () => true } },
         { provide: MailerService, useValue: mailer },
         { provide: RealtimeEmitterService, useValue: { emit: async () => undefined } },
-        {
-          provide: ConfigService,
-          useValue: { get: (k: string) => ({ QUEUE_BACKOFF_MS: "50", FRONTEND_URL: "http://localhost:3000" })[k] },
-        },
       ],
     }).compile();
     await moduleRef.init();
@@ -102,8 +104,8 @@ describe("Notification dispatcher (e2e)", () => {
     dispatcher = moduleRef.get(NotificationDispatcher);
     emails = moduleRef.get(EmailQueueService);
     notifications = moduleRef.get(NotificationsService);
-    emailQueue = moduleRef.get(getQueueToken("email"));
-    fanoutQueue = moduleRef.get(getQueueToken("fanout"));
+    emailQueue = moduleRef.get(getJobQueueToken("email"));
+    fanoutQueue = moduleRef.get(getJobQueueToken("fanout"));
   });
 
   beforeEach(() => {
@@ -116,8 +118,8 @@ describe("Notification dispatcher (e2e)", () => {
   afterAll(async () => {
     // Deleting the users cascades to their settings, preferences, notifications and deliveries.
     if (userIds.length) await prisma.user.deleteMany({ where: { id: { in: userIds } } });
-    await emailQueue.obliterate({ force: true });
-    await fanoutQueue.obliterate({ force: true });
+    await emailQueue.obliterate();
+    await fanoutQueue.obliterate();
     await moduleRef.close();
   });
 
@@ -189,7 +191,7 @@ describe("Notification dispatcher (e2e)", () => {
     expect(decisions).toMatchObject({ channel: "email", status: "queued" });
     expect(decisions.reasonCode).toBeUndefined();
     expect(decisions.job).toBeDefined();
-    expect(await decisions.job!.getState()).not.toBe("delayed");
+    expect(await emailQueue.getState(decisions.job!.id!)).not.toBe("delayed");
     await waitFor(() => sent.length === 1);
     expect(sent[0]!.subject).toContain("Security alert");
     const row = (await deliveries(u.id))[0]!;
@@ -218,7 +220,7 @@ describe("Notification dispatcher (e2e)", () => {
     expect(email!.deferredUntil!.getTime()).toBeGreaterThan(IST_23H().getTime() + 8 * 3600_000);
 
     const job = email!.job!;
-    expect(await job.getState()).toBe("delayed");
+    expect(await emailQueue.getState(job.id!)).toBe("delayed");
     expect(job.opts.delay).toBeGreaterThan(8 * 3600_000);
     await new Promise((r) => setTimeout(r, 300));
     expect(sent).toHaveLength(0); // not sent during the window
@@ -226,7 +228,7 @@ describe("Notification dispatcher (e2e)", () => {
     expect(row).toMatchObject({ status: "queued", reasonCode: "quiet_hours" });
     expect(row!.scheduledFor).not.toBeNull();
 
-    await job.promote(); // the window has ended
+    await emailQueue.promote(job.id!); // the window has ended
     await waitFor(() => sent.length === 1);
     await waitFor(async () => (await prisma.notificationDelivery.findUnique({ where: { id: email!.deliveryId } }))?.status === "sent");
   });
@@ -238,7 +240,7 @@ describe("Notification dispatcher (e2e)", () => {
     const [, email] = await dispatcher.dispatch({ userId: u.id, type: "certificate_issued", now: IST_23H() });
     expect(email).toMatchObject({ status: "queued" });
     expect(email!.reasonCode).toBeUndefined();
-    expect(await email!.job!.getState()).not.toBe("delayed");
+    expect(await emailQueue.getState(email!.job!.id!)).not.toBe("delayed");
   });
 
   it("at most 3 non-critical messages a day: the rest are skipped with frequency_cap, in-app still shows them", async () => {
