@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "@/shared/i18n";
 import { Dialog } from "@/shared/ui/primitives/Dialog";
 import { Button } from "@/shared/ui/primitives/Button";
 
@@ -15,6 +16,7 @@ export function ResourcePreviewModal({
   resourceType: string;
   fileUrl: string | null;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
 
   if (!fileUrl || !PREVIEWABLE_TYPES.has(resourceType)) return null;
@@ -22,12 +24,12 @@ export function ResourcePreviewModal({
   return (
     <>
       <Button variant="glass" onClick={() => setOpen(true)}>
-        Preview
+        {t("resources.preview")}
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} title={title}>
         {resourceType === "pdf" && <iframe src={fileUrl} className="h-[70vh] w-full rounded-grove-control" title={title} />}
-        {resourceType === "video" && <video src={fileUrl} controls className="w-full rounded-grove-control" />}
-        {resourceType === "diagram" && <img src={fileUrl} alt={title} className="w-full rounded-grove-control" />}
+        {resourceType === "video" && <video src={fileUrl} controls className="w-full rounded-grove-control"><track kind="captions" /></video>}
+        {resourceType === "diagram" && <img src={fileUrl} alt={t("resources.previewAlt", { title })} className="w-full rounded-grove-control" />}
       </Dialog>
     </>
   );

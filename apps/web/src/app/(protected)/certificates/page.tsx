@@ -1,47 +1,60 @@
 import { cookies } from "next/headers";
-import { quizzesServerApi } from "@/features/quizzes/api/quizzes.api";
-import { Card } from "@/shared/ui/primitives/Card";
-import { Badge } from "@/shared/ui/primitives/Badge";
-import { CopyVerifyLinkButton } from "@/features/quizzes/components/CopyVerifyLinkButton";
-import { EmptyState } from "@/shared/ui/primitives/EmptyState";
 import { Award } from "lucide-react";
+import { quizzesServerApi } from "@/features/quizzes/api/quizzes.api";
+import { CopyVerifyLinkButton } from "@/features/quizzes/components/CopyVerifyLinkButton";
+import { getLocale, getT } from "@/shared/i18n/server";
+import { formatDate } from "@/shared/i18n/format";
 import { PageHeader } from "@/shared/components/PageHeader";
+import { CardFrame, CardHeading, CardMeta } from "@/shared/ui/cards/CardFrame";
+import { Badge } from "@/shared/ui/primitives/Badge";
+import { StatusChip } from "@/shared/ui/primitives/StatusChip";
+import { EmptyState } from "@/shared/ui/primitives/EmptyState";
+import { ErrorState } from "@/shared/ui/primitives/ErrorState";
 
+export async function generateMetadata() {
+  return { title: (await getT())("certificates.title") };
+}
+
+// Learning module: the member's certificates (Document 2 section 8 badge and achievement card: label, glyph, detail
+// with who decided, date and expiry). Expiry is shown as a status chip with text and a glyph, never colour alone.
 export default async function CertificatesPage() {
+  const t = await getT();
+  const locale = await getLocale();
   const cookieHeader = (await cookies()).toString();
-  const certificates = await quizzesServerApi.myCertificates(cookieHeader);
+  const certificates = await quizzesServerApi.myCertificates(cookieHeader).catch(() => null);
+  const now = Date.now();
 
   return (
-    <div className="flex flex-col gap-8">
-      <PageHeader icon={Award} title="My Certificates" description="Certificates you've earned by passing quizzes." />
-      <div className="flex flex-col gap-3">
-        {certificates.map((cert) => (
-          <Card key={cert.id} variant="glass" className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
-              <p className="font-medium">{cert.quiz.title}</p>
-              <p className="text-sm text-text-secondary">
-                {cert.certificateNumber} · issued {new Date(cert.issuedAt).toLocaleDateString()}
-                {cert.expiresAt
-                  ? new Date(cert.expiresAt) <= new Date()
-                    ? ` · expired ${new Date(cert.expiresAt).toLocaleDateString()}`
-                    : ` · valid until ${new Date(cert.expiresAt).toLocaleDateString()}`
-                  : ""}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <Badge variant="glass">{cert.quiz.category.name}</Badge>
-              <CopyVerifyLinkButton certificateNumber={cert.certificateNumber} />
-            </div>
-          </Card>
-        ))}
-        {certificates.length === 0 && (
-          <EmptyState
-            title="No certificates yet"
-            description="Pass a quiz to earn a certificate. Each one has a link anyone can use to verify it."
-            action={{ label: "Browse quizzes", href: "/quizzes" }}
-          />
-        )}
-      </div>
+    <div className="flex flex-col gap-6">
+      <PageHeader icon={Award} title={t("certificates.title")} description={t("certificates.description")} />
+      {certificates === null ? (
+        <ErrorState title={t("certificates.error.title")} description={t("certificates.error.body")} retry={{ label: t("common.tryAgain"), href: "/certificates" }} />
+      ) : certificates.length === 0 ? (
+        <EmptyState title={t("certificates.empty.title")} description={t("certificates.empty.body")} action={{ label: t("certificates.empty.action"), href: "/quizzes" }} />
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {certificates.map((cert) => {
+            const expired = cert.expiresAt ? new Date(cert.expiresAt).getTime() <= now : false;
+            return (
+              <CardFrame as="li" key={cert.id} className="sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <CardHeading as="h2">{cert.quiz.title}</CardHeading>
+                  <CardMeta className="font-mono text-xs [overflow-wrap:anywhere]">{cert.certificateNumber}</CardMeta>
+                  <CardMeta>
+                    {t("certificates.issued", { date: formatDate(cert.issuedAt, locale) })}
+                    {cert.expiresAt && ` · ${t(expired ? "certificates.expired" : "certificates.validUntil", { date: formatDate(cert.expiresAt, locale) })}`}
+                  </CardMeta>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  {cert.expiresAt && <StatusChip tone={expired ? "danger" : "success"}>{expired ? t("certificates.status.expired") : t("certificates.status.valid")}</StatusChip>}
+                  <Badge variant="glass">{cert.quiz.category.name}</Badge>
+                  <CopyVerifyLinkButton certificateNumber={cert.certificateNumber} />
+                </div>
+              </CardFrame>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

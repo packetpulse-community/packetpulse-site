@@ -9,11 +9,13 @@ import { Badge } from "@/shared/ui/primitives/Badge";
 import { Button } from "@/shared/ui/primitives/Button";
 import { Card } from "@/shared/ui/primitives/Card";
 import { EmptyState } from "@/shared/ui/primitives/EmptyState";
+import { useFormatters } from "@/shared/i18n";
 import { forumsClientApi } from "../api/forums.api";
 import type { ForumReportRow } from "../api/forums.api";
 import { ReasonDialog } from "./ReasonDialog";
 
 export function ReportsQueue({ reports, status }: { reports: ForumReportRow[]; status: ForumReportStatus }) {
+  const f = useFormatters();
   const router = useRouter();
   const [deciding, setDeciding] = useState<{ report: ForumReportRow; action: "dismiss" | "remove" } | null>(null);
 
@@ -32,7 +34,7 @@ export function ReportsQueue({ reports, status }: { reports: ForumReportRow[]; s
                 {r.overdue && <Badge variant="warning">Overdue</Badge>}
                 <Badge variant="outline">{FORUM_REPORT_REASON_LABELS[r.reason]}</Badge>
                 <span className="text-xs text-muted-foreground">
-                  {r.kind === "thread" ? "Thread" : "Reply"} · reported by {r.reporter.firstName} {r.reporter.lastName} · answer by {new Date(r.acknowledgeBy).toLocaleString("en-IN")}
+                  {r.kind === "thread" ? "Thread" : "Reply"} · reported by {r.reporter.firstName} {r.reporter.lastName} · answer by {f.dateTime(r.acknowledgeBy)}
                 </span>
               </div>
               {r.title && <p className="font-medium">{r.title}</p>}

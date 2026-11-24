@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // SCR-010 and SCR-011 states (DES-001): list, first-use empty, zero results, error with retry, in English and Hindi,
 // each scanned with axe. The server pages are called as functions with the data layer mocked.
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { expectNoViolations, render, type Rendered } from "@/test/axe";
 import { I18nProvider } from "@/shared/i18n";
 import { LOCALES } from "@/shared/i18n/locales";
@@ -67,6 +67,9 @@ async function show(code: "en" | "hi", ui: React.ReactElement) {
 }
 
 describe.each(["en", "hi"] as const)("SCR-010 community list (%s)", (code) => {
+  beforeEach(() => {
+    h.locale = code; // the server page reads the language cookie when it is called
+  });
   it("shows the list with one primary action, the count and no axe violations", async () => {
     listThreads.mockResolvedValue(page([thread], 25));
     await show(code, await ForumsPage({ searchParams: Promise.resolve({}) }));
@@ -105,6 +108,9 @@ describe.each(["en", "hi"] as const)("SCR-010 community list (%s)", (code) => {
 });
 
 describe("SCR-011 thread page", () => {
+  beforeEach(() => {
+    h.locale = "hi";
+  });
   it("renders the title as the one heading and a missing thread is a not-found", async () => {
     getThread.mockResolvedValue({ ...thread, replies: [], lastReplyAt: thread.lastReplyAt });
     await show("hi", await ThreadDetailPage({ params: Promise.resolve({ id: "t1" }) }));

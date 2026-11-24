@@ -2,11 +2,13 @@
 
 import { useRef, useState } from "react";
 import { Play, Pause, Maximize } from "lucide-react";
+import { useT } from "@/shared/i18n";
 import { Button } from "@/shared/ui/primitives/Button";
 
 const PLAYBACK_RATES = [0.5, 1, 1.25, 1.5, 2] as const;
 
 export function VideoPlayer({ src, poster }: { src: string; poster?: string }) {
+  const t = useT();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [volume, setVolume] = useState(1);
@@ -56,7 +58,7 @@ export function VideoPlayer({ src, poster }: { src: string; poster?: string }) {
       </video>
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant="glass" size="icon" onClick={togglePlay} aria-label={playing ? "Pause" : "Play"}>
+        <Button variant="glass" size="icon" onClick={togglePlay} aria-label={playing ? t("recordings.pause") : t("recordings.play")}>
           {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
         </Button>
 
@@ -87,7 +89,7 @@ export function VideoPlayer({ src, poster }: { src: string; poster?: string }) {
           </select>
         </label>
 
-        <Button variant="glass" size="icon" onClick={handleFullscreen} aria-label="Fullscreen">
+        <Button variant="glass" size="icon" onClick={handleFullscreen} aria-label={t("recordings.fullscreen")}>
           <Maximize className="h-4 w-4" />
         </Button>
       </div>

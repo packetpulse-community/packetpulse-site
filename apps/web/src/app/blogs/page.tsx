@@ -1,76 +1,90 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { blogsServerApi } from "@/features/blogs/api/blogs.api";
+import { PenSquare } from "lucide-react";
+import { blogsServerApi, type BlogPostSummary, type Paginated } from "@/features/blogs/api/blogs.api";
+import { categoriesServerApi } from "@/features/categories/api/categories.api";
 import { PostCard } from "@/features/blogs/components/PostCard";
 import { FeaturedPosts } from "@/features/blogs/components/FeaturedPosts";
-import { BlogFilters } from "@/features/blogs/components/BlogFilters";
-import { Pagination } from "@/shared/components/Pagination";
+import { getLocale, getT } from "@/shared/i18n/server";
+import { formatNumber } from "@/shared/i18n/format";
+import { PageHeader } from "@/shared/components/PageHeader";
 import { CalloutBox } from "@/shared/components/CalloutBox";
 import { buttonVariants } from "@/shared/ui/primitives/Button";
-import { cn } from "@/shared/utils/cn";
 import { EmptyState } from "@/shared/ui/primitives/EmptyState";
-import { PenSquare } from "lucide-react";
-import { PageHeader } from "@/shared/components/PageHeader";
+import { ErrorState } from "@/shared/ui/primitives/ErrorState";
+import { CatalogFilters } from "@/shared/ui/lists/CatalogFilters";
+import { catalogQuery } from "@/shared/ui/lists/catalog";
+import { PageLinks } from "@/shared/ui/lists/PageLinks";
 
-interface BlogsPageProps {
-  searchParams: Promise<{ search?: string; categoryId?: string; tag?: string; page?: string }>;
+export async function generateMetadata() {
+  return { title: (await getT())("blogs.title") };
 }
 
-export default async function BlogsPage({ searchParams }: BlogsPageProps) {
+const FILTERS = ["search", "categoryId", "tag"] as const;
+
+export default async function BlogsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const t = await getT();
+  const locale = await getLocale();
   const params = await searchParams;
   const cookieHeader = (await cookies()).toString();
+  const catalog = catalogQuery(params, FILTERS);
+  const showFeatured = !catalog.filtered && !params.page;
 
-  const query = new URLSearchParams();
-  if (params.search) query.set("search", params.search);
-  if (params.categoryId) query.set("categoryId", params.categoryId);
-  if (params.tag) query.set("tag", params.tag);
-  if (params.page) query.set("page", params.page);
-  const queryString = query.toString() ? `?${query.toString()}` : "";
-
-  const isFiltered = Boolean(params.search || params.categoryId || params.tag || params.page);
-  const [{ data: posts, page, totalPages }, featured] = await Promise.all([
-    blogsServerApi.list(cookieHeader, queryString),
-    isFiltered ? Promise.resolve([]) : blogsServerApi.featured(cookieHeader),
+  const [result, featured, categories] = await Promise.all([
+    blogsServerApi.list(cookieHeader, catalog.query).catch(() => null) as Promise<Paginated<BlogPostSummary> | null>,
+    showFeatured ? blogsServerApi.featured(cookieHeader).catch(() => []) : Promise.resolve([]),
+    categoriesServerApi.list(cookieHeader).catch(() => []),
   ]);
-
-  const availableTags = Array.from(new Set(posts.flatMap((p) => p.tags.map((t) => t.tag))));
+  const tags = result ? Array.from(new Set(result.data.flatMap((p) => p.tags.map((tag) => tag.tag)))) : [];
 
   return (
-    <div className="flex flex-col gap-8">
-      <PageHeader icon={PenSquare} title="Network Engineering Insights" description="Expert articles, tutorials, and discussions about network engineering, troubleshooting, and industry best practices." />
+    <div className="flex flex-col gap-6">
+      <PageHeader icon={PenSquare} title={t("blogs.title")} description={t("blogs.description")} />
 
-      {!isFiltered && <FeaturedPosts posts={featured} />}
+      {showFeatured && <FeaturedPosts posts={featured} />}
 
-      <BlogFilters availableTags={availableTags} />
+      <CatalogFilters
+        basePath="/blogs"
+        searchLabel={t("blogs.search.label")}
+        searchPlaceholder={t("blogs.search.placeholder")}
+        selects={[{ param: "categoryId", label: t("common.category"), allLabel: t("common.allCategories"), options: categories.map((c) => ({ value: c.id, label: c.name })) }]}
+        tags={tags}
+        tagLabel={t("blogs.tags")}
+      />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {posts.map((post) => (
-          <PostCard key={post.id} post={post} />
-        ))}
-        {posts.length === 0 &&
-          (isFiltered ? (
-            <EmptyState
-              title="No articles match your search"
-              description="No article matches the search or filters you chose. Clear them to see every article."
-              action={{ label: "Clear filters", href: "/blogs" }}
-            />
-          ) : (
-            <EmptyState
-              title="No articles yet"
-              description="Articles written by community members appear here once they are published. You can write the first one."
-              action={{ label: "Become a contributor", href: "/contact" }}
-            />
-          ))}
-      </div>
+      {result === null ? (
+        <ErrorState title={t("blogs.error.title")} description={t("blogs.error.body")} retry={{ label: t("common.tryAgain"), href: `/blogs${catalog.query}` }} />
+      ) : result.data.length === 0 ? (
+        catalog.filtered ? (
+          <EmptyState title={t("blogs.empty.search.title")} description={t("blogs.empty.search.body")} action={{ label: t("common.clearFilters"), href: "/blogs" }} />
+        ) : (
+          <EmptyState title={t("blogs.empty.title")} description={t("blogs.empty.body")} action={{ label: t("blogs.empty.action"), href: "/contact" }} />
+        )
+      ) : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {result.data.map((post) => (
+              <PostCard key={post.id} post={post} />
+            ))}
+          </div>
+          <PageLinks
+            navLabel={t("common.pagination")}
+            summary={t("common.showing", {
+              from: formatNumber((result.page - 1) * result.limit + 1, locale),
+              to: formatNumber((result.page - 1) * result.limit + result.data.length, locale),
+              total: formatNumber(result.total, locale),
+            })}
+            prevLabel={t("common.previous")}
+            nextLabel={t("common.next")}
+            prevHref={result.page > 1 ? catalog.hrefForPage("/blogs", result.page - 1) : undefined}
+            nextHref={result.page < result.totalPages ? catalog.hrefForPage("/blogs", result.page + 1) : undefined}
+          />
+        </>
+      )}
 
-      <Pagination page={page} totalPages={totalPages} basePath="/blogs" />
-
-      <CalloutBox
-        title="Share Your Knowledge"
-        description="Are you a networking professional with insights to share? Join our community and contribute to our collection of articles."
-      >
-        <Link href="/contact" className={cn(buttonVariants({ variant: "gradient" }))}>
-          Become a Contributor →
+      <CalloutBox headingLevel="h2" title={t("blogs.share.title")} description={t("blogs.share.body")}>
+        <Link href="/contact" className={buttonVariants({ variant: "outline" })}>
+          {t("blogs.share.action")}
         </Link>
       </CalloutBox>
     </div>
