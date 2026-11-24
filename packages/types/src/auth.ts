@@ -97,6 +97,11 @@ export const VerifyOtpSchema = z.object({
 });
 export type VerifyOtpDto = z.infer<typeof VerifyOtpSchema>;
 
+// Asks only whether a password appears in a breach list, before it is submitted (shown once the field is left).
+// No account is involved and nothing is stored. The same check runs again on the server when the password is set.
+export const PasswordCheckSchema = z.object({ password: z.string().min(1).max(200) });
+export type PasswordCheckDto = z.infer<typeof PasswordCheckSchema>;
+
 export const ResetPasswordSchema = z.object({
   tempToken: z.string().min(1),
   password: PasswordSchema,

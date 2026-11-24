@@ -6,6 +6,7 @@ import {
   ForgotPasswordSchema,
   VerifyOtpSchema,
   ResetPasswordSchema,
+  PasswordCheckSchema,
   VerifyEmailSchema,
   VerifyEmailCodeSchema,
   ResendEmailCodeSchema,
@@ -22,3 +23,4 @@ export class ResetPasswordDto extends createZodDto(ResetPasswordSchema) {}
 export class VerifyEmailDto extends createZodDto(VerifyEmailSchema) {}
 export class VerifyEmailCodeDto extends createZodDto(VerifyEmailCodeSchema) {}
 export class ResendEmailCodeDto extends createZodDto(ResendEmailCodeSchema) {}
+export class PasswordCheckDto extends createZodDto(PasswordCheckSchema) {}

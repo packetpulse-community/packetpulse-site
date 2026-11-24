@@ -22,13 +22,16 @@ import {
   VerifyEmailDto,
   VerifyEmailCodeDto,
   ResendEmailCodeDto,
+  PasswordCheckDto,
 } from "../../application/dto/auth.dto";
+import { PasswordPolicyService } from "../../application/services/password-policy.service";
 import { AccessTokenPayload } from "../../application/services/token.service";
 import { RequireFeature } from "../../../feature-flags/require-feature.decorator";
 
 // auth-strict tier (plan §4): brute-force/credential-stuffing defense on the
 // endpoints an attacker would actually target.
 const AUTH_STRICT = { default: { limit: 5, ttl: 900_000 } };
+const PASSWORD_CHECK = { default: { limit: 30, ttl: 900_000 } };
 const AUTH_REFRESH = { default: { limit: 20, ttl: 900_000 } };
 
 @Controller("auth")
@@ -38,6 +41,7 @@ export class AuthController {
     private readonly emailVerification: EmailVerificationService,
     private readonly cookies: AuthCookieService,
     private readonly users: UserRepository,
+    private readonly passwordPolicy: PasswordPolicyService,
   ) {}
 
   @Public()
@@ -118,6 +122,17 @@ export class AuthController {
     // /login.
     if (!user) throw new UnauthorizedException("Session user no longer exists");
     return toPublicUser(user);
+  }
+
+  // OPEN-13: lets the form say "this password is in a data breach" as soon as the field is left. Public, no
+  // account, nothing stored or logged; the same check runs again when the password is actually set. A failed or
+  // throttled call just means no early message (the server still checks on submit).
+  @Public()
+  @Throttle(PASSWORD_CHECK)
+  @Post("password-check")
+  @HttpCode(200)
+  async passwordCheck(@Body() dto: PasswordCheckDto) {
+    return { breached: await this.passwordPolicy.isBreached(dto.password) };
   }
 
   @Public()

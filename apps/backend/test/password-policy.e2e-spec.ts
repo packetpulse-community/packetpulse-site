@@ -154,6 +154,30 @@ describe("Password policy e2e (OPEN-13, TEST-001)", () => {
     });
   });
 
+  describe("early check (POST /auth/password-check)", () => {
+    it("says breached or not, without an account, and sends only the 5-character prefix", async () => {
+      fake.prefixes.length = 0;
+      const hit = await request(server()).post("/api/auth/password-check").send({ password: BREACHED }).expect(200);
+      expect(hit.body).toEqual({ breached: true });
+      const miss = await request(server()).post("/api/auth/password-check").send({ password: "a fresh unusual phrase" }).expect(200);
+      expect(miss.body).toEqual({ breached: false });
+      expect(fake.prefixes.every((p) => p.length === 5)).toBe(true);
+    });
+
+    it("answers breached: false (fail open) when the service is down, and refuses an empty body", async () => {
+      fake.down = true;
+      const warn = jest.spyOn(Logger.prototype, "warn").mockImplementation(() => undefined);
+      try {
+        const res = await request(server()).post("/api/auth/password-check").send({ password: BREACHED }).expect(200);
+        expect(res.body).toEqual({ breached: false });
+      } finally {
+        warn.mockRestore();
+        fake.down = false;
+      }
+      await request(server()).post("/api/auth/password-check").send({}).expect(400);
+    });
+  });
+
   describe("existing members", () => {
     it("a member whose old 8-character password is breached still signs in (no check at login, no forced change)", async () => {
       await prisma.user.create({
