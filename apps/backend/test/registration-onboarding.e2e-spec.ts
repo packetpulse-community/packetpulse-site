@@ -23,7 +23,7 @@ import { acceptedConsents } from "./helpers/consents";
 // The auth-strict throttle allows 5 calls per route per app instance, so each describe builds its
 // own app and stays inside that budget; lockout and concurrency are exercised on the service.
 
-const PASSWORD = "Passw0rd!23";
+const PASSWORD = "Passw0rd!2345";
 const PREFIX = "e2e-regon-";
 const emailOf = (n: string) => `${PREFIX}${n}@example.com`;
 const hashEmail = (email: string) => createHash("sha256").update(email.trim().toLowerCase()).digest("hex");

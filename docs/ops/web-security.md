@@ -59,3 +59,15 @@ Recommended hardening, not yet done: reject mutating requests whose `Origin`/`Re
 - `pnpm audit --prod --audit-level=high` on every run (see `.github/workflows/ci.yml` for whether it is blocking or report-only and why).
 - gitleaks secret scan on every pull request and push to `main`.
 - Enable GitHub Dependabot alerts and secret scanning push protection in the repository settings (not configurable from the repo files here).
+
+## Password policy and the breached-password check (OPEN-13, Document 1 section 10.9)
+
+Approved 22 Nov 2026: "At least 12 characters, checked against known breached passwords, no complexity rules and no forced rotation".
+
+- **Rules** (`packages/types/src/auth.ts`, used by the API and the web helper): at least 12 characters; at most 72 bytes, because bcrypt reads only the first 72 bytes and we refuse a longer password instead of cutting it silently (a Hindi letter takes 3 bytes). No uppercase, number or symbol rule. Nothing expires or forces a change; existing members keep their passwords and are not checked at sign-in.
+- **Where it runs**: only when a password is set: register, admin sign-up, reset password, change password.
+- **What leaves our server**: only the first 5 characters of the SHA-1 hash of the password (the "range" method of Have I Been Pwned, `https://api.pwnedpasswords.com/range/<5 characters>`). The password and the full hash never leave the server; the answer is a list of hash endings that we compare here. The request carries no cookie, user id or email. Padding is requested so the response size does not hint at the hash.
+- **Processor**: Have I Been Pwned (Pwned Passwords API, operated by Troy Hunt / Cloudflare-hosted). It receives the hash prefix and our server's IP address, nothing about the member. **Counsel to confirm** whether this needs listing as a processor and a processing agreement under DPDP (OPEN-06, PRD-045); the owner can switch it off with `PASSWORD_BREACH_CHECK=off`, which falls back to the length rules only.
+- **Settings** (`apps/backend/.env.example`): `PASSWORD_BREACH_CHECK` (on or off, default on; default off only under `NODE_ENV=test`) and `PASSWORD_BREACH_TIMEOUT_MS` (default 2000).
+- **If the service is down or slow**: the password is accepted and a warning line is logged (`Breached-password check skipped ... fail open`), so an outside outage never blocks registration or account recovery. The log never contains the password.
+- **Tests never call the real service**: `apps/backend/test/password-policy.e2e-spec.ts` replaces `BreachRangeClient` with a fake.

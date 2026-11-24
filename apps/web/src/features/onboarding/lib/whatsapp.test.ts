@@ -80,7 +80,7 @@ describe("RegisterSchema", () => {
     firstName: "A",
     lastName: "B",
     email: "a@example.com",
-    password: "Passw0rd!23",
+    password: "Passw0rd!2345",
     consents: [
       { purpose: "terms", policyVersion: 1 },
       { purpose: "privacy", policyVersion: 1 },

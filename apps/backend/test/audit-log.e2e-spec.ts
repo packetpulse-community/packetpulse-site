@@ -16,7 +16,7 @@ describe("Audit log (e2e)", () => {
   let prisma: PrismaService;
   let activityLog: AdminActivityLogService;
 
-  const PASSWORD = "Passw0rd!23";
+  const PASSWORD = "Passw0rd!2345";
   const TAG = `audit-${Date.now()}`;
   const reason = (what: string) => `${TAG} ${what} - needed for the test`;
   const EMAILS = {

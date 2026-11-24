@@ -32,6 +32,9 @@ const BaseEnvSchema = z.object({
   // Bot protection (TASK-013): Cloudflare Turnstile secret key. Unset = captcha disabled;
   // set = register/login/forgot-password/verify-otp require a valid token.
   TURNSTILE_SECRET_KEY: z.string().optional(),
+  // Known-breached-password check when a password is set (OPEN-13). Unset = on (off under NODE_ENV=test).
+  PASSWORD_BREACH_CHECK: z.enum(["on", "off"]).optional(),
+  PASSWORD_BREACH_TIMEOUT_MS: z.coerce.number().int().min(200).max(10000).optional(),
   // Which proxies to trust for the client IP (finding S-11): true | false | hop count |
   // comma-separated IPs/CIDRs. Unset = true (today's behaviour). See docs/ops/bot-protection.md.
   TRUST_PROXY: z.string().optional(),

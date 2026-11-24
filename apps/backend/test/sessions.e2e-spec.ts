@@ -18,7 +18,7 @@ describe("Sessions and login lockout (e2e)", () => {
   let auth: AuthService;
   let redis: Redis;
 
-  const PASSWORD = "Passw0rd!23";
+  const PASSWORD = "Passw0rd!2345";
   const EMAILS = {
     staff: "sess-staff@example.com",
     member: "sess-member@example.com",

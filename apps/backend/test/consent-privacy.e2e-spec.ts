@@ -15,7 +15,7 @@ import { acceptedConsents } from "./helpers/consents";
 jest.setTimeout(120_000);
 
 const PREFIX = "cp-";
-const PASSWORD = "Passw0rd!23";
+const PASSWORD = "Passw0rd!2345";
 const SECRET = {
   bio: "CP-secret-bio-9f31",
   experience: "senior" as const,

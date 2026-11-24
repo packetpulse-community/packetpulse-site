@@ -17,6 +17,7 @@ import { maintenanceException } from "../../../../common/site-status/maintenance
 import { RegisterDto, RegisterAdminDto, LoginDto } from "../dto/auth.dto";
 import { AdminActivityLogService } from "../../../admin/application/services/admin-activity-log.service";
 import { ConsentService } from "../../../consent/application/services/consent.service";
+import { PasswordPolicyService } from "./password-policy.service";
 import { REDIS_CLIENT } from "../../../../common/redis/redis.constants";
 
 const OTP_EXPIRY_MS = 10 * 60 * 1000;
@@ -45,6 +46,7 @@ export class AuthService {
     private readonly activityLog: AdminActivityLogService,
     private readonly consent: ConsentService,
     private readonly emailCodes: EmailCodeService,
+    private readonly passwordPolicy: PasswordPolicyService,
     private readonly flags: FeatureFlagsService,
     @Inject(REDIS_CLIENT) private readonly redis: Redis,
   ) {}
@@ -63,6 +65,8 @@ export class AuthService {
     // emailVerified). Leaving Supabase's flag false would block signInWithPassword
     // entirely until a Supabase-side confirmation email was clicked — a flow this
     // app doesn't use.
+    // OPEN-13: a known breached password is refused before any credential exists.
+    await this.passwordPolicy.assertNotBreached(dto.password, "password");
     const credential = await this.credentials.createCredential(dto.email, dto.password, { autoConfirm: true });
 
     // New registrants start unapproved + unverified. No email is sent here — the
@@ -118,6 +122,7 @@ export class AuthService {
     if (existing) throw new ConflictException("An account with this email already exists");
     if (dto.consents) await this.consent.assertCurrent(dto.consents);
 
+    await this.passwordPolicy.assertNotBreached(dto.password, "password");
     const credential = await this.credentials.createCredential(dto.email, dto.password, { autoConfirm: true });
     const user = await this.users.create({
       id: credential.id,
@@ -302,6 +307,9 @@ export class AuthService {
     const invalid = () => new BadRequestException("Invalid or expired reset session");
     const record = id ? await this.prisma.passwordReset.findUnique({ where: { id } }) : null;
     if (!record || !secret || !record.consumedAt || record.otpHash !== this.tokens.hashOtp(secret)) throw invalid();
+
+    // OPEN-13: refused before the session is claimed, so choosing a breached password does not use up the reset.
+    await this.passwordPolicy.assertNotBreached(newPassword, "password");
 
     // Claim the session atomically: only one request can ever turn a valid session into a
     // reset, so a replay (or a race between two requests) is refused.

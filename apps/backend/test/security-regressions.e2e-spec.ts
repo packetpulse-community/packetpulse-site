@@ -21,7 +21,7 @@ describe("Security regressions (e2e)", () => {
   let auth: AuthService;
   let redis: Redis;
 
-  const PASSWORD = "Passw0rd!23";
+  const PASSWORD = "Passw0rd!2345";
   const EMAILS = {
     author: "sec-author@example.com",
     other: "sec-other@example.com",

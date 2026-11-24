@@ -17,7 +17,7 @@ const HONEST = { honestyAccepted: true };
 describe("Assessment engine (e2e)", () => {
   let app: INestApplication;
   let prisma: PrismaService;
-  const PASSWORD = "Passw0rd!23";
+  const PASSWORD = "Passw0rd!2345";
   const EMAILS = { taker: "ae-taker@example.com", admin: "ae-admin@example.com", other: "ae-other@example.com" };
   const quizIds: string[] = [];
   let categoryId: string;

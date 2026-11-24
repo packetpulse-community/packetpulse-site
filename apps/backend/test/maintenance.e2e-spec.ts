@@ -14,7 +14,7 @@ describe("Maintenance mode & members-only resources e2e", () => {
 
   const adminEmail = "e2e-maint-admin@example.com";
   const memberEmail = "e2e-maint-member@example.com";
-  const password = "Passw0rd!23";
+  const password = "Passw0rd!2345";
 
   async function setMaintenance(on: boolean) {
     await prisma.siteSettings.upsert({

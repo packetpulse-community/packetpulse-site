@@ -30,7 +30,7 @@ describe("Admin sign-up audit entry (e2e)", () => {
   it("writes exactly one admin_registered entry with the new admin's id and email", async () => {
     const res = await request(app.getHttpServer())
       .post("/api/auth/register-admin")
-      .send({ firstName: "Audit", lastName: "Signup", email, password: "Passw0rd!23", adminSecureCode: process.env.ADMIN_SECURE_CODE })
+      .send({ firstName: "Audit", lastName: "Signup", email, password: "Passw0rd!2345", adminSecureCode: process.env.ADMIN_SECURE_CODE })
       .expect(201);
     const id = res.body.id as string;
 
@@ -45,7 +45,7 @@ describe("Admin sign-up audit entry (e2e)", () => {
     const before = await prisma.adminActivityLog.count({ where: { action: "admin_registered" } });
     await request(app.getHttpServer())
       .post("/api/auth/register-admin")
-      .send({ firstName: "Audit", lastName: "Bad", email: `bad-${email}`, password: "Passw0rd!23", adminSecureCode: "wrong-wrong-wrong-wrong" })
+      .send({ firstName: "Audit", lastName: "Bad", email: `bad-${email}`, password: "Passw0rd!2345", adminSecureCode: "wrong-wrong-wrong-wrong" })
       .expect(401);
     expect(await prisma.adminActivityLog.count({ where: { action: "admin_registered" } })).toBe(before);
   });

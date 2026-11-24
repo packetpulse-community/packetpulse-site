@@ -33,7 +33,7 @@ describe("Bot protection e2e (TASK-013 / TEST-013 / SEC-06)", () => {
   let prisma: PrismaService;
   const fake = new FakeCaptcha();
   const email = "e2e-captcha-user@example.com";
-  const password = "Passw0rd!23";
+  const password = "Passw0rd!2345";
   // Filled in beforeAll (the register body below holds this array by reference).
   const consents: { purpose: string; policyVersion: number }[] = [];
   const server = () => app.getHttpServer();

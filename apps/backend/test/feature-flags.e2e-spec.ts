@@ -23,7 +23,7 @@ describe("Feature switches (e2e)", () => {
   let redis: Redis;
   const adminEmail = "e2e-flags-admin@example.com";
   const memberEmail = "e2e-flags-member@example.com";
-  const password = "Passw0rd!23";
+  const password = "Passw0rd!2345";
   const REASON = "Pausing for the planned data migration";
   let admin: Actor;
   let member: Actor;

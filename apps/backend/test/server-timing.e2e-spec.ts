@@ -8,7 +8,7 @@ import { PrismaService } from "../src/prisma/prisma.service";
 
 // TASK-005 measurement: the Server-Timing header reports database time, query count and total.
 describe("Server-Timing header (e2e)", () => {
-  const PASSWORD = "Passw0rd!23";
+  const PASSWORD = "Passw0rd!2345";
   const EMAIL = `server-timing-${Date.now()}@example.com`;
   const PATTERN = /^db;dur=(\d+\.\d);desc="(\d+) quer(?:y|ies)", app;dur=(\d+\.\d)$/;
 

@@ -16,7 +16,7 @@ describe("Quiz integrity (e2e)", () => {
   let app: INestApplication;
   let prisma: PrismaService;
 
-  const PASSWORD = "Passw0rd!23";
+  const PASSWORD = "Passw0rd!2345";
   const EMAILS = { author: "qi-author@example.com", taker: "qi-taker@example.com", other: "qi-other@example.com" };
 
   let authorId: string;

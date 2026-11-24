@@ -51,7 +51,7 @@ describe("Error format e2e (TEST-011 / SEC-07)", () => {
 
   const adminEmail = "e2e-errfmt-admin@example.com";
   const memberEmail = "e2e-errfmt-member@example.com";
-  const password = "Passw0rd!23";
+  const password = "Passw0rd!2345";
   const emails = [adminEmail, memberEmail];
 
   // Every error body must be exactly this shape, nothing else leaks in.

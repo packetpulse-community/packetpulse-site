@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
 import { PrismaService } from "../../../../prisma/prisma.service";
-import { toPublicUser, userWithRolesInclude, CredentialProvider } from "../../../identity";
+import { toPublicUser, userWithRolesInclude, CredentialProvider, PasswordPolicyService } from "../../../identity";
 import { EmailQueueService } from "../../../notifications";
 import { AccountErasureService } from "../../../data-rights/application/account-erasure.service";
 import { UpdateProfileDto, ChangePasswordDto } from "../dto/users.dto";
@@ -12,6 +12,7 @@ export class UsersService {
     private readonly emailQueue: EmailQueueService,
     private readonly credentials: CredentialProvider,
     private readonly erasure: AccountErasureService,
+    private readonly passwordPolicy: PasswordPolicyService,
   ) {}
 
   async getProfile(userId: string) {
@@ -43,6 +44,8 @@ export class UsersService {
       throw new UnauthorizedException("Current password is incorrect");
     }
 
+    // OPEN-13: the new password must not be a known breached one (not checked for the current password).
+    await this.passwordPolicy.assertNotBreached(dto.newPassword, "newPassword");
     const result = await this.credentials.updateCredential(user.id, user.email, dto.newPassword);
     if (result.passwordHash) {
       await this.prisma.user.update({ where: { id: userId }, data: { passwordHash: result.passwordHash } });

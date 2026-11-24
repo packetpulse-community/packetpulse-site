@@ -3,21 +3,37 @@ import { RegistrationConsentsSchema } from "./consent";
 import { CandidateTypeSchema, DateOfBirthSchema } from "./member-details";
 import { OptionalWhatsappNumberSchema } from "./whatsapp";
 
-// Single source of truth for new-password strength — the backend validates with
-// PasswordSchema, and the frontend renders PASSWORD_RULES as a live checklist, so
-// the two can never disagree about what a valid password is.
-export const PASSWORD_RULES = [
-  { id: "length", label: "At least 8 characters", pattern: /^.{8,}$/ },
-  { id: "upper", label: "One uppercase letter (A–Z)", pattern: /[A-Z]/ },
-  { id: "lower", label: "One lowercase letter (a–z)", pattern: /[a-z]/ },
-  { id: "number", label: "One number (0–9)", pattern: /\d/ },
-  { id: "special", label: "One special character (e.g. ! @ # $ %)", pattern: /[^A-Za-z0-9]/ },
-] as const;
+// New-password policy: OPEN-13 / Document 1 section 10.9 (approved 22 Nov 2026): "At least 12 characters,
+// checked against known breached passwords, no complexity rules and no forced rotation". The backend
+// validates with PasswordSchema and the web helper reads the same constants, so the two cannot disagree.
+// There is deliberately no uppercase, number or symbol rule, and nothing here expires a password.
+export const PASSWORD_MIN_LENGTH = 12;
+/**
+ * bcrypt only uses the first 72 BYTES of a password, so anything after that would be ignored without a word.
+ * We refuse a longer password instead of silently cutting it (a multi-byte character, such as a Hindi letter,
+ * takes 3 bytes, so the limit in characters is lower for those).
+ */
+export const PASSWORD_MAX_BYTES = 72;
 
-export const PasswordSchema = PASSWORD_RULES.reduce(
-  (schema, rule) => schema.regex(rule.pattern, `Password needs ${rule.label.charAt(0).toLowerCase()}${rule.label.slice(1)}`),
-  z.string().max(128, "Password must be at most 128 characters"),
-);
+/** Characters as a person counts them (code points), not UTF-16 units. */
+export function passwordLength(password: string): number {
+  return Array.from(password).length;
+}
+/** Bytes as bcrypt counts them (UTF-8). */
+export function passwordBytes(password: string): number {
+  return new TextEncoder().encode(password).length;
+}
+
+export const PASSWORD_TOO_SHORT_MESSAGE = `Password is too short. Use at least ${PASSWORD_MIN_LENGTH} characters.`;
+export const PASSWORD_TOO_LONG_MESSAGE = `Password is too long. We can use at most ${PASSWORD_MAX_BYTES} bytes (about ${PASSWORD_MAX_BYTES} letters or numbers; fewer if it has accented or non-Latin characters). Shorten it.`;
+/** Shown when the password appears in a list of passwords leaked in data breaches (checked on the server). */
+export const PASSWORD_BREACHED_MESSAGE =
+  "This password has appeared in a data breach, so attackers already know it. Choose a different one. A few unrelated words make a strong password.";
+
+export const PasswordSchema = z
+  .string()
+  .refine((value) => passwordLength(value) >= PASSWORD_MIN_LENGTH, { message: PASSWORD_TOO_SHORT_MESSAGE })
+  .refine((value) => passwordBytes(value) <= PASSWORD_MAX_BYTES, { message: PASSWORD_TOO_LONG_MESSAGE });
 
 // Matches the Prisma ProfessionalExperience enum exactly (apps/backend/prisma/schema.prisma).
 export const ProfessionalExperienceSchema = z.enum(["student", "junior", "mid", "senior", "lead"]);

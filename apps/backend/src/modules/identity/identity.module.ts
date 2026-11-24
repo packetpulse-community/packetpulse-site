@@ -13,6 +13,7 @@ import { CaptchaModule } from "../../common/captcha";
 import { NotificationsModule } from "../notifications";
 import { UserRepository } from "./domain/repositories/user.repository";
 import { UserPrismaRepository } from "./infrastructure/prisma/user.prisma-repository";
+import { PasswordPolicyService, BreachRangeClient } from "./application/services/password-policy.service";
 import { CredentialProvider } from "./domain/providers/credential-provider";
 import { LocalCredentialProvider } from "./infrastructure/local/local-credential.provider";
 import { SupabaseCredentialProvider } from "./infrastructure/supabase/supabase-credential.provider";
@@ -50,6 +51,8 @@ import { MaintenanceGuard } from "./presentation/guards/maintenance.guard";
     TokenService,
     EmailVerificationService,
     EmailCodeService,
+    PasswordPolicyService,
+    BreachRangeClient,
     { provide: UserRepository, useClass: UserPrismaRepository },
     {
       provide: CredentialProvider,
@@ -72,6 +75,7 @@ import { MaintenanceGuard } from "./presentation/guards/maintenance.guard";
     UserRepository,
     EmailVerificationService,
     CredentialProvider,
+    PasswordPolicyService,
     AuthCookieService,
     JwtAuthGuard,
     RolesGuard,
