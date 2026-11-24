@@ -41,6 +41,7 @@ Validated at boot by `apps/backend/src/common/config/env.schema.ts`; the process
 | `ADMIN_SECURE_CODE` | yes, min 16 chars | **yes** | Extra code guarding admin bootstrap actions. `openssl rand -hex 32`. |
 | `CORS_ORIGINS` | yes | no | Comma-separated allowlist of web origins. Never `*`. |
 | `FRONTEND_URL` | no | no | Public base URL of the web app, used for links in emails and the admin status check. Falls back to the first CORS origin. Set it in production. |
+| `GRIEVANCE_CONTACT_EMAIL`, `GRIEVANCE_CONTACT_NAME` | no | no | Grievance contact shown on the Your data page (PRD-045, SCR-038). Email is required for the contact to show; name is optional. Unset: the page says the contact is not set up yet. The reply time shown is "a reply within 5 working days" (best suggestion; counsel to confirm). |
 | `RESEND_API_KEY` | no | **yes** | Preferred email transport (HTTPS). Used instead of SMTP when set. Render free tier blocks SMTP ports. |
 | `SMTP_HOST` | no | no | SMTP fallback host. |
 | `SMTP_PORT` | no | no | SMTP port (587 or 465). |

@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import { ERASURE_GRACE_DAYS, EXPORT_AVAILABLE_DAYS, DataRightsOverview } from "@packetpulse/types";
+import { ConfigService } from "@nestjs/config";
+import { ERASURE_GRACE_DAYS, EXPORT_AVAILABLE_DAYS, GRIEVANCE_RESPONSE_TEXT, DataRightsOverview, GrievanceContact } from "@packetpulse/types";
 import { PrismaService } from "../../../prisma/prisma.service";
 import { paginate, prismaSkip } from "../../../common/dto/pagination.util";
 import { FeatureFlagsService } from "../../feature-flags/feature-flags.service";
@@ -15,7 +16,17 @@ export class DataRightsService {
     private readonly exports: DataExportService,
     private readonly erasure: AccountErasureService,
     private readonly flags: FeatureFlagsService,
+    private readonly config: ConfigService,
   ) {}
+
+  // PRD-045 / SCR-038 "Grievance contact": read from GRIEVANCE_CONTACT_EMAIL (required) and
+  // GRIEVANCE_CONTACT_NAME (optional). Unset or not an email address: null, and the page says it is not set up yet.
+  grievanceContact(): GrievanceContact | null {
+    const email = (this.config.get<string>("GRIEVANCE_CONTACT_EMAIL") ?? "").trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+    const name = (this.config.get<string>("GRIEVANCE_CONTACT_NAME") ?? "").trim();
+    return { name: name || null, email, responseTime: GRIEVANCE_RESPONSE_TEXT };
+  }
 
   async overview(userId: string): Promise<DataRightsOverview> {
     const [exp, era, exportEnabled] = await Promise.all([
@@ -23,7 +34,7 @@ export class DataRightsService {
       this.erasure.latest(userId),
       this.flags.isEnabled("data_rights.export"),
     ]);
-    return { export: exp, erasure: era, exportEnabled, graceDays: ERASURE_GRACE_DAYS, exportAvailableDays: EXPORT_AVAILABLE_DAYS };
+    return { export: exp, erasure: era, exportEnabled, graceDays: ERASURE_GRACE_DAYS, exportAvailableDays: EXPORT_AVAILABLE_DAYS, grievance: this.grievanceContact() };
   }
 
   // Staff view (read-only): who has a request open, where it stands and what was recorded in the

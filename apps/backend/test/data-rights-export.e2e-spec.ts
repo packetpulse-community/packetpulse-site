@@ -339,6 +339,26 @@ describe("Data export (e2e)", () => {
       }
     });
 
+    it("shows the grievance contact from the environment, and null while it is not set (PRD-045, SCR-038)", async () => {
+      const keep = { e: process.env.GRIEVANCE_CONTACT_EMAIL, n: process.env.GRIEVANCE_CONTACT_NAME };
+      try {
+        delete process.env.GRIEVANCE_CONTACT_EMAIL;
+        delete process.env.GRIEVANCE_CONTACT_NAME;
+        expect((await request(app.getHttpServer()).get("/api/data-rights").set(as("alice")).expect(200)).body.grievance).toBeNull();
+        process.env.GRIEVANCE_CONTACT_EMAIL = "not an email";
+        expect((await request(app.getHttpServer()).get("/api/data-rights").set(as("alice")).expect(200)).body.grievance).toBeNull();
+        process.env.GRIEVANCE_CONTACT_EMAIL = " grievance@example.test ";
+        expect((await request(app.getHttpServer()).get("/api/data-rights").set(as("alice")).expect(200)).body.grievance).toEqual({ name: null, email: "grievance@example.test", responseTime: "a reply within 5 working days" });
+        process.env.GRIEVANCE_CONTACT_NAME = "Asha Rao";
+        expect((await request(app.getHttpServer()).get("/api/data-rights").set(as("alice")).expect(200)).body.grievance).toMatchObject({ name: "Asha Rao", email: "grievance@example.test" });
+      } finally {
+        for (const [k, v] of [["GRIEVANCE_CONTACT_EMAIL", keep.e], ["GRIEVANCE_CONTACT_NAME", keep.n]] as const) {
+          if (v === undefined) delete process.env[k];
+          else process.env[k] = v;
+        }
+      }
+    });
+
     it("every member sees only their own requests", async () => {
       const a = await request(app.getHttpServer()).get("/api/data-rights").set(as("alice")).expect(200);
       const b = await request(app.getHttpServer()).get("/api/data-rights").set(as("newbie")).expect(200);

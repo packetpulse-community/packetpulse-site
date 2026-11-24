@@ -30,6 +30,21 @@ export const EXPORT_LINK_TTL_SECONDS = 300;
 /** How many times the job retries before the request is marked failed. */
 export const EXPORT_MAX_ATTEMPTS = 3;
 
+/**
+ * Working days within which a grievance gets a reply. Document 1 s10.5 gives the style for the placement
+ * fee dispute route ("a reply in 5 working days"); PRD-045 asks for a grievance contact without a period.
+ * Applied best suggestion, awaiting owner review: the same 5 working days; counsel to confirm.
+ */
+export const GRIEVANCE_RESPONSE_DAYS = 5;
+export const GRIEVANCE_RESPONSE_TEXT = `a reply within ${GRIEVANCE_RESPONSE_DAYS} working days`;
+
+/** Who a member writes to with a complaint about their data (PRD-045). */
+export interface GrievanceContact {
+  name: string | null;
+  email: string;
+  responseTime: string;
+}
+
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const RequestErasureSchema = z.object({
@@ -67,6 +82,8 @@ export interface DataRightsOverview {
   exportEnabled: boolean;
   graceDays: number;
   exportAvailableDays: number;
+  /** From GRIEVANCE_CONTACT_EMAIL and GRIEVANCE_CONTACT_NAME; null while the owner has not set them. */
+  grievance: GrievanceContact | null;
 }
 
 export interface DataExportLink {
