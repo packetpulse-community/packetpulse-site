@@ -15,6 +15,7 @@ import { Dialog } from "@/shared/ui/primitives/Dialog";
 import { EmptyState } from "@/shared/ui/primitives/EmptyState";
 import { ErrorState } from "@/shared/ui/primitives/ErrorState";
 import { Skeleton, SkeletonScreen } from "@/shared/ui/primitives/Skeleton";
+import { REDIS_FLAG_KEY, REDIS_STATUS_KEY, RedisModePanel } from "./RedisModePanel";
 
 const ADMIN_KEY = ["admin", "feature-flags"] as const;
 
@@ -67,7 +68,11 @@ export function FeatureFlagsAdmin() {
       <ul className="flex flex-col gap-3" aria-label="Feature switches">
         {data.map((flag) => (
           <li key={flag.key}>
-            <FlagRow flag={flag} onToggle={(next) => setPending({ flag, next })} />
+            {flag.key === REDIS_FLAG_KEY ? (
+              <RedisModePanel flag={flag} onToggle={(next) => setPending({ flag, next })} />
+            ) : (
+              <FlagRow flag={flag} onToggle={(next) => setPending({ flag, next })} />
+            )}
           </li>
         ))}
       </ul>
@@ -120,12 +125,14 @@ function ReasonDialog({ flag, next, onClose }: { flag: AdminFeatureFlag; next: b
   const queryClient = useQueryClient();
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
+  const isRedis = flag.key === REDIS_FLAG_KEY;
   const reasonOk = reason.trim().length >= AUDIT_REASON_MIN_LENGTH;
 
   const save = useMutation({
     mutationFn: () => featureFlagsApi.adminUpdate(flag.key, { enabled: next, reason: reason.trim() }),
     onSuccess: () => {
-      toast.success(`${flag.key} is now ${next ? "on" : "off"}`);
+      toast.success(isRedis ? `${flag.key} is saved as ${next ? "on" : "off"}. It applies after the next restart.` : `${flag.key} is now ${next ? "on" : "off"}`);
+      void queryClient.invalidateQueries({ queryKey: REDIS_STATUS_KEY });
       void queryClient.invalidateQueries({ queryKey: ADMIN_KEY });
       void queryClient.invalidateQueries({ queryKey: FEATURE_FLAGS_QUERY_KEY });
       onClose();
@@ -137,9 +144,15 @@ function ReasonDialog({ flag, next, onClose }: { flag: AdminFeatureFlag; next: b
     <Dialog
       open
       onClose={onClose}
-      title={`Turn ${flag.key} ${next ? "on" : "off"}?`}
+      title={isRedis ? `Run the backend with Redis ${next ? "on" : "off"}?` : `Turn ${flag.key} ${next ? "on" : "off"}?`}
       destructive={!next}
-      description={next ? "The feature opens again for everyone who is allowed to use it." : "Members will see that the feature is switched off. Existing content stays."}
+      description={
+        isRedis
+          ? `This is saved now but changes nothing until the backend restarts or is deployed again. After that restart, jobs and sign-in counters ${next ? "use Redis again" : "run from the database and realtime runs inside one process"}.`
+          : next
+            ? "The feature opens again for everyone who is allowed to use it."
+            : "Members will see that the feature is switched off. Existing content stays."
+      }
       className="max-w-md"
     >
       <form
@@ -173,7 +186,7 @@ function ReasonDialog({ flag, next, onClose }: { flag: AdminFeatureFlag; next: b
             Cancel
           </Button>
           <Button type="submit" variant={next ? "gradient" : "destructive"} disabled={!reasonOk || save.isPending}>
-            {save.isPending ? "Saving…" : next ? "Turn on" : "Turn off"}
+            {save.isPending ? "Saving…" : isRedis ? "Save for next restart" : next ? "Turn on" : "Turn off"}
           </Button>
         </div>
       </form>

@@ -207,3 +207,8 @@ export const adminClientApi = {
     apiFetchClient<SiteSettings>("/admin/settings", { method: "PUT", body: JSON.stringify(dto) }),
   status: () => apiFetchClient<SystemStatus>("/admin/status"),
 };
+
+// Redis mode switch page (owner request 24 Nov 2026): current and pending mode, queue depth.
+export const redisModeApi = {
+  status: () => apiFetchClient<import("@packetpulse/types").RedisModeStatus>("/admin/infrastructure/redis"),
+};
