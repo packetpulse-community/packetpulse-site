@@ -6,93 +6,83 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Lock } from "lucide-react";
-import { ChangePasswordSchema, type ChangePasswordDto } from "@packetpulse/types";
+import type { ChangePasswordDto } from "@packetpulse/types";
 import { profileClientApi } from "../api/profile.api";
-import { cn } from "@/shared/utils/cn";
-import { buttonVariants } from "@/shared/ui/primitives/Button";
-import { PasswordRequirements } from "@/shared/components/PasswordRequirements";
+import { useNewPasswordRegistration } from "@/features/auth/lib/use-new-password-registration";
+import { serverMessage } from "@/features/auth/lib/server-messages";
+import { PasswordField } from "@/shared/components/PasswordField";
+import { PasswordMatch } from "@/shared/components/PasswordRequirements";
+import { newPasswordSchema, passwordHint, withLocalisedPasswordErrors } from "@/shared/components/password-logic";
+import { Alert } from "@/shared/ui/primitives/Alert";
+import { Button } from "@/shared/ui/primitives/Button";
 import { applyServerFormError } from "@/shared/api/form-errors";
+import { useT } from "@/shared/i18n";
 
 const FORM_FIELDS = ["currentPassword", "newPassword"] as const;
 
-const inputClass = "rounded-md border border-input bg-background px-3 py-2.5";
-
-// confirmNewPassword is client-only — stripped before the request.
-const ChangePasswordFormSchema = ChangePasswordSchema.extend({ confirmNewPassword: z.string() })
-  .refine((data) => data.newPassword === data.confirmNewPassword, {
-    message: "Passwords do not match",
-    path: ["confirmNewPassword"],
-  })
-  .refine((data) => data.newPassword !== data.currentPassword, {
-    message: "New password must be different from your current password",
-    path: ["newPassword"],
-  });
-type ChangePasswordFormValues = z.infer<typeof ChangePasswordFormSchema>;
-
+// OPEN-13 password policy: at least 12 characters, no composition rules, a known-breach check. The current
+// password is only checked against the stored one, never against the policy, so an older shorter password still
+// works here. confirmNewPassword is client-only and is not sent.
 export function ChangePasswordForm() {
+  const t = useT();
+  const schema = z
+    .object({
+      currentPassword: z.string().min(1, t("auth.change.error.current")),
+      newPassword: newPasswordSchema(t),
+      confirmNewPassword: z.string(),
+    })
+    .refine((data) => data.newPassword === data.confirmNewPassword, { message: t("password.error.mismatch"), path: ["confirmNewPassword"] })
+    .refine((data) => data.newPassword !== data.currentPassword, { message: t("auth.change.error.same"), path: ["newPassword"] });
+  type Values = z.infer<typeof schema>;
+
   const {
     register,
     handleSubmit,
     reset,
     setError,
+    clearErrors,
     watch,
     formState: { errors, isSubmitting },
-  } = useForm<ChangePasswordFormValues>({ resolver: zodResolver(ChangePasswordFormSchema) });
+  } = useForm<Values>({ resolver: zodResolver(schema), mode: "onTouched" });
+  const newPassword = watch("newPassword") ?? "";
+  const confirm = watch("confirmNewPassword") ?? "";
+  const newRegistration = useNewPasswordRegistration(register("newPassword"), { setError: setError as never, clearErrors: clearErrors as never, errorType: () => errors.newPassword?.type });
 
   const mutation = useMutation({
-    mutationFn: ({ currentPassword, newPassword }: ChangePasswordDto) =>
-      profileClientApi.changePassword({ currentPassword, newPassword }),
+    mutationFn: ({ currentPassword, newPassword }: ChangePasswordDto) => profileClientApi.changePassword({ currentPassword, newPassword }),
     onSuccess: () => {
-      toast.success("Password changed. Other sessions have been signed out.");
+      toast.success(t("auth.change.success"));
       reset();
     },
-    onError: (err) => applyServerFormError(setError, err, FORM_FIELDS, "Could not change your password"),
+    onError: (err) => applyServerFormError(withLocalisedPasswordErrors(setError as never, t), serverMessage(err, t), FORM_FIELDS, t("auth.change.error.failed")),
   });
 
   return (
-    <form onSubmit={handleSubmit((dto) => mutation.mutate(dto))} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <label htmlFor="currentPassword" className="text-sm font-medium">
-          Current Password
-        </label>
-        <input id="currentPassword" type="password" className={inputClass} {...register("currentPassword")} />
-        {errors.currentPassword && <p className="text-sm text-destructive">{errors.currentPassword.message}</p>}
+    <form onSubmit={handleSubmit((dto) => mutation.mutate({ currentPassword: dto.currentPassword, newPassword: dto.newPassword }))} noValidate className="flex max-w-xl flex-col gap-4">
+      <PasswordField id="currentPassword" autoComplete="current-password" label={t("auth.field.currentPassword")} error={errors.currentPassword?.message} {...register("currentPassword")} />
+      <PasswordField
+        id="newPassword"
+        autoComplete="new-password"
+        label={t("auth.field.newPassword")}
+        hint={passwordHint(t)}
+        newPassword
+        value={newPassword}
+        error={errors.newPassword?.message}
+        {...newRegistration}
+      />
+      <div className="flex flex-col gap-1.5">
+        <PasswordField id="confirmNewPassword" autoComplete="new-password" label={t("auth.field.confirmNewPassword")} error={errors.confirmNewPassword?.message} {...register("confirmNewPassword")} />
+        <PasswordMatch id="confirmNewPassword-match" password={newPassword} confirm={confirm} />
       </div>
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor="newPassword" className="text-sm font-medium">
-          New Password
-        </label>
-        <input id="newPassword" type="password" autoComplete="new-password" className={inputClass} {...register("newPassword")} />
-        {errors.newPassword && <p className="text-sm text-destructive">{errors.newPassword.message}</p>}
+      {errors.root && <Alert variant="grove-danger">{errors.root.message}</Alert>}
+
+      <div className="flex justify-end">
+        <Button type="submit" variant="default" loading={isSubmitting || mutation.isPending}>
+          <Lock className="h-4 w-4" aria-hidden="true" />
+          {mutation.isPending ? t("auth.change.submitting") : t("auth.change.submit")}
+        </Button>
       </div>
-
-      <div className="flex flex-col gap-1">
-        <label htmlFor="confirmNewPassword" className="text-sm font-medium">
-          Confirm New Password
-        </label>
-        <input
-          id="confirmNewPassword"
-          type="password"
-          autoComplete="new-password"
-          className={inputClass}
-          {...register("confirmNewPassword")}
-        />
-        {errors.confirmNewPassword && <p className="text-sm text-destructive">{errors.confirmNewPassword.message}</p>}
-      </div>
-
-      <PasswordRequirements password={watch("newPassword") ?? ""} confirm={watch("confirmNewPassword") ?? ""} />
-
-      {errors.root && <p role="alert" className="text-sm text-destructive">{errors.root.message}</p>}
-
-      <button
-        type="submit"
-        disabled={isSubmitting || mutation.isPending}
-        className={cn(buttonVariants({ variant: "gradient" }), "w-fit")}
-      >
-        <Lock className="h-4 w-4" />
-        {mutation.isPending ? "Changing…" : "Change password"}
-      </button>
     </form>
   );
 }

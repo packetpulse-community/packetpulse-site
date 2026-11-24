@@ -12,8 +12,10 @@ import enBase from "./messages/en.json";
 // resources, recordings, blogs and the shared cards and stepper) live in their own files so that
 // sessions working on other screens do not collide with them. They are merged here into one catalogue.
 import enMembers from "./messages/members.en.json";
+// Sign-in, Join, password and email-code screens, and the shared password field (OPEN-13).
+import enAuth from "./messages/auth.en.json";
 
-const en = { ...enBase, ...enMembers };
+const en = { ...enBase, ...enMembers, ...enAuth };
 
 export type Messages = Readonly<Record<string, string>>;
 
@@ -36,7 +38,7 @@ export interface LocaleDefinition {
 export const LOCALES = {
   en: { code: "en", nativeName: "English", englishName: "English", dir: "ltr", intl: "en-IN", script: "latin", load: async () => en },
   // Applied best suggestion, awaiting owner review: needs native review.
-  hi: { code: "hi", nativeName: "हिन्दी", englishName: "Hindi", dir: "ltr", intl: "hi-IN", script: "devanagari", load: async () => ({ ...(await import("./messages/hi.json")).default, ...(await import("./messages/members.hi.json")).default }) },
+  hi: { code: "hi", nativeName: "हिन्दी", englishName: "Hindi", dir: "ltr", intl: "hi-IN", script: "devanagari", load: async () => ({ ...(await import("./messages/hi.json")).default, ...(await import("./messages/members.hi.json")).default, ...(await import("./messages/auth.hi.json")).default }) },
 } as const satisfies Record<string, LocaleDefinition>;
 
 export type LocaleCode = keyof typeof LOCALES;

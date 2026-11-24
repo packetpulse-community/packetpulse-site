@@ -7,6 +7,7 @@ import type {
   ResetPasswordDto,
   VerifyEmailCodeDto,
   ResendEmailCodeDto,
+  PasswordCheckDto,
 } from "@packetpulse/types";
 import type { SessionUser } from "@/shared/auth/session";
 
@@ -25,5 +26,8 @@ export const authApi = {
     apiFetchClient<{ success: boolean }>("/auth/verify-email-code", { method: "POST", body: JSON.stringify(dto) }),
   resendEmailCode: (dto: ResendEmailCodeDto) =>
     apiFetchClient<{ success: boolean }>("/auth/resend-email-code", { method: "POST", body: JSON.stringify(dto) }),
+  // Asks whether a password is in a known breach, once the field is left. Fails soft: the caller ignores errors.
+  passwordCheck: (dto: PasswordCheckDto) =>
+    apiFetchClient<{ breached: boolean }>("/auth/password-check", { method: "POST", body: JSON.stringify(dto) }),
   resendVerification: () => apiFetchClient<{ success: boolean }>("/auth/resend-verification", { method: "POST" }),
 };
