@@ -28,7 +28,7 @@ All member routes work for pending, unverified and deactivated accounts (`@SkipA
 | Deletion grace period | 30 days (Doc 3 SCR-038) | 30 days | `ERASURE_GRACE_DAYS` |
 | How long an export is available | "The link works for 7 days" (Doc 3 SCR-038) | the file is kept 7 days after it is ready | `EXPORT_AVAILABLE_DAYS` |
 | Signed download link lifetime | not stated | 300 seconds, a new one per click (the member is signed in; the email only points at the page) | `EXPORT_LINK_TTL_SECONDS` |
-| Export format | not stated | one zip of JSON files plus a README; since TASK-024 also `resumes.json` and a `resume/` folder with every stored resume version (the member's own documents) | `export-collector.service.ts` |
+| Export format | not stated | one zip of JSON files plus a README; `learning.json` includes the extra time approved for the member, `notifications.json` the delivery log, and `activity.json` likes, recordings joined, skill suggestions and browser error reports (F12 completeness check against the data map); since TASK-024 also `resumes.json` and a `resume/` folder with every stored resume version (the member's own documents) | `export-collector.service.ts` |
 | Erasure SLA | "within 30 days of a request" (Doc 1 s10.7) | the grace period is the 30 days; the job runs within the hour after it ends | sweep, hourly |
 | Job retries | not stated | export 3 attempts, erasure 5, then the request is marked failed / left scheduled for the next sweep | `EXPORT_MAX_ATTEMPTS` |
 | Re-authentication for deletion | "password or a code" | password (a code needs the step-up work in TASK-044) | `RequestErasureSchema` |
@@ -55,6 +55,8 @@ to it, which is what stops the old cascade (D-2) and keeps the append-only table
 | Uploaded private files (resumes, evidence) and earlier data exports | deleted | Files are removed from storage; the access log entries stay (see below). |
 | Likes on posts, replies, resources and recordings, recordings you joined, and the community guidelines you accepted | deleted | Personal activity. |
 | Quiz attempts and answers that did not earn a certificate | deleted | Your learning history. |
+| Extra time an Admin approved for you on a quiz, with the reason recorded (`quiz_extra_time_grants`) | deleted | It describes a personal need and is only meaningful to you; the audit entry written when it was approved stays (F12). |
+| Skills you suggested (`skill_suggestions.suggested_by_id`) | anonymised | The skill name helps other members; it no longer points at you. |
 | Forum threads that nobody else replied to | deleted | No one depends on them. |
 | Unpublished blog posts | deleted | Never shown to anyone. |
 | Published blog posts and comments, resources, recordings, forum replies and threads others replied to | anonymised | Others depend on them (Document 1 section 10.7); your name is removed and shown as "Deleted member". |

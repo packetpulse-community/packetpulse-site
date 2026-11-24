@@ -203,7 +203,11 @@ export class AccountErasureService {
           await tx.recordingParticipant.deleteMany({ where: own });
           await tx.forumReplyLike.deleteMany({ where: own });
           // Attempts that earned a certificate stay (the certificate points at them).
+          // Extra time an Admin approved for the member (a reason that may describe a health need): personal, so deleted.
+          // The audit entry written when it was granted stays, like every audit entry.
+          await tx.quizExtraTimeGrant.deleteMany({ where: own });
           await tx.quizAttempt.deleteMany({ where: { userId, certificate: { is: null } } });
+          await tx.skillSuggestion.updateMany({ where: { suggestedById: userId }, data: { suggestedById: null } });
           // Threads nobody else replied to; the rest stay as the tombstone's.
           await tx.forumThread.deleteMany({ where: { authorId: userId, replies: { none: { authorId: { not: userId } } } } });
           await tx.blogPost.deleteMany({ where: { authorId: userId, isPublished: false } });

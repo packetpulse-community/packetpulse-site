@@ -108,6 +108,8 @@ export const ERASURE_RULES: readonly ErasureRule[] = [
   { key: "files", data: "Uploaded private files (resumes, evidence) and earlier data exports", outcome: "deleted", reason: "Files are removed from storage; the access log entries stay (see below)." },
   { key: "likes", data: "Likes on posts, replies, resources and recordings, recordings you joined, and the community guidelines you accepted", outcome: "deleted", reason: "Personal activity." },
   { key: "quiz-attempts", data: "Quiz attempts and answers that did not earn a certificate", outcome: "deleted", reason: "Your learning history." },
+  { key: "extra-time", data: "Extra time an Admin approved for you on a quiz, and the reason recorded", outcome: "deleted", reason: "It describes a personal need and is only meaningful to you; the audit entry written when it was approved stays (see audit log)." },
+  { key: "skill-suggestions", data: "Skills you suggested", outcome: "anonymised", reason: "The skill name helps other members; it no longer points at you." },
   { key: "unanswered-threads", data: "Forum threads that nobody else replied to", outcome: "deleted", reason: "No one depends on them." },
   { key: "drafts", data: "Unpublished blog posts", outcome: "deleted", reason: "Never shown to anyone." },
   { key: "content", data: "Published blog posts and comments, resources, recordings, forum replies and threads others replied to", outcome: "anonymised", reason: "Others depend on them (Document 1 section 10.7); your name is removed and shown as \"Deleted member\"." },

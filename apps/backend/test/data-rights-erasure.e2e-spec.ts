@@ -134,6 +134,9 @@ describe("Account deletion with grace period (e2e)", () => {
     const quiz = await prisma.quiz.create({ data: { title: "DRE-QUIZ", description: "x", categoryId: category.id, createdById: other, isPublished: true } });
     const passed = await prisma.quizAttempt.create({ data: { quizId: quiz.id, userId: uid, status: "submitted", passed: true, scorePct: 90, submittedAt: new Date() } });
     await prisma.quizAttempt.create({ data: { quizId: quiz.id, userId: uid, status: "submitted", passed: false, scorePct: 10, submittedAt: new Date() } });
+    // F12: extra time granted to the member is erased with them; another member's grant stays.
+    await prisma.quizExtraTimeGrant.create({ data: { quizId: quiz.id, userId: uid, extraSeconds: 600, reason: "DRE-GRANT-MEMBER" } });
+    await prisma.quizExtraTimeGrant.create({ data: { quizId: quiz.id, userId: other, extraSeconds: 600, reason: "DRE-GRANT-OTHER" } });
     const cert = await prisma.certificate.create({ data: { userId: uid, quizId: quiz.id, quizAttemptId: passed.id, certificateNumber: `DRE-${randomUUID()}` } });
     return { certNumber: cert.certificateNumber, quizId: quiz.id };
   }
@@ -276,6 +279,8 @@ describe("Account deletion with grace period (e2e)", () => {
       expect(await prisma.forumThread.count({ where: { authorId: ids.full, title: "LONELY-full" } })).toBe(0);
       expect(await prisma.blogPost.count({ where: { authorId: ids.full, title: "DRAFT-full" } })).toBe(0);
       expect(await prisma.quizAttempt.count({ where: { userId: ids.full, certificate: null } })).toBe(0);
+      expect(await prisma.quizExtraTimeGrant.count({ where: own })).toBe(0);
+      expect(await prisma.quizExtraTimeGrant.count({ where: { reason: "DRE-GRANT-OTHER" } })).toBe(1);
       const log = await prisma.clientLog.findFirstOrThrow({ where: { message: "boom", userId: null, ip: null } });
       expect(log).toBeDefined();
       await prisma.clientLog.delete({ where: { id: log.id } });

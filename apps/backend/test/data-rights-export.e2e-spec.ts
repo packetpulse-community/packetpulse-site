@@ -120,6 +120,15 @@ describe("Data export (e2e)", () => {
     const attempt = await prisma.quizAttempt.create({ data: { quizId: quiz.id, userId: alice, status: "submitted", scorePct: 90, passed: true, submittedAt: new Date() } });
     await prisma.certificate.create({ data: { userId: alice, quizId: quiz.id, quizAttemptId: attempt.id, certificateNumber: `DRX-A-${randomUUID()}` } });
     await prisma.quizAttempt.create({ data: { quizId: quiz.id, userId: bravo, status: "submitted", scorePct: 10, passed: false, submittedAt: new Date() } });
+    // F12: extra time granted to Alice (the admin who granted it is not Alice's data) and to Bravo (never in Alice's export).
+    await prisma.quizExtraTimeGrant.create({ data: { quizId: quiz.id, userId: alice, grantedById: ids.admin, extraSeconds: 900, reason: "ALICE-NEEDS-EXTRA" } });
+    await prisma.quizExtraTimeGrant.create({ data: { quizId: quiz.id, userId: bravo, grantedById: ids.admin, extraSeconds: 1200, reason: "BRAVO-SECRET-GRANT" } });
+    // Likes, joins and delivery rows of each member.
+    const aliceBlog = await prisma.blogPost.findFirstOrThrow({ where: { authorId: alice } });
+    await prisma.blogLike.create({ data: { blogPostId: aliceBlog.id, userId: alice } });
+    await prisma.blogLike.create({ data: { blogPostId: aliceBlog.id, userId: bravo } });
+    await prisma.notificationDelivery.create({ data: { userId: alice, eventType: "forum_reply", channel: "email", status: "sent" } });
+    await prisma.notificationDelivery.create({ data: { userId: bravo, eventType: "BRAVO-SECRET-EVENT", channel: "email", status: "sent" } });
 
     // A notification that names the other member who caused it, and Bravo's own notification.
     await prisma.notification.create({ data: { userId: alice, type: "forum_reply", payload: { threadTitle: "ALICE-THREAD", fromUserId: bravo } } });
@@ -222,7 +231,7 @@ describe("Data export (e2e)", () => {
     it("contains the member's own data and never another member's", () => {
       const files = readZip(zipBytes);
       expect(Object.keys(files).sort()).toEqual(
-        ["README.txt", "account.json", "community.json", "consents.json", "content.json", "files.json", "learning.json", "notifications.json", "requests.json", "resumes.json", "sessions.json", "skills.json"].sort(),
+        ["README.txt", "account.json", "activity.json", "community.json", "consents.json", "content.json", "files.json", "learning.json", "notifications.json", "requests.json", "resumes.json", "sessions.json", "skills.json"].sort(),
       );
       const account = JSON.parse(files["account.json"].toString());
       expect(account).toMatchObject({ email: `${PREFIX}alice@example.com`, bio: "ALICE-BIO", careerGoals: "ALICE-GOALS", whatsappNumber: "+919800000001" });
@@ -238,6 +247,11 @@ describe("Data export (e2e)", () => {
       const learning = JSON.parse(files["learning.json"].toString());
       expect(learning.attempts).toHaveLength(1);
       expect(learning.certificates).toHaveLength(1);
+      // F12 / TEST-041: only Alice's grant, with the quiz title, the seconds and the reason; nobody else's.
+      expect(learning.extraTimeGrants).toEqual([{ quiz: "DRX-QUIZ", extraSeconds: 900, reason: "ALICE-NEEDS-EXTRA", grantedAt: expect.any(String), usedInAttempt: false }]);
+      const activity = JSON.parse(files["activity.json"].toString());
+      expect(activity.blogLikes.map((l: { post: string }) => l.post)).toEqual(["ALICE-BLOG"]);
+      expect(JSON.parse(files["notifications.json"].toString()).deliveries).toHaveLength(1);
       expect(JSON.parse(files["files.json"].toString()).map((f: { originalName: string }) => f.originalName)).toEqual(["alice-cv.pdf"]);
       expect(JSON.parse(files["content.json"].toString()).blogPosts.map((b: { title: string }) => b.title)).toEqual(["ALICE-BLOG"]);
       const notifications = JSON.parse(files["notifications.json"].toString());
