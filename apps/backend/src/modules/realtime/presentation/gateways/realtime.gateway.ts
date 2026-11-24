@@ -1,4 +1,4 @@
-import { Inject, Logger, OnModuleDestroy } from "@nestjs/common";
+import { Inject, Logger } from "@nestjs/common";
 import {
   OnGatewayConnection,
   OnGatewayDisconnect,
@@ -10,12 +10,9 @@ import {
 import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 import { Namespace, Socket } from "socket.io";
-import Redis from "ioredis";
-import { REDIS_CLIENT } from "../../../../common/redis/redis.constants";
+import { EVENT_BUS, PRESENCE_STORE, type EventBus, type PresenceStore } from "../../../../common/realtime/event-bus";
 import { REALTIME_CHANNEL, RealtimeEvent } from "../../../../common/realtime/realtime-emitter.service";
 import { AccessTokenPayload } from "../../../identity";
-
-const PRESENCE_KEY = "realtime:presence";
 
 function parseCookie(cookieHeader: string | undefined, name: string): string | null {
   if (!cookieHeader) return null;
@@ -28,9 +25,8 @@ function parseCookie(cookieHeader: string | undefined, name: string): string | n
 // channel (common/realtime) rather than holding any in-process event bus, so this
 // works correctly once the backend runs as multiple stateless replicas (plan §3).
 @WebSocketGateway({ namespace: "/ws", cors: { origin: true, credentials: true } })
-export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect, OnModuleDestroy {
+export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
   private readonly logger = new Logger(RealtimeGateway.name);
-  private subscriber: Redis;
 
   // Typed as Namespace, not the top-level Server — because this gateway declares a
   // namespace ("/ws"), Nest injects the Namespace instance here. Server.adapter is a
@@ -41,23 +37,23 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
   server!: Namespace;
 
   constructor(
-    @Inject(REDIS_CLIENT) private readonly redis: Redis,
+    @Inject(EVENT_BUS) private readonly bus: EventBus,
+    @Inject(PRESENCE_STORE) private readonly presence: PresenceStore,
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
-  ) {
-    this.subscriber = this.redis.duplicate(); // ioredis: a client in subscribe mode can't run other commands
-  }
+  ) {}
 
   afterInit() {
-    this.subscriber.subscribe(REALTIME_CHANNEL).catch((err) => this.logger.error("Failed to subscribe", err));
-    this.subscriber.on("message", (_channel, message) => {
-      try {
-        const event: RealtimeEvent = JSON.parse(message);
-        this.server.to(`user:${event.userId}`).emit(event.event, event.payload);
-      } catch (err) {
-        this.logger.error("Failed to process realtime event", err);
-      }
-    });
+    this.bus
+      .subscribe(REALTIME_CHANNEL, (message) => {
+        try {
+          const event: RealtimeEvent = JSON.parse(message);
+          this.server.to(`user:${event.userId}`).emit(event.event, event.payload);
+        } catch (err) {
+          this.logger.error("Failed to process realtime event", err);
+        }
+      })
+      .catch((err) => this.logger.error("Failed to subscribe", err));
   }
 
   async handleConnection(client: Socket) {
@@ -70,7 +66,7 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
       });
       client.data.userId = payload.sub;
       await client.join(`user:${payload.sub}`);
-      await this.redis.sadd(PRESENCE_KEY, payload.sub);
+      await this.presence.add(payload.sub);
     } catch {
       client.disconnect();
     }
@@ -90,7 +86,7 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
       // at worst.
       const room = this.server.adapter.rooms?.get(`user:${userId}`);
       if (!room || room.size === 0) {
-        await this.redis.srem(PRESENCE_KEY, userId);
+        await this.presence.remove(userId);
       }
     } catch (err) {
       this.logger.error("handleDisconnect failed (presence entry may be stale)", err);
@@ -100,16 +96,5 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
   @SubscribeMessage("ping")
   handlePing() {
     return { event: "pong", data: Date.now() };
-  }
-
-  // The duplicated subscriber connection (constructor) is this gateway's own —
-  // nothing else closes it, so it leaks (and, in tests, hangs the process) unless
-  // closed explicitly here (same class of bug as RedisLifecycleService).
-  async onModuleDestroy() {
-    try {
-      await this.subscriber.quit();
-    } catch (err) {
-      this.logger.warn("Error closing realtime subscriber connection", err as Error);
-    }
   }
 }

@@ -1,18 +1,15 @@
 import { Inject, Injectable } from "@nestjs/common";
-import Redis from "ioredis";
-import { REDIS_CLIENT } from "../../../../common/redis/redis.constants";
-
-const PRESENCE_KEY = "realtime:presence";
+import { PRESENCE_STORE, type PresenceStore } from "../../../../common/realtime/event-bus";
 
 @Injectable()
 export class PresenceService {
-  constructor(@Inject(REDIS_CLIENT) private readonly redis: Redis) {}
+  constructor(@Inject(PRESENCE_STORE) private readonly store: PresenceStore) {}
 
   async onlineUserIds(): Promise<string[]> {
-    return this.redis.smembers(PRESENCE_KEY);
+    return this.store.members();
   }
 
   async onlineCount(): Promise<number> {
-    return this.redis.scard(PRESENCE_KEY);
+    return this.store.count();
   }
 }

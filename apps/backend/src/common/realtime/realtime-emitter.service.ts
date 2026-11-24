@@ -1,8 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import Redis from "ioredis";
 import { SupabaseClient } from "@supabase/supabase-js";
-import { REDIS_CLIENT } from "../redis/redis.constants";
+import { EVENT_BUS, type EventBus } from "./event-bus";
 import { SUPABASE_CLIENT } from "../supabase/supabase-client.provider";
 
 export const REALTIME_CHANNEL = "realtime:events";
@@ -16,10 +15,8 @@ export interface RealtimeEvent {
 // Thin publish-only interface other modules' BullMQ processors depend on — keeps
 // them decoupled from the realtime module's gateway internals (plan §5).
 //
-// PLATFORM_MODE=docker: publishes over Redis pub/sub (not an in-process
-// EventEmitter) so this stays correct once the backend is scaled to multiple
-// stateless replicas (plan §3) — the replica that enqueued the job and the
-// replica holding the user's live socket may differ. RealtimeGateway subscribes
+// PLATFORM_MODE=docker: publishes on the EventBus: Redis pub/sub when Redis mode is on (so this stays correct once the backend is scaled to multiple
+// stateless replicas, plan §3), in-process when Redis mode is off (one instance). RealtimeGateway subscribes
 // and fans out to Socket.IO.
 //
 // PLATFORM_MODE=supabase: broadcasts directly on a per-user Supabase Realtime
@@ -28,7 +25,7 @@ export interface RealtimeEvent {
 @Injectable()
 export class RealtimeEmitterService {
   constructor(
-    @Inject(REDIS_CLIENT) private readonly redis: Redis,
+    @Inject(EVENT_BUS) private readonly bus: EventBus,
     @Inject(SUPABASE_CLIENT) private readonly supabase: SupabaseClient | null,
     private readonly config: ConfigService,
   ) {}
@@ -42,6 +39,6 @@ export class RealtimeEmitterService {
     }
 
     const message: RealtimeEvent = { userId, event, payload };
-    await this.redis.publish(REALTIME_CHANNEL, JSON.stringify(message));
+    await this.bus.publish(REALTIME_CHANNEL, JSON.stringify(message));
   }
 }

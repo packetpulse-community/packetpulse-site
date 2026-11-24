@@ -1,18 +1,25 @@
 import { Inject, Injectable, Logger, OnModuleDestroy } from "@nestjs/common";
-import Redis from "ioredis";
+import type Redis from "ioredis";
 import { REDIS_CLIENT } from "./redis.constants";
+import { COUNTERS, PostgresCounters, type Counters } from "../counters/counters";
+import { EVENT_BUS, type EventBus } from "../realtime/event-bus";
 
-// A raw ioredis client returned from a useFactory has no lifecycle hooks of its own
-// — Nest's app.close() won't call anything on it, so the connection (and, in tests,
-// the whole process) hangs open indefinitely. This provider exists solely to close
-// it on module destroy (found via the e2e suite never exiting after tests passed).
+// Raw clients and drivers returned from a useFactory have no lifecycle hooks of their own, so the
+// connection (and, in tests, the whole process) would hang open. This closes them on module destroy.
 @Injectable()
 export class RedisLifecycleService implements OnModuleDestroy {
   private readonly logger = new Logger(RedisLifecycleService.name);
 
-  constructor(@Inject(REDIS_CLIENT) private readonly redis: Redis) {}
+  constructor(
+    @Inject(REDIS_CLIENT) private readonly redis: Redis | null,
+    @Inject(EVENT_BUS) private readonly bus: EventBus,
+    @Inject(COUNTERS) private readonly counters: Counters,
+  ) {}
 
   async onModuleDestroy() {
+    if (this.counters instanceof PostgresCounters) this.counters.close();
+    await this.bus.close();
+    if (!this.redis) return;
     try {
       await this.redis.quit();
     } catch (err) {

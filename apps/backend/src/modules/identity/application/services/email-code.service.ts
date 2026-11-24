@@ -1,7 +1,6 @@
 import { BadRequestException, HttpException, HttpStatus, Inject, Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { createHash, createHmac, randomInt, timingSafeEqual } from "node:crypto";
-import Redis from "ioredis";
 import {
   EMAIL_CODE_LENGTH,
   EMAIL_CODE_LOCK_MINUTES,
@@ -12,7 +11,7 @@ import {
 } from "@packetpulse/types";
 import { PrismaService } from "../../../../prisma/prisma.service";
 import { EmailQueueService } from "../../../notifications";
-import { REDIS_CLIENT } from "../../../../common/redis/redis.constants";
+import { COUNTERS, type Counters } from "../../../../common/counters/counters";
 import { UserRepository } from "../../domain/repositories/user.repository";
 
 const INVALID = "Invalid or expired code";
@@ -35,7 +34,7 @@ export class EmailCodeService {
     private readonly config: ConfigService,
     private readonly emailQueue: EmailQueueService,
     private readonly users: UserRepository,
-    @Inject(REDIS_CLIENT) private readonly redis: Redis,
+    @Inject(COUNTERS) private readonly counters: Counters,
   ) {}
 
   private emailKey(email: string) {
@@ -53,14 +52,13 @@ export class EmailCodeService {
   /** Cooldown and hourly cap for the address; throws 429 when either is hit. Keyed without the account. */
   async assertCanSend(email: string): Promise<void> {
     const key = this.emailKey(email);
-    const sends = await this.redis.incr(`emailcode:sends:${key}`);
-    if (sends === 1) await this.redis.expire(`emailcode:sends:${key}`, 3600);
+    const sends = await this.counters.increment(`emailcode:sends:${key}`, 3600);
     if (sends > EMAIL_CODE_MAX_SENDS_PER_HOUR) {
       throw new HttpException("Too many codes requested. Please try again in an hour.", HttpStatus.TOO_MANY_REQUESTS);
     }
-    const acquired = await this.redis.set(`emailcode:cooldown:${key}`, "1", "EX", EMAIL_CODE_RESEND_COOLDOWN_SECONDS, "NX");
-    if (acquired !== "OK") {
-      const ttl = await this.redis.ttl(`emailcode:cooldown:${key}`);
+    const acquired = await this.counters.setIfAbsent(`emailcode:cooldown:${key}`, EMAIL_CODE_RESEND_COOLDOWN_SECONDS);
+    if (!acquired) {
+      const ttl = await this.counters.ttl(`emailcode:cooldown:${key}`);
       throw new HttpException(
         `Please wait ${ttl > 0 ? ttl : EMAIL_CODE_RESEND_COOLDOWN_SECONDS} seconds before asking for another code.`,
         HttpStatus.TOO_MANY_REQUESTS,
@@ -96,7 +94,7 @@ export class EmailCodeService {
   }
 
   private async assertNotLocked(email: string) {
-    const failures = Number((await this.redis.get(this.failKey(email))) ?? 0);
+    const failures = await this.counters.get(this.failKey(email));
     if (failures >= EMAIL_CODE_MAX_ATTEMPTS) {
       throw new HttpException(
         `Too many incorrect codes. Please wait ${EMAIL_CODE_LOCK_MINUTES} minutes and try again.`,
@@ -107,8 +105,7 @@ export class EmailCodeService {
 
   private async reject(email: string): Promise<never> {
     const key = this.failKey(email);
-    const failures = await this.redis.incr(key);
-    if (failures === 1) await this.redis.expire(key, EMAIL_CODE_LOCK_MINUTES * 60);
+    await this.counters.increment(key, EMAIL_CODE_LOCK_MINUTES * 60);
     throw new BadRequestException(INVALID);
   }
 
@@ -136,7 +133,7 @@ export class EmailCodeService {
       data: { consumedAt: new Date() },
     });
     if (claimed.count !== 1) return this.reject(email);
-    await this.redis.del(this.failKey(email));
+    await this.counters.delete(this.failKey(email));
     return user.id;
   }
 }

@@ -1,7 +1,6 @@
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, HttpStatus, Inject, Injectable, UnauthorizedException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import * as bcrypt from "bcrypt";
-import Redis from "ioredis";
 import { UserRepository } from "../../domain/repositories/user.repository";
 import { CredentialProvider } from "../../domain/providers/credential-provider";
 import { PrismaService } from "../../../../prisma/prisma.service";
@@ -18,7 +17,7 @@ import { RegisterDto, RegisterAdminDto, LoginDto } from "../dto/auth.dto";
 import { AdminActivityLogService } from "../../../admin/application/services/admin-activity-log.service";
 import { ConsentService } from "../../../consent/application/services/consent.service";
 import { PasswordPolicyService } from "./password-policy.service";
-import { REDIS_CLIENT } from "../../../../common/redis/redis.constants";
+import { COUNTERS, type Counters } from "../../../../common/counters/counters";
 
 const OTP_EXPIRY_MS = 10 * 60 * 1000;
 // After a correct code the member has this long to choose a new password.
@@ -48,7 +47,7 @@ export class AuthService {
     private readonly emailCodes: EmailCodeService,
     private readonly passwordPolicy: PasswordPolicyService,
     private readonly flags: FeatureFlagsService,
-    @Inject(REDIS_CLIENT) private readonly redis: Redis,
+    @Inject(COUNTERS) private readonly counters: Counters,
   ) {}
 
   async register(dto: RegisterDto, ctx: { ip?: string } = {}) {
@@ -156,15 +155,14 @@ export class AuthService {
   // password. Keyed by email hash whether or not the account exists, so the lock reveals nothing.
   private async assertLoginNotLocked(key: string) {
     const max = this.config.get<number>("LOGIN_MAX_FAILURES") ?? 5;
-    const failures = Number((await this.redis.get(key)) ?? 0);
+    const failures = await this.counters.get(key);
     if (failures >= max) {
       throw new HttpException("Too many failed sign-in attempts. Please wait and try again later.", HttpStatus.TOO_MANY_REQUESTS);
     }
   }
 
   private async rejectLogin(key: string): Promise<never> {
-    const failures = await this.redis.incr(key);
-    if (failures === 1) await this.redis.expire(key, (this.config.get<number>("LOGIN_LOCK_MINUTES") ?? 15) * 60);
+    await this.counters.increment(key, (this.config.get<number>("LOGIN_LOCK_MINUTES") ?? 15) * 60);
     throw new UnauthorizedException("Invalid credentials");
   }
 
@@ -185,7 +183,7 @@ export class AuthService {
       if (err instanceof UnauthorizedException) return this.rejectLogin(failureKey);
       throw err;
     }
-    await this.redis.del(failureKey);
+    await this.counters.delete(failureKey);
 
     // Checked only after the password is verified, so these messages can't be used
     // to probe which emails are registered. Admins are always approved + verified.
@@ -263,15 +261,14 @@ export class AuthService {
   // Keyed by email hash whether or not the account exists, so the lock gives no hint about
   // which addresses are registered.
   private async assertOtpNotLocked(key: string) {
-    const failures = Number((await this.redis.get(key)) ?? 0);
+    const failures = await this.counters.get(key);
     if (failures >= OTP_MAX_FAILURES) {
       throw new HttpException("Too many incorrect codes. Please wait 15 minutes and try again.", HttpStatus.TOO_MANY_REQUESTS);
     }
   }
 
   private async rejectOtp(key: string): Promise<never> {
-    const failures = await this.redis.incr(key);
-    if (failures === 1) await this.redis.expire(key, OTP_LOCK_SECONDS);
+    await this.counters.increment(key, OTP_LOCK_SECONDS);
     throw new BadRequestException("Invalid or expired code");
   }
 
@@ -289,7 +286,7 @@ export class AuthService {
     });
     if (!record) return this.rejectOtp(failureKey);
 
-    await this.redis.del(failureKey);
+    await this.counters.delete(failureKey);
 
     // The code is spent. In exchange the member gets a random, single-use session secret
     // that authorises exactly one password reset, and only for a short time. Only its hash
