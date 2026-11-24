@@ -208,6 +208,12 @@ export class ForumsController {
     return this.guidelines.publish(user.sub, dto);
   }
 
+  // ---- my activity (F14, SCR-004): own counts for the dashboard's Connect stage ------------------------
+  @Get("me/activity")
+  myActivity(@CurrentUser() user: AccessTokenPayload) {
+    return this.threads.myActivity(user.sub);
+  }
+
   // ---- reputation (PRD-026) -----------------------------------------------------------------------
   @Get("reputation/:userId")
   reputationOf(@Param("userId") userId: string) {

@@ -1,5 +1,6 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
+import type { ForumMyActivity } from "@packetpulse/types";
 import { PrismaService } from "../../../../prisma/prisma.service";
 import { paginate, prismaSkip } from "../../../../common/dto/pagination.util";
 import { slugify } from "../../../../common/utils/slugify";
@@ -233,5 +234,16 @@ export class ForumThreadsService {
       candidate = `${base}-${suffix++}`;
     }
     return candidate;
+  }
+  // The member's own counts for the dashboard (F14). Own rows only; removed posts are not counted.
+  async myActivity(userId: string): Promise<ForumMyActivity> {
+    const [threadsAsked, repliesGiven, acceptedAnswers] = await Promise.all([
+      this.prisma.forumThread.count({ where: { authorId: userId, removedAt: null } }),
+      this.prisma.forumReply.count({ where: { authorId: userId, removedAt: null, thread: { removedAt: null } } }),
+      this.prisma.forumThread.count({
+        where: { removedAt: null, authorId: { not: userId }, acceptedReply: { is: { authorId: userId, removedAt: null } } },
+      }),
+    ]);
+    return { threadsAsked, repliesGiven, acceptedAnswers };
   }
 }

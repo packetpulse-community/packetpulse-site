@@ -87,6 +87,7 @@ maintenance mode.
 | `POST /api/forums/replies/:replyId/report` |  | JWT, maintenance, approved, email-verified |  | any member except the author; a reason is required; one report per member per post, 10 a day |
 | `GET /api/forums/guidelines/status` |  | JWT, maintenance, approved, email-verified |  | own acceptance state of the community guidelines |
 | `POST /api/forums/guidelines/accept` |  | JWT, maintenance, approved, email-verified |  | own acceptance only; records the current version and the time |
+| `GET /api/forums/me/activity` |  | JWT, maintenance, approved, email-verified |  | own counts only (threads asked, replies given, accepted answers); no content |
 | `GET /api/forums/reputation/:userId` |  | JWT, maintenance, approved, email-verified |  | any member; a total, a level and an accepted-answer count, no private fields |
 | `POST /api/network-tools/run` |  | JWT, maintenance, approved, email-verified |  | any member; simulated output only |
 | `GET /api/notifications` |  | JWT, maintenance, approved, email-verified |  | own notifications only |

@@ -338,6 +338,36 @@ describe("Community Q&A, guidelines and reputation (e2e)", () => {
     });
   });
 
+  describe("my activity (F14, SCR-004)", () => {
+    it("counts only the signed-in member's own threads, replies and accepted answers", async () => {
+      await server401();
+      await makeUser("dana", "member");
+      await makeUser("erin", "member");
+      await makeUser("frank", "member");
+      const own = await thread("dana");
+      await thread("dana", { removedAt: new Date() });
+      const erinThread = await thread("erin");
+      const erinOther = await thread("erin");
+      const accepted = await reply(erinThread.id, "dana");
+      await reply(erinOther.id, "dana");
+      await prisma.forumReply.create({ data: { threadId: erinOther.id, authorId: ids.dana, content: "removed one", removedAt: new Date() } });
+      const selfAnswer = await reply(own.id, "dana");
+      await reply(own.id, "erin");
+      await as("erin").put(`/api/forums/threads/${erinThread.id}/accept/${accepted.id}`).expect(200);
+      // Accepting her own reply under her own thread does not count as an accepted answer.
+      await as("dana").put(`/api/forums/threads/${own.id}/accept/${selfAnswer.id}`).expect(200);
+
+      expect((await as("dana").get("/api/forums/me/activity").expect(200)).body).toEqual({ threadsAsked: 1, repliesGiven: 3, acceptedAnswers: 1 });
+      // Erin sees her own numbers, not Dana's: 2 threads, 1 reply, nothing accepted.
+      expect((await as("erin").get("/api/forums/me/activity").expect(200)).body).toEqual({ threadsAsked: 2, repliesGiven: 1, acceptedAnswers: 0 });
+      // A member with no forum activity gets zeros.
+      expect((await as("frank").get("/api/forums/me/activity").expect(200)).body).toEqual({ threadsAsked: 0, repliesGiven: 0, acceptedAnswers: 0 });
+    });
+    const server401 = async () => {
+      await request(app.getHttpServer()).get("/api/forums/me/activity").expect(401);
+    };
+  });
+
   describe("signed-out and read access", () => {
     it("requires sign-in for reports, votes, acceptance and reputation but not for reading", async () => {
       const t = await thread("asker");

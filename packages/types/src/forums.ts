@@ -127,5 +127,12 @@ export interface ForumReputation {
   level: "New" | "Contributor" | "Trusted" | "Expert";
   acceptedAnswers: number;
 }
+/** GET /forums/me/activity: the signed-in member's own counts (F14, SCR-004). Removed posts are not counted. */
+export interface ForumMyActivity {
+  threadsAsked: number;
+  repliesGiven: number;
+  /** Replies of the member that an asker accepted (a member's accepting their own reply does not count). */
+  acceptedAnswers: number;
+}
 export const reputationLevel = (points: number): ForumReputation["level"] =>
   points >= 500 ? "Expert" : points >= 100 ? "Trusted" : points >= 20 ? "Contributor" : "New";

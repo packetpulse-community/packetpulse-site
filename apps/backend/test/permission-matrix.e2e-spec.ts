@@ -154,6 +154,7 @@ const AUTHENTICATED_ONLY: Record<string, string> = {
   "POST /api/forums/replies/:replyId/report": "any member except the author; a reason is required; one report per member per post, 10 a day",
   "GET /api/forums/guidelines/status": "own acceptance state of the community guidelines",
   "POST /api/forums/guidelines/accept": "own acceptance only; records the current version and the time",
+  "GET /api/forums/me/activity": "own counts only (threads asked, replies given, accepted answers); no other member's data, no content",
   "GET /api/forums/reputation/:userId": "any member; a total, a level and an accepted-answer count, no private fields",
   "DELETE /api/forums/threads/:id": "thread author or moderator",
   "DELETE /api/forums/threads/:id/replies/:replyId": "reply author or moderator",
