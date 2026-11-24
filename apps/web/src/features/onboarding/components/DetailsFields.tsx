@@ -2,7 +2,8 @@
 
 import type { ReactNode } from "react";
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
-import { CANDIDATE_TYPES, CANDIDATE_TYPE_DESCRIPTIONS, CANDIDATE_TYPE_LABELS, DOMAIN_OPTIONS, MINIMUM_AGE, type CandidateType } from "@packetpulse/types";
+import { CANDIDATE_TYPES, DOMAIN_OPTIONS, MINIMUM_AGE, type CandidateType } from "@packetpulse/types";
+import { useT } from "@/shared/i18n";
 import { cn } from "@/shared/utils/cn";
 import type { DetailsFormValues } from "../lib/details-schemas";
 import { latestAdultBirthDate } from "../lib/details-schemas";
@@ -11,14 +12,15 @@ import { latestAdultBirthDate } from "../lib/details-schemas";
 // a visible label, an inline error linked with aria-describedby (DES: errors beside the field), and
 // a hint that says why a sensitive field is asked and who sees it (DES-011).
 
-export const inputClass = "w-full rounded-grove-control border border-input bg-background px-3 py-2.5";
+export const inputClass = "min-h-10 w-full rounded-grove-control border border-control bg-surface px-3 py-2 [@media(pointer:coarse)]:min-h-11";
 
 export function Field({ id, label, hint, error, optional, children }: { id: string; label: string; hint?: string; error?: string; optional?: boolean; children: ReactNode }) {
+  const optionalLabel = useT()("details.optional");
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-sm font-medium">
         {label}
-        {optional && <span className="font-normal text-muted-foreground"> (optional)</span>}
+        {optional && <span className="font-normal text-muted-foreground"> ({optionalLabel})</span>}
       </label>
       {children}
       {hint && (
@@ -27,8 +29,8 @@ export function Field({ id, label, hint, error, optional, children }: { id: stri
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="text-sm text-destructive">
-          {error}
+        <p id={`${id}-error`} className="text-sm text-danger">
+          ⚠ {error}
         </p>
       )}
     </div>
@@ -56,27 +58,28 @@ function Input({ id, register, errors, label, hint, optional, type = "text", ...
 
 /** PRD-002: one radio group, two choices, each with its plain-language rule. */
 export function CandidateTypeChoice({ value, onChange, error, name = "candidateType" }: { value: CandidateType | null; onChange: (v: CandidateType) => void; error?: string; name?: string }) {
+  const t = useT();
   return (
     <fieldset className="flex flex-col gap-3" aria-describedby={error ? `${name}-error` : undefined}>
-      <legend className="mb-1 text-sm font-medium">Which describes you?</legend>
+      <legend className="mb-1 text-sm font-medium">{t("details.type.legend")}</legend>
       {CANDIDATE_TYPES.map((type) => (
         <label
           key={type}
           className={cn(
-            "flex cursor-pointer items-start gap-3 rounded-grove-card border p-4 focus-within:ring-[3px] focus-within:ring-ring",
+            "flex cursor-pointer items-start gap-3 rounded-grove-card border p-4 focus-within:ring-[3px] focus-within:ring-grove-focus",
             value === type ? "border-primary bg-surface-subtle" : "border-border bg-surface",
           )}
         >
           <input type="radio" name={name} value={type} checked={value === type} onChange={() => onChange(type)} className="mt-1 h-4 w-4" />
           <span className="flex flex-col gap-0.5">
-            <span className="font-medium">{CANDIDATE_TYPE_LABELS[type]}</span>
-            <span className="text-sm text-muted-foreground">{CANDIDATE_TYPE_DESCRIPTIONS[type]}</span>
+            <span className="font-medium">{t(`details.type.${type}`)}</span>
+            <span className="text-sm text-muted-foreground">{t(`details.type.${type}.description`)}</span>
           </span>
         </label>
       ))}
       {error && (
-        <p id={`${name}-error`} role="alert" className="text-sm text-destructive">
-          {error}
+        <p id={`${name}-error`} role="alert" className="text-sm text-danger">
+          ⚠ {error}
         </p>
       )}
     </fieldset>
@@ -85,13 +88,14 @@ export function CandidateTypeChoice({ value, onChange, error, name = "candidateT
 
 /** Date of birth, years of experience, domain or industry (and "Other" in the member's words). */
 export function AboutFields({ register, errors, domain }: GroupProps & { domain: string }) {
+  const t = useT();
   return (
     <>
       <Input
         id="dateOfBirth"
         type="date"
-        label="Date of birth"
-        hint={`You must be ${MINIMUM_AGE} or older. Only you and PacketPulse staff can see this; it is never shown to companies.`}
+        label={t("details.dob")}
+        hint={t("details.dob.hint", { age: MINIMUM_AGE })}
         max={latestAdultBirthDate()}
         autoComplete="bday"
         register={register}
@@ -104,42 +108,43 @@ export function AboutFields({ register, errors, domain }: GroupProps & { domain:
         min={0}
         max={60}
         step={1}
-        label="Years of experience"
-        hint="Whole years. Enter 0 if you have less than a year."
+        label={t("details.years")}
+        hint={t("details.years.hint")}
         register={register}
         errors={errors}
       />
-      <Field id="domain" label="Domain or industry" error={errors.domain?.message}>
+      <Field id="domain" label={t("details.domain")} error={errors.domain?.message}>
         <select id="domain" className={inputClass} aria-invalid={errors.domain ? true : undefined} aria-describedby={describedBy("domain", false, errors.domain?.message)} {...register("domain")}>
-          <option value="">Choose one</option>
+          <option value="">{t("details.chooseOne")}</option>
           {DOMAIN_OPTIONS.map((o) => (
             <option key={o.value} value={o.value}>
-              {o.label}
+              {t(`details.domain.${o.value}`)}
             </option>
           ))}
         </select>
       </Field>
-      {domain === "other" && <Input id="domainOther" label="Your domain or industry" register={register} errors={errors} />}
+      {domain === "other" && <Input id="domainOther" label={t("details.domainOther")} register={register} errors={errors} />}
     </>
   );
 }
 
 /** Role and goals for everyone; company, CTC and notice period for Experienced members only (PRD-003). */
 export function WorkFields({ register, errors, experienced }: GroupProps & { experienced: boolean }) {
+  const t = useT();
   return (
     <>
-      <Input id="targetRole" label="Current or target role" hint="For example Network Engineer or NOC Analyst." register={register} errors={errors} />
+      <Input id="targetRole" label={t("details.role")} hint={t("details.role.hint")} register={register} errors={errors} />
       {experienced && (
         <>
-          <Input id="currentCompany" label="Current company" autoComplete="organization" register={register} errors={errors} />
+          <Input id="currentCompany" label={t("details.company")} autoComplete="organization" register={register} errors={errors} />
           <Input
             id="currentCtc"
             type="number"
             inputMode="numeric"
             min={0}
             step={1}
-            label="Current CTC (rupees per year)"
-            hint="Whole rupees per year, for example 1200000. Only recruiters you are forwarded to can see this."
+            label={t("details.ctc")}
+            hint={t("details.ctc.hint")}
             register={register}
             errors={errors}
           />
@@ -150,14 +155,14 @@ export function WorkFields({ register, errors, experienced }: GroupProps & { exp
             min={0}
             max={365}
             step={1}
-            label="Notice period (days)"
-            hint="Enter 0 if you can join at once. Only recruiters you are forwarded to can see this."
+            label={t("details.notice")}
+            hint={t("details.notice.hint")}
             register={register}
             errors={errors}
           />
         </>
       )}
-      <Field id="careerGoals" label="What do you want to achieve?" hint="A sentence or two is enough." optional error={errors.careerGoals?.message}>
+      <Field id="careerGoals" label={t("details.goals")} hint={t("details.goals.hint")} optional error={errors.careerGoals?.message}>
         <textarea
           id="careerGoals"
           rows={3}
@@ -173,15 +178,16 @@ export function WorkFields({ register, errors, experienced }: GroupProps & { exp
 
 /** LinkedIn (PRD-005) and WhatsApp (PRD-006). */
 export function ContactFields({ register, errors }: GroupProps) {
+  const t = useT();
   return (
     <>
       <Input
         id="linkedin"
         type="url"
         inputMode="url"
-        label="LinkedIn profile"
+        label={t("details.linkedin")}
         placeholder="linkedin.com/in/your-name"
-        hint="A link to your profile. It does not prove your skills or experience."
+        hint={t("details.linkedin.hint")}
         autoComplete="url"
         register={register}
         errors={errors}
@@ -190,9 +196,9 @@ export function ContactFields({ register, errors }: GroupProps) {
         id="whatsappNumber"
         type="tel"
         inputMode="tel"
-        label="WhatsApp number"
+        label={t("details.whatsapp")}
         placeholder="98765 43210"
-        hint="A 10-digit Indian mobile number. We use it for updates you ask for; only you and PacketPulse staff can see it."
+        hint={t("details.whatsapp.hint")}
         autoComplete="tel"
         register={register}
         errors={errors}

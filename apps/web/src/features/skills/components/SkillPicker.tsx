@@ -17,14 +17,10 @@ import { buildTree, filterTree, pathLabel, type SkillNode } from "../lib/skill-t
 import { Button } from "@/shared/ui/primitives/Button";
 import { Badge } from "@/shared/ui/primitives/Badge";
 import { ApiError } from "@/shared/api/http-client";
+import { useT } from "@/shared/i18n";
+import { useLeaveGuard } from "@/shared/hooks/useLeaveGuard";
 
 const inputClass = "w-full rounded-grove-control border border-input bg-background px-3 py-2 text-sm";
-
-const VISIBILITY_LABEL: Record<SkillVisibility, string> = {
-  public: "Public",
-  members: "Signed-in members",
-  private: "Only me",
-};
 
 function message(err: unknown, fallback: string) {
   return err instanceof ApiError ? ((err.body as { message?: string })?.message ?? fallback) : fallback;
@@ -41,6 +37,7 @@ interface Props {
 // sees each one, save. Every skill is "Self declared" until evidence exists (PRD-012) and the
 // label says so. A name that is not in the taxonomy goes to the suggestion queue instead.
 export function SkillPicker({ taxonomy, initial, onSaved }: Props) {
+  const t = useT();
   const [selected, setSelected] = useState<Map<string, SkillVisibility>>(
     () => new Map(initial.map((s) => [s.skillId, s.visibility])),
   );
@@ -53,6 +50,8 @@ export function SkillPicker({ taxonomy, initial, onSaved }: Props) {
   const byId = useMemo(() => new Map(taxonomy.map((s) => [s.id, s])), [taxonomy]);
   const atLimit = selected.size >= MAX_MEMBER_SKILLS;
   const dirty = serialise(selected) !== saved;
+  // DES-012: leaving with unsaved skills asks first.
+  useLeaveGuard(dirty, t("skills.leaveWarning"));
 
   const save = useMutation({
     mutationFn: () => skillsClientApi.setMine({ skills: [...selected].map(([skillId, visibility]) => ({ skillId, visibility })) }),
@@ -60,25 +59,19 @@ export function SkillPicker({ taxonomy, initial, onSaved }: Props) {
       const next = new Map(rows.map((r) => [r.skillId, r.visibility]));
       setSelected(next);
       setSaved(serialise(next));
-      toast.success("Skills saved");
+      toast.success(t("skills.saved"));
       onSaved?.(rows);
     },
-    onError: (err) => toast.error(message(err, "Could not save your skills")),
+    onError: (err) => toast.error(message(err, t("skills.saveFailed"))),
   });
 
   const suggest = useMutation({
     mutationFn: (name: string) => skillsClientApi.suggest(name),
     onSuccess: (res) => {
-      const text = {
-        created: "Thanks. An admin will review this skill.",
-        counted: "Thanks. Others have asked for this skill too.",
-        already_counted: "You have already suggested this skill.",
-        exists: "That skill is already in the list. Search for it above.",
-      }[res.outcome];
-      toast.success(text);
+      toast.success(t(`skills.suggest.${res.outcome}`));
       setSuggestion("");
     },
-    onError: (err) => toast.error(message(err, "Could not send your suggestion")),
+    onError: (err) => toast.error(message(err, t("skills.suggest.failed"))),
   });
 
   function toggle(id: string) {
@@ -112,7 +105,7 @@ export function SkillPicker({ taxonomy, initial, onSaved }: Props) {
           />
           <span className={skill.level === "major" ? "font-semibold" : undefined}>{skill.name}</span>
           {skill.aliases.length > 0 && (
-            <span className="text-xs text-muted-foreground">also: {skill.aliases.map((a) => a.alias).join(", ")}</span>
+            <span className="text-xs text-muted-foreground">{t("skills.also", { aliases: skill.aliases.map((a) => a.alias).join(", ") })}</span>
           )}
         </label>
         {node.children.length > 0 && <ul>{node.children.map((c) => renderNode(c, depth + 1))}</ul>}
@@ -124,13 +117,13 @@ export function SkillPicker({ taxonomy, initial, onSaved }: Props) {
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <label htmlFor="skill-search" className="text-sm font-medium">
-          Find a skill
+          {t("skills.find")}
         </label>
         <input
           id="skill-search"
           type="search"
           className={inputClass}
-          placeholder="e.g. OSPF, firewall, VPC"
+          placeholder={t("skills.placeholder")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -141,28 +134,28 @@ export function SkillPicker({ taxonomy, initial, onSaved }: Props) {
           <ul>{visible.map((n) => renderNode(n, 0))}</ul>
         ) : (
           <p className="p-2 text-sm text-muted-foreground">
-            {taxonomy.length === 0 ? "No skills have been added yet." : "No skill matches. You can suggest it below."}
+            {taxonomy.length === 0 ? t("skills.none") : t("skills.noMatch", { term: query })}
           </p>
         )}
       </div>
 
       <section aria-labelledby="my-skills-heading" className="flex flex-col gap-2">
         <h3 id="my-skills-heading" className="text-sm font-medium">
-          Your skills ({selected.size} of {MAX_MEMBER_SKILLS})
+          {t("skills.yours", { count: selected.size, max: MAX_MEMBER_SKILLS })}
         </h3>
         {selected.size === 0 ? (
-          <p className="text-sm text-muted-foreground">You have not picked any skills yet.</p>
+          <p className="text-sm text-muted-foreground">{t("skills.empty")}</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {[...selected].map(([id, visibility]) => (
               <li key={id} className="flex flex-wrap items-center gap-2 rounded-grove-card border border-border px-3 py-2 text-sm">
-                <span className="font-medium">{byId.get(id)?.name ?? "Unknown skill"}</span>
+                <span className="max-w-[40ch] truncate font-medium" title={byId.get(id)?.name}>{byId.get(id)?.name ?? t("skills.unknown")}</span>
                 <Badge variant="outline" size="sm">
-                  Self declared
+                  {t("skills.selfDeclared")}
                 </Badge>
                 <span className="ml-auto flex items-center gap-2">
                   <label className="sr-only" htmlFor={`vis-${id}`}>
-                    Who can see {byId.get(id)?.name}
+                    {t("skills.whoSees", { skill: byId.get(id)?.name ?? "" })}
                   </label>
                   <select
                     id={`vis-${id}`}
@@ -172,11 +165,11 @@ export function SkillPicker({ taxonomy, initial, onSaved }: Props) {
                   >
                     {SKILL_VISIBILITIES.map((v) => (
                       <option key={v} value={v}>
-                        {VISIBILITY_LABEL[v]}
+                        {t(`skills.visibility.${v}`)}
                       </option>
                     ))}
                   </select>
-                  <Button type="button" variant="outline" size="sm" onClick={() => toggle(id)} aria-label={`Remove ${byId.get(id)?.name ?? "skill"}`}>
+                  <Button type="button" variant="outline" size="sm" onClick={() => toggle(id)} aria-label={t("skills.remove", { skill: byId.get(id)?.name ?? "" })}>
                     <X aria-hidden="true" className="h-4 w-4" />
                   </Button>
                 </span>
@@ -184,10 +177,10 @@ export function SkillPicker({ taxonomy, initial, onSaved }: Props) {
             ))}
           </ul>
         )}
-        {atLimit && <p className="text-sm text-muted-foreground">You have reached the limit of {MAX_MEMBER_SKILLS} skills. Remove one to add another.</p>}
+        {atLimit && <p className="text-sm text-muted-foreground">{t("skills.limit", { max: MAX_MEMBER_SKILLS })}</p>}
         <div>
           <Button type="button" variant="gradient" disabled={!dirty || save.isPending} onClick={() => save.mutate()}>
-            {save.isPending ? "Saving…" : "Save skills"}
+            {save.isPending ? t("common.saving") : t("skills.save")}
           </Button>
         </div>
       </section>
@@ -200,13 +193,13 @@ export function SkillPicker({ taxonomy, initial, onSaved }: Props) {
         }}
       >
         <label htmlFor="skill-suggest" className="text-sm font-medium">
-          Can&apos;t find your skill?
+          {t("skills.cantFind")}
         </label>
-        <p className="text-sm text-muted-foreground">Suggest it and an admin will review it. It does not appear on your profile until it is added.</p>
+        <p className="text-sm text-muted-foreground">{t("skills.suggest.why")}</p>
         <div className="flex gap-2">
           <input id="skill-suggest" className={inputClass} value={suggestion} maxLength={80} onChange={(e) => setSuggestion(e.target.value)} />
           <Button type="submit" variant="outline" disabled={suggestion.trim().length < 2 || suggest.isPending}>
-            Suggest
+            {t("skills.suggest.button")}
           </Button>
         </div>
       </form>

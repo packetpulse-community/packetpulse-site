@@ -84,8 +84,12 @@ export interface StepActionsProps {
   isFirst: boolean;
   isLast: boolean;
   onBack: () => void;
-  /** Continue (or Submit on the last step). */
-  onNext: () => void;
+  /** Continue (or Submit on the last step). Omit when `nextType` is "submit" and the buttons sit inside the step's <form>. */
+  onNext?: () => void;
+  /** Disables Continue. Show the reason nearby (Document 2 section 6: "disabled with a reason shown nearby"). */
+  nextDisabled?: boolean;
+  /** "submit" makes Continue the form's submit button (so Enter works and validation runs); default "button". */
+  nextType?: "button" | "submit";
   /** Save and continue later. Hidden when not given. */
   onSaveLater?: () => void;
   pending?: boolean;
@@ -95,7 +99,7 @@ export interface StepActionsProps {
 }
 
 /** Back on the left, Save and continue later in the middle, Continue or Submit bottom-right (DES-008: one primary action). */
-export function StepActions({ isFirst, isLast, onBack, onNext, onSaveLater, pending, submitLabel, className }: StepActionsProps) {
+export function StepActions({ isFirst, isLast, onBack, onNext, nextType = "button", nextDisabled, onSaveLater, pending, submitLabel, className }: StepActionsProps) {
   const t = useT();
   const base =
     "inline-flex min-h-10 items-center justify-center rounded-grove-control px-4 text-sm font-medium focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-grove-focus focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [@media(pointer:coarse)]:min-h-11";
@@ -113,7 +117,7 @@ export function StepActions({ isFirst, isLast, onBack, onNext, onSaveLater, pend
           </button>
         )}
       </div>
-      <button type="button" onClick={onNext} disabled={pending} className={cn(base, "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-pressed")}>
+      <button type={nextType} onClick={nextType === "button" ? onNext : undefined} disabled={pending || nextDisabled} className={cn(base, "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-pressed")}>
         {pending ? t("ui.stepper.working") : isLast ? (submitLabel ?? t("ui.stepper.submit")) : t("ui.stepper.continue")}
       </button>
     </div>
