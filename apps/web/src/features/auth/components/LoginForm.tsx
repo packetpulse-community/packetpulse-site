@@ -1,21 +1,28 @@
 "use client";
 
 import { useForm } from "react-hook-form";
+import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Lock } from "lucide-react";
-import { LoginSchema, type LoginDto } from "@packetpulse/types";
+import { LogIn } from "lucide-react";
+import type { LoginDto } from "@packetpulse/types";
 import { authApi } from "../api/auth.api";
 import { SocialLoginRow } from "./SocialLoginRow";
+import { AuthField } from "./AuthField";
+import { AuthHeader } from "./AuthHeader";
 import { Turnstile, useCaptcha } from "@/shared/components/Turnstile";
-import { cn } from "@/shared/utils/cn";
+import { PasswordField } from "@/shared/components/PasswordField";
+import { FormSection } from "@/shared/ui/cards/FormSection";
+import { Alert } from "@/shared/ui/primitives/Alert";
+import { Button } from "@/shared/ui/primitives/Button";
 import { safeNext } from "@/shared/auth/safe-next";
-import { buttonVariants } from "@/shared/ui/primitives/Button";
 import { applyServerFormError } from "@/shared/api/form-errors";
 import { ApiError } from "@/shared/api/http-client";
+import { useT } from "@/shared/i18n";
 import { rememberEmailToVerify } from "../lib/verify-handoff";
+import { serverMessage } from "../lib/server-messages";
 
 const FORM_FIELDS = ["email", "password"] as const;
 
@@ -29,14 +36,20 @@ export function LoginForm({
   /** ?next= from the URL: where to return after sign-in. Sanitised here (same-site paths only). */
   next?: string | null;
 }) {
+  const t = useT();
   const router = useRouter();
   const captcha = useCaptcha();
+  // Messages are built from the current language (Document 2 section 11.1: what happened, why, how to fix).
+  const schema = z.object({
+    email: z.string().email(t("auth.error.email")),
+    password: z.string().min(1, t("auth.login.error.password")),
+  });
   const {
     register,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm<LoginDto>({ resolver: zodResolver(LoginSchema) });
+  } = useForm<LoginDto>({ resolver: zodResolver(schema), mode: "onTouched" });
 
   const mutation = useMutation({
     mutationFn: authApi.login,
@@ -54,80 +67,52 @@ export function LoginForm({
         router.push(`/verify-email?sent=1${target ? `&next=${encodeURIComponent(target)}` : ""}`);
         return;
       }
-      applyServerFormError(setError, err, FORM_FIELDS, "Login failed");
+      applyServerFormError(setError, serverMessage(err, t), FORM_FIELDS, t("auth.login.error.failed"));
       if (captcha.enabled) captcha.reset();
     },
   });
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1 text-center">
-        <h1 className="text-2xl font-bold">Sign in to your account</h1>
-        <p className="text-sm text-muted-foreground">
-          Or{" "}
-          <Link href="/register" className="font-medium text-foreground underline">
-            create a new account
-          </Link>
-        </p>
-      </div>
+      <AuthHeader
+        icon={LogIn}
+        title={t("auth.login.title")}
+        description={
+          <>
+            {t("auth.login.description")}{" "}
+            <Link href="/register" className="font-medium text-text underline">
+              {t("auth.login.createLink")}
+            </Link>
+          </>
+        }
+      />
 
-      {justRegistered && (
-        <p className="rounded-grove-control border border-success bg-success-soft px-4 py-3 text-sm text-success">
-          Account created. An admin will review it — once it&apos;s approved you&apos;ll get an email with a 6-digit
-          code to verify your address, and then you can sign in.
-        </p>
-      )}
+      {justRegistered && <Alert variant="grove-success">{t("auth.login.registered")}</Alert>}
+      {passwordReset && <Alert variant="grove-success">{t("auth.login.passwordReset")}</Alert>}
 
-      {passwordReset && (
-        <p className="rounded-grove-control border border-success bg-success-soft px-4 py-3 text-sm text-success">
-          Your password has been reset and all other sessions were signed out. Sign in with your new password — a
-          confirmation email is on its way.
-        </p>
-      )}
-
-      <form onSubmit={handleSubmit((dto) => mutation.mutate({ ...dto, captchaToken: captcha.token }))} className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <input
-            type="email"
-            placeholder="Email address"
-            className="rounded-md border border-input bg-background px-3 py-2.5"
-            {...register("email")}
-          />
-          {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <input
-            type="password"
-            placeholder="Password"
-            className="rounded-md border border-input bg-background px-3 py-2.5"
-            {...register("password")}
-          />
-          {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}
-        </div>
-
-        <div className="flex items-center justify-between text-sm">
-          <label className="flex items-center gap-2 text-muted-foreground">
-            <input type="checkbox" className="rounded border-input" />
-            Remember me
-          </label>
-          <Link href="/forgot-password" className="font-medium text-primary-text hover:underline">
-            Forgot your password?
-          </Link>
-        </div>
-
-        {errors.root && <p role="alert" className="text-sm text-destructive">{errors.root.message}</p>}
-
-        <Turnstile captcha={captcha} />
-
-        <button
-          type="submit"
-          disabled={isSubmitting || mutation.isPending || (captcha.enabled && !captcha.token)}
-          className={cn(buttonVariants({ variant: "gradient" }), "w-full")}
+      <form onSubmit={handleSubmit((dto) => mutation.mutate({ ...dto, captchaToken: captcha.token }))} noValidate>
+        <FormSection
+          title={t("auth.login.section")}
+          why={t("auth.login.why")}
+          actions={
+            <Button type="submit" variant="default" loading={isSubmitting || mutation.isPending} disabled={captcha.enabled && !captcha.token} className="w-full sm:w-auto">
+              {mutation.isPending ? t("auth.login.submitting") : t("auth.login.submit")}
+            </Button>
+          }
         >
-          <Lock className="h-4 w-4" />
-          {mutation.isPending ? "Signing in…" : "Sign in"}
-        </button>
+          <AuthField id="email" type="email" autoComplete="email" label={t("auth.field.email")} error={errors.email?.message} {...register("email")} />
+          <PasswordField id="password" autoComplete="current-password" label={t("auth.field.password")} error={errors.password?.message} {...register("password")} />
+
+          <p className="text-small">
+            <Link href="/forgot-password" className="font-medium text-primary-text underline-offset-2 hover:underline">
+              {t("auth.login.forgot")}
+            </Link>
+          </p>
+
+          {errors.root && <Alert variant="grove-danger">{errors.root.message}</Alert>}
+
+          <Turnstile captcha={captcha} />
+        </FormSection>
       </form>
 
       <SocialLoginRow />

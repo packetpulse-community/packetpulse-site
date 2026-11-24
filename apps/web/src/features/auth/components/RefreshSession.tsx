@@ -4,9 +4,11 @@ import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { refreshSession } from "@/shared/api/http-client";
+import { useT } from "@/shared/i18n";
 import { loginUrlFor, safeNext } from "@/shared/auth/safe-next";
 
 export function RefreshSession() {
+  const t = useT();
   const params = useSearchParams();
 
   useEffect(() => {
@@ -21,9 +23,9 @@ export function RefreshSession() {
   }, [params]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center gap-3 text-muted-foreground">
-      <Loader2 className="h-5 w-5 animate-spin" />
-      Restoring your session…
+    <div role="status" className="flex min-h-screen items-center justify-center gap-3 text-text-secondary">
+      <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+      {t("auth.refresh.restoring")}
     </div>
   );
 }

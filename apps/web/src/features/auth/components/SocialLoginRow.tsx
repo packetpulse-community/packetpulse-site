@@ -1,3 +1,7 @@
+"use client";
+
+import { useT } from "@/shared/i18n";
+
 // Twitter/GitHub sign-in — no OAuth exists anywhere in the backend yet, so these
 // are rendered disabled rather than wired to anything or dropped entirely,
 // matching the reference design's visual layout. lucide-react dropped brand/logo
@@ -20,29 +24,32 @@ function GithubIcon(props: React.SVGProps<SVGSVGElement>) {
 }
 
 export function SocialLoginRow() {
+  const t = useT();
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-4 text-xs text-muted-foreground">
+      <div className="flex items-center gap-4 text-small text-text-secondary">
         <span className="h-px flex-1 bg-border" />
-        Or continue with
+        {t("auth.social.divider")}
         <span className="h-px flex-1 bg-border" />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <button
           type="button"
           disabled
-          title="Coming soon"
-          className="flex items-center justify-center rounded-md border border-input py-2.5 text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+          title={t("auth.social.soon")}
+          aria-label={t("auth.social.twitter")}
+          className="flex min-h-10 items-center justify-center rounded-grove-control border border-input py-2.5 text-text-secondary disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <TwitterIcon className="h-5 w-5" />
+          <TwitterIcon className="h-5 w-5" aria-hidden="true" />
         </button>
         <button
           type="button"
           disabled
-          title="Coming soon"
-          className="flex items-center justify-center rounded-md border border-input py-2.5 text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+          title={t("auth.social.soon")}
+          aria-label={t("auth.social.github")}
+          className="flex min-h-10 items-center justify-center rounded-grove-control border border-input py-2.5 text-text-secondary disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <GithubIcon className="h-5 w-5" />
+          <GithubIcon className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
     </div>

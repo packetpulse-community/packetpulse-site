@@ -7,47 +7,65 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Lock } from "lucide-react";
-import { CandidateTypeSchema, DateOfBirthSchema, MINIMUM_AGE, RegisterSchema, UNDER_AGE_MESSAGE, type CandidateType } from "@packetpulse/types";
+import { UserPlus } from "lucide-react";
+import { CandidateTypeSchema, DateOfBirthSchema, MINIMUM_AGE, OptionalWhatsappNumberSchema, type CandidateType } from "@packetpulse/types";
 import { CandidateTypeChoice } from "@/features/onboarding/components/DetailsFields";
 import { latestAdultBirthDate } from "@/features/onboarding/lib/details-schemas";
 import { RegistrationConsents } from "@/features/privacy/components/RegistrationConsents";
 import { privacyApi, privacyKeys } from "@/features/privacy/api/privacy.api";
 import { buildRegistrationConsents, missingRequired, missingRequiredMessage, type RegistrationTicks } from "@/features/privacy/lib/consent-logic";
-import { PasswordRequirements } from "@/shared/components/PasswordRequirements";
 import { authApi } from "../api/auth.api";
-import { Turnstile, useCaptcha } from "@/shared/components/Turnstile";
-import { cn } from "@/shared/utils/cn";
-import { buttonVariants } from "@/shared/ui/primitives/Button";
-import { applyServerFormError } from "@/shared/api/form-errors";
+import { AuthField } from "./AuthField";
+import { AuthHeader } from "./AuthHeader";
+import { FormErrorSummary } from "./FormErrorSummary";
 import { rememberEmailToVerify } from "../lib/verify-handoff";
+import { localiseSchemaMessage } from "../lib/server-messages";
+import { useNewPasswordRegistration } from "../lib/use-new-password-registration";
+import { Turnstile, useCaptcha } from "@/shared/components/Turnstile";
+import { PasswordField } from "@/shared/components/PasswordField";
+import { PasswordMatch } from "@/shared/components/PasswordRequirements";
+import { newPasswordSchema, passwordHint, withLocalisedPasswordErrors } from "@/shared/components/password-logic";
+import { FormSection } from "@/shared/ui/cards/FormSection";
+import { Alert } from "@/shared/ui/primitives/Alert";
+import { Button } from "@/shared/ui/primitives/Button";
+import { applyServerFormError } from "@/shared/api/form-errors";
 import { ApiError, apiFieldErrors } from "@/shared/api/http-client";
+import { useT } from "@/shared/i18n";
 
 const FORM_FIELDS = ["ageConfirmed", "candidateType", "confirmPassword", "dateOfBirth", "email", "firstName", "lastName", "password", "whatsappNumber"] as const;
+// The order the summary lists problems in: the order of the form.
+const SUMMARY_ORDER = ["firstName", "lastName", "email", "whatsappNumber", "candidateType", "dateOfBirth", "ageConfirmed", "password", "confirmPassword"] as const;
+const EMAIL_TAKEN = "An account with this email already exists";
 
-// confirmPassword has no backend/shared-schema equivalent — it's pure client-side validation,
-// stripped back out before hitting authApi.register. Consent is not a form field: the ticks are
-// held beside the form and sent as the accepted policy versions (TASK-025), which the server
-// checks and records.
-// SCR-003 asks for Fresher or Experienced on the Join form (PRD-002); PRD-004 / OPEN-20 check 18 or
-// older from the date of birth, so an under-18 date creates no account.
-const RegisterFormSchema = RegisterSchema.omit({ consents: true, professionalExperience: true }).extend({
-  candidateType: CandidateTypeSchema,
-  dateOfBirth: z.string().min(1, "Enter your date of birth").pipe(DateOfBirthSchema),
-  confirmPassword: z.string(),
-}).refine((data) => data.password === data.confirmPassword, {
-  message: "Passwords do not match",
-  path: ["confirmPassword"],
-});
-
-type RegisterFormValues = z.infer<typeof RegisterFormSchema>;
-
+// PRD-001 / SCR-003: "registers with email and a password or passkey". PRD-002: Fresher or Experienced. PRD-004 /
+// OPEN-20: 18 or older from the date of birth, so an under-18 date creates no account. OPEN-13: the password is at
+// least 12 characters with no composition rules and a breach check. confirmPassword is client-only and is not
+// sent. Consent is not a form field: the ticks are held beside the form and sent as the accepted policy versions
+// (TASK-025), which the server checks and records.
 export function RegisterForm() {
+  const t = useT();
   const router = useRouter();
   const captcha = useCaptcha();
   const policies = useQuery({ queryKey: privacyKeys.policies, queryFn: privacyApi.policies, staleTime: 60_000 });
   const [ticks, setTicks] = useState<RegistrationTicks>({});
   const [consentError, setConsentError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+
+  const schema = z
+    .object({
+      firstName: z.string().trim().min(1, t("auth.register.error.firstName")).max(100),
+      lastName: z.string().trim().min(1, t("auth.register.error.lastName")).max(100),
+      email: z.string().email(t("auth.error.email")),
+      password: newPasswordSchema(t),
+      confirmPassword: z.string(),
+      whatsappNumber: OptionalWhatsappNumberSchema,
+      candidateType: CandidateTypeSchema,
+      dateOfBirth: z.string().min(1, t("auth.register.error.dateOfBirth")).pipe(DateOfBirthSchema),
+      ageConfirmed: z.literal(true, { errorMap: () => ({ message: t("auth.register.error.ageConfirmed") }) }),
+    })
+    .refine((data) => data.password === data.confirmPassword, { message: t("password.error.mismatch"), path: ["confirmPassword"] });
+  type Values = z.infer<typeof schema>;
+
   const {
     register,
     handleSubmit,
@@ -55,9 +73,12 @@ export function RegisterForm() {
     watch,
     setValue,
     clearErrors,
-    formState: { errors, isSubmitting },
-  } = useForm<RegisterFormValues>({ resolver: zodResolver(RegisterFormSchema) });
+    formState: { errors, isSubmitting, submitCount },
+  } = useForm<Values>({ resolver: zodResolver(schema), mode: "onTouched" });
   const candidateType = watch("candidateType") as CandidateType | undefined;
+  const password = watch("password") ?? "";
+  const confirm = watch("confirmPassword") ?? "";
+  const passwordRegistration = useNewPasswordRegistration(register("password"), { setError: setError as never, clearErrors: clearErrors as never, errorType: () => errors.password?.type });
 
   const mutation = useMutation({
     mutationFn: authApi.register,
@@ -72,6 +93,7 @@ export function RegisterForm() {
       }
     },
     onError: (err) => {
+      setAttempt((n) => n + 1);
       // A policy changed while the form was open: reload what is in force and ask again.
       if (err instanceof ApiError && err.status === 409 && /was updated/i.test(String((err.body as { message?: string } | null)?.message ?? ""))) {
         setTicks({});
@@ -79,7 +101,12 @@ export function RegisterForm() {
       }
       const consentFieldError = apiFieldErrors(err).consents;
       if (consentFieldError) setConsentError(consentFieldError);
-      applyServerFormError(setError, err, FORM_FIELDS, "Registration failed");
+      // The address is already registered: say so on the email field, not as a form-level error.
+      if (err instanceof ApiError && err.status === 409 && (err.body as { message?: string } | null)?.message === EMAIL_TAKEN) {
+        setError("email", { message: t("auth.server.emailTaken") }, { shouldFocus: true });
+      } else {
+        applyServerFormError(withLocalisedPasswordErrors(setError as never, t), err, FORM_FIELDS, t("auth.register.error.failed"));
+      }
       if (captcha.enabled) captcha.reset();
     },
   });
@@ -92,14 +119,17 @@ export function RegisterForm() {
       setConsentError("");
       return true;
     }
-    setConsentError(list.length === 0 ? "We could not load the terms. Reload the page and try again." : missingRequiredMessage(missing));
+    setConsentError(list.length === 0 ? t("auth.register.error.termsLoad") : missingRequiredMessage(missing));
     if (focus) document.getElementById(`consent-${missing[0] ?? "terms"}`)?.focus();
     return false;
   }
 
-  function onSubmit(values: RegisterFormValues) {
+  function onSubmit(values: Values) {
     const list = policies.data ?? [];
-    if (!consentsComplete(true)) return;
+    if (!consentsComplete(true)) {
+      setAttempt((n) => n + 1);
+      return;
+    }
     mutation.mutate({
       firstName: values.firstName,
       lastName: values.lastName,
@@ -114,196 +144,163 @@ export function RegisterForm() {
     });
   }
 
+  const message = (name: (typeof SUMMARY_ORDER)[number]) => {
+    const raw = errors[name]?.message;
+    return typeof raw === "string" ? localiseSchemaMessage(raw, t) : undefined;
+  };
+  const summary = [
+    ...SUMMARY_ORDER.flatMap((name) => {
+      const m = message(name);
+      return m ? [{ fieldId: name, message: m }] : [];
+    }),
+    ...(consentError ? [{ fieldId: "consent-terms", message: consentError }] : []),
+  ];
+
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1 text-center">
-        <h1 className="text-2xl font-bold">Create your account</h1>
-        <p className="text-sm text-muted-foreground">
-          Already have an account?{" "}
-          <Link href="/login" className="font-medium text-foreground underline">
-            Sign in
-          </Link>
-        </p>
-      </div>
+      <AuthHeader
+        icon={UserPlus}
+        title={t("auth.register.title")}
+        description={
+          <>
+            {t("auth.register.description")}{" "}
+            <Link href="/login" className="font-medium text-text underline">
+              {t("auth.register.signInLink")}
+            </Link>
+          </>
+        }
+      />
 
-      <form onSubmit={handleSubmit(onSubmit, () => void consentsComplete(false))} className="flex flex-col gap-4">
-        <div className="grid grid-cols-2 gap-4">
-          <div className="flex flex-col gap-1">
-            <label htmlFor="firstName" className="text-sm font-medium">
-              First Name
-            </label>
-            <input id="firstName" placeholder="Kartik" className="rounded-md border border-input bg-background px-3 py-2.5" {...register("firstName")} />
-            {errors.firstName && <p className="text-sm text-destructive">{errors.firstName.message}</p>}
+      <form
+        onSubmit={handleSubmit(onSubmit, () => {
+          setAttempt((n) => n + 1);
+          void consentsComplete(false);
+        })}
+        noValidate
+        className="flex flex-col gap-4"
+      >
+        {submitCount > 0 && <FormErrorSummary errors={summary} focusKey={attempt} />}
+
+        <FormSection title={t("auth.register.details.section")} why={t("auth.register.details.why")}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <AuthField id="firstName" autoComplete="given-name" label={t("auth.field.firstName")} error={message("firstName")} {...register("firstName")} />
+            <AuthField id="lastName" autoComplete="family-name" label={t("auth.field.lastName")} error={message("lastName")} {...register("lastName")} />
           </div>
-          <div className="flex flex-col gap-1">
-            <label htmlFor="lastName" className="text-sm font-medium">
-              Last Name
-            </label>
-            <input id="lastName" placeholder="Binzade" className="rounded-md border border-input bg-background px-3 py-2.5" {...register("lastName")} />
-            {errors.lastName && <p className="text-sm text-destructive">{errors.lastName.message}</p>}
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <label htmlFor="email" className="text-sm font-medium">
-            Email Address
-          </label>
-          <input
-            id="email"
-            type="email"
-            placeholder="name@gmail.com"
-            className="rounded-md border border-input bg-background px-3 py-2.5"
-            {...register("email")}
-          />
-          {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <label htmlFor="whatsappNumber" className="text-sm font-medium">
-            WhatsApp Number <span className="font-normal text-muted-foreground">(needed before you apply for jobs)</span>
-          </label>
-          <input
+          <AuthField id="email" type="email" autoComplete="email" label={t("auth.field.email")} hint={t("auth.register.email.hint")} error={message("email")} {...register("email")} />
+          <AuthField
             id="whatsappNumber"
             type="tel"
             inputMode="tel"
             autoComplete="tel"
-            placeholder="98765 43210"
-            aria-describedby={errors.whatsappNumber ? "whatsappNumber-error" : "whatsappNumber-hint"}
-            aria-invalid={errors.whatsappNumber ? true : undefined}
-            className="rounded-md border border-input bg-background px-3 py-2.5"
+            label={t("auth.field.whatsapp")}
+            hint={t("auth.register.whatsapp.hint")}
+            error={message("whatsappNumber")}
             {...register("whatsappNumber")}
           />
-          <p id="whatsappNumber-hint" className="text-xs text-muted-foreground">
-            A 10-digit Indian mobile number. You can add it now or when you finish your details.
-          </p>
-          {errors.whatsappNumber && (
-            <p id="whatsappNumber-error" className="text-sm text-destructive">
-              {errors.whatsappNumber.message}
-            </p>
-          )}
-        </div>
+        </FormSection>
 
-        <CandidateTypeChoice
-          name="candidateType"
-          value={candidateType ?? null}
-          onChange={(v) => {
-            setValue("candidateType", v, { shouldValidate: false });
-            clearErrors("candidateType");
-          }}
-          error={errors.candidateType ? "Choose Fresher or Experienced" : undefined}
-        />
-
-        <div className="flex flex-col gap-1">
-          <label htmlFor="dateOfBirth" className="text-sm font-medium">
-            Date of birth
-          </label>
-          <input
+        <FormSection title={t("auth.register.about.section")} why={t("auth.register.about.why")} visibility={t("auth.register.about.visibility", { age: MINIMUM_AGE })}>
+          <CandidateTypeChoice
+            name="candidateType"
+            value={candidateType ?? null}
+            onChange={(v) => {
+              setValue("candidateType", v, { shouldValidate: false });
+              clearErrors("candidateType");
+            }}
+            error={errors.candidateType ? t("auth.register.error.candidateType") : undefined}
+          />
+          <AuthField
             id="dateOfBirth"
             type="date"
             max={latestAdultBirthDate()}
             autoComplete="bday"
-            aria-invalid={errors.dateOfBirth ? true : undefined}
-            aria-describedby={errors.dateOfBirth ? "dateOfBirth-error dateOfBirth-hint" : "dateOfBirth-hint"}
-            className="rounded-md border border-input bg-background px-3 py-2.5"
+            label={t("auth.field.dateOfBirth")}
+            hint={t("auth.register.dob.hint", { age: MINIMUM_AGE })}
+            error={message("dateOfBirth")}
             {...register("dateOfBirth")}
           />
-          <p id="dateOfBirth-hint" className="text-xs text-muted-foreground">
-            You must be {MINIMUM_AGE} or older. Only you and PacketPulse staff can see this; it is never shown to companies.
-          </p>
-          {errors.dateOfBirth && (
-            <p id="dateOfBirth-error" className="text-sm text-destructive">
-              {errors.dateOfBirth.message === UNDER_AGE_MESSAGE ? `${UNDER_AGE_MESSAGE}. We have not created an account.` : errors.dateOfBirth.message}
-            </p>
-          )}
-        </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="ageConfirmed" className="flex items-start gap-2 text-small text-text">
+              <input
+                id="ageConfirmed"
+                type="checkbox"
+                className="mt-0.5 h-5 w-5 shrink-0 rounded border-input"
+                aria-invalid={errors.ageConfirmed ? true : undefined}
+                aria-describedby={errors.ageConfirmed ? "ageConfirmed-error" : undefined}
+                {...register("ageConfirmed")}
+              />
+              <span>{t("auth.register.age.label", { age: MINIMUM_AGE })}</span>
+            </label>
+            {errors.ageConfirmed && (
+              <p id="ageConfirmed-error" role="alert" className="text-small text-danger">
+                {message("ageConfirmed")}
+              </p>
+            )}
+          </div>
+        </FormSection>
 
-        <div className="flex flex-col gap-1">
-          <label htmlFor="password" className="text-sm font-medium">
-            Password
-          </label>
-          <input
+        <FormSection title={t("auth.register.password.section")} why={t("auth.register.password.why")}>
+          <PasswordField
             id="password"
-            type="password"
-            placeholder="••••••••"
-            className="rounded-md border border-input bg-background px-3 py-2.5"
-            {...register("password")}
+            autoComplete="new-password"
+            label={t("auth.field.password")}
+            hint={passwordHint(t)}
+            newPassword
+            value={password}
+            error={message("password")}
+            {...passwordRegistration}
           />
-          {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}
-        </div>
+          <div className="flex flex-col gap-1.5">
+            <PasswordField id="confirmPassword" autoComplete="new-password" label={t("auth.field.confirmPassword")} error={message("confirmPassword")} {...register("confirmPassword")} />
+            <PasswordMatch id="confirmPassword-match" password={password} confirm={confirm} />
+          </div>
+        </FormSection>
 
-        <div className="flex flex-col gap-1">
-          <label htmlFor="confirmPassword" className="text-sm font-medium">
-            Confirm Password
-          </label>
-          <input
-            id="confirmPassword"
-            type="password"
-            placeholder="••••••••"
-            className="rounded-md border border-input bg-background px-3 py-2.5"
-            {...register("confirmPassword")}
-          />
-          {errors.confirmPassword && <p className="text-sm text-destructive">{errors.confirmPassword.message}</p>}
-        </div>
-
-        <PasswordRequirements password={watch("password") ?? ""} confirm={watch("confirmPassword") ?? ""} />
-
-        <div className="flex flex-col gap-1">
-          <label htmlFor="ageConfirmed" className="flex items-start gap-2 text-sm">
-            <input
-              id="ageConfirmed"
-              type="checkbox"
-              className="mt-1 h-4 w-4 rounded border-input"
-              aria-invalid={errors.ageConfirmed ? true : undefined}
-              aria-describedby={errors.ageConfirmed ? "ageConfirmed-error" : undefined}
-              {...register("ageConfirmed")}
-            />
-            <span>I confirm that I am 18 years old or older.</span>
-          </label>
-          {errors.ageConfirmed && (
-            <p id="ageConfirmed-error" className="text-sm text-destructive">
-              {errors.ageConfirmed.message}
+        <FormSection
+          title={t("auth.register.terms.section")}
+          why={t("auth.register.terms.why")}
+          actions={
+            <Button
+              type="submit"
+              variant="default"
+              loading={isSubmitting || mutation.isPending}
+              disabled={!policies.data || (captcha.enabled && !captcha.token)}
+              className="w-full sm:w-auto"
+            >
+              {mutation.isPending ? t("auth.register.submitting") : t("auth.register.submit")}
+            </Button>
+          }
+        >
+          {policies.isPending && (
+            <p role="status" className="text-small text-text-secondary">
+              {t("auth.register.termsLoading")}
             </p>
           )}
-        </div>
+          {policies.isError && (
+            <Alert variant="grove-danger">
+              {t("auth.register.termsLoadFailed")}{" "}
+              <button type="button" onClick={() => void policies.refetch()} className="font-medium underline">
+                {t("auth.register.retry")}
+              </button>
+            </Alert>
+          )}
+          {policies.data && (
+            <RegistrationConsents
+              policies={policies.data}
+              ticks={ticks}
+              onToggle={(purpose, checked) => {
+                setTicks((s) => ({ ...s, [purpose]: checked }));
+                setConsentError("");
+              }}
+              error={consentError}
+              errorId="consent-error"
+            />
+          )}
 
-        {policies.isPending && (
-          <p role="status" className="text-sm text-muted-foreground">
-            Loading the terms…
-          </p>
-        )}
-        {policies.isError && (
-          <p role="alert" className="text-sm text-destructive">
-            We could not load the terms and privacy policy.{" "}
-            <button type="button" onClick={() => void policies.refetch()} className="font-medium underline">
-              Try again
-            </button>
-          </p>
-        )}
-        {policies.data && (
-          <RegistrationConsents
-            policies={policies.data}
-            ticks={ticks}
-            onToggle={(purpose, checked) => {
-              setTicks((t) => ({ ...t, [purpose]: checked }));
-              setConsentError("");
-            }}
-            error={consentError}
-            errorId="consent-error"
-          />
-        )}
+          {errors.root && <Alert variant="grove-danger">{errors.root.message}</Alert>}
 
-        {errors.root && <p role="alert" className="text-sm text-destructive">{errors.root.message}</p>}
-
-        <Turnstile captcha={captcha} />
-
-        <button
-          type="submit"
-          disabled={isSubmitting || mutation.isPending || !policies.data || (captcha.enabled && !captcha.token)}
-          className={cn(buttonVariants({ variant: "gradient" }), "w-full")}
-        >
-          <Lock className="h-4 w-4" />
-          {mutation.isPending ? "Creating account…" : "Create account"}
-        </button>
+          <Turnstile captcha={captcha} />
+        </FormSection>
       </form>
     </div>
   );
