@@ -1,8 +1,10 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import Redis from "ioredis";
+import type Redis from "ioredis";
 import { PrismaService } from "../../../../prisma/prisma.service";
 import { REDIS_CLIENT } from "../../../../common/redis/redis.constants";
+import { JOB_DRIVER, type JobDriver } from "../../../../common/jobs";
+import { REDIS_MODE, type RedisModeInfo } from "../../../../common/redis/redis-mode";
 import { frontendUrl } from "../../../../common/config/frontend-url";
 
 type ServiceState = "operational" | "degraded" | "down" | "not_configured";
@@ -61,7 +63,9 @@ export class AdminSystemStatusService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: ConfigService,
-    @Inject(REDIS_CLIENT) private readonly redis: Redis,
+    @Inject(REDIS_CLIENT) private readonly redis: Redis | null,
+    @Inject(REDIS_MODE) private readonly redisMode: RedisModeInfo,
+    @Inject(JOB_DRIVER) private readonly jobs: JobDriver,
   ) {}
 
   // Real diagnostics only — no fabricated service list or random-number metrics
@@ -141,14 +145,26 @@ export class AdminSystemStatusService {
   }
 
   private async checkRedis(): Promise<ServiceCheck> {
-    const r = await this.timed(async () => (await this.redis.ping()) === "PONG", "Redis ping");
+    const redis = this.redis;
+    // Redis mode off: nothing may touch Redis, not even a ping. Jobs and counters are in the database.
+    if (!redis) {
+      return {
+        key: "redis",
+        name: "Redis (queues & presence)",
+        provider: "Off",
+        status: "not_configured",
+        latencyMs: null,
+        detail: `Redis mode is off (from ${this.redisMode.source}). Jobs run from the database (${this.jobs.kind} driver); realtime runs in-process.`,
+      };
+    }
+    const r = await this.timed(async () => (await redis.ping()) === "PONG", "Redis ping");
     return {
       key: "redis",
       name: "Redis (queues & presence)",
       provider: "Redis",
       status: stateFor(r.ok, r.latencyMs),
       latencyMs: r.latencyMs,
-      detail: r.error,
+      detail: r.error ?? `Redis mode is on (from ${this.redisMode.source}); ${this.jobs.kind} job driver`,
     };
   }
 

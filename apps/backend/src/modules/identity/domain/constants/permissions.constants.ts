@@ -21,6 +21,8 @@ export const PERMISSIONS = {
   SKILLS_MANAGE: "skills:manage",
   // Held by no role: only the super_admin bypass passes (DEC-015, PRD-044).
   POLICIES_MANAGE: "policies:manage",
+  // Held by no role: only the super_admin bypass passes. Changes how the backend runs (Redis mode).
+  INFRASTRUCTURE_MANAGE: "infrastructure:manage",
 } as const;
 
 export type PermissionKey = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];

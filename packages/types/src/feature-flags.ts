@@ -15,6 +15,7 @@ export const FEATURE_FLAG_KEYS = [
   "data_rights.export",
   "resumes.upload",
   "pages.fees",
+  "infrastructure.redis",
 ] as const;
 export type FeatureFlagKey = (typeof FEATURE_FLAG_KEYS)[number];
 
@@ -52,4 +53,30 @@ export type UpdateFeatureFlagDto = z.infer<typeof UpdateFeatureFlagSchema>;
 /** Error body extra for FEATURE_DISABLED: which switch blocked the call. */
 export interface FeatureDisabledErrorExtra {
   feature: FeatureFlagKey;
+}
+
+/** One background queue's depth, for the Redis switch page (waiting jobs are due now, delayed ones are scheduled). */
+export interface QueueDepth {
+  queue: string;
+  waiting: number;
+  delayed: number;
+  active: number;
+  failed: number;
+}
+
+/**
+ * GET /admin/infrastructure/redis. `current` is what this process booted with; `pending` is what the
+ * switch says now. The mode is only read when the backend starts, so a difference means a restart is needed.
+ */
+export interface RedisModeStatus {
+  current: { mode: "on" | "off"; source: "env" | "flag" | "default" };
+  pending: { mode: "on" | "off"; updatedAt: string | null; updatedBy: string | null };
+  /** True when REDIS_MODE is set in the environment: it wins over the switch. */
+  envOverride: boolean;
+  /** Which job driver is running: bullmq (Redis) or postgres (Redis off). */
+  driver: "bullmq" | "postgres";
+  restartRequired: boolean;
+  queues: QueueDepth[];
+  /** Jobs still waiting or delayed across queues: finish or accept losing the timing of these before switching. */
+  openJobs: number;
 }

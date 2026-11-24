@@ -10,7 +10,7 @@ import { featureDisabledException } from "./feature-disabled.exception";
 const SETTINGS_ID = "default";
 // Durable home: the feature_flags table (a row only for a switch someone changed). Redis is an
 // optional shared cache of those rows (FLAG_CACHE_KEY) and nothing more: flushing it, or losing
-// it, changes no flag. FLAG_HASH is the old interim store; its entries are imported once at start
+// it, changes no flag. With Redis mode off there is no Redis client and these methods read the table only. FLAG_HASH is the old interim store; its entries are imported once at start
 // (importLegacyRedisFlags) and the hash is then deleted.
 export const FLAG_HASH = "packetpulse:feature-flags";
 export const FLAG_CACHE_KEY = "packetpulse:feature-flags:cache:v2";
@@ -36,7 +36,7 @@ export class FeatureFlagsService implements OnModuleInit {
 
   constructor(
     private readonly prisma: PrismaService,
-    @Inject(REDIS_CLIENT) private readonly redis: Redis,
+    @Inject(REDIS_CLIENT) private readonly redis: Redis | null,
   ) {}
 
   async onModuleInit() {
@@ -49,8 +49,10 @@ export class FeatureFlagsService implements OnModuleInit {
    * rows are in, so a failure here loses nothing and is retried at the next start.
    */
   async importLegacyRedisFlags(): Promise<number> {
+    const redis = this.redis;
+    if (!redis) return 0; // Redis off: the interim hash is imported at the first start with Redis on
     try {
-      const legacy = await this.redis.hgetall(FLAG_HASH);
+      const legacy = await redis.hgetall(FLAG_HASH);
       const rows: { key: string; enabled: boolean; updatedBy: string | null }[] = [];
       for (const def of FEATURE_FLAGS) {
         if (def.siteSetting || !legacy[def.key]) continue;
@@ -64,7 +66,7 @@ export class FeatureFlagsService implements OnModuleInit {
         }
       }
       if (rows.length > 0) await this.prisma.featureFlag.createMany({ data: rows, skipDuplicates: true });
-      if (Object.keys(legacy).length > 0) await this.redis.del(FLAG_HASH);
+      if (Object.keys(legacy).length > 0) await redis.del(FLAG_HASH);
       if (rows.length > 0) this.invalidate();
       return rows.length;
     } catch (err) {
@@ -137,20 +139,20 @@ export class FeatureFlagsService implements OnModuleInit {
   /** Drops this replica's copy at once and the shared Redis copy best-effort. Call after a commit. */
   invalidate() {
     this.cache = null;
-    this.redis.del(FLAG_CACHE_KEY).catch(() => undefined);
+    this.redis?.del(FLAG_CACHE_KEY).catch(() => undefined);
   }
 
   /** Rows from the shared cache, else from the table (then cached). Redis trouble never changes the answer. */
   private async loadStored(): Promise<Map<string, StoredFlag>> {
     try {
-      const cached = await this.redis.get(FLAG_CACHE_KEY);
+      const cached = this.redis ? await this.redis.get(FLAG_CACHE_KEY) : null;
       if (cached) return new Map((JSON.parse(cached) as StoredFlag[]).map((r) => [r.key, r]));
     } catch (err) {
       this.logger.warn(`Feature flag cache unreadable, reading the database: ${(err as Error).message}`);
     }
     const rows = await this.prisma.featureFlag.findMany();
     const stored: StoredFlag[] = rows.map((r) => ({ key: r.key, enabled: r.enabled, updatedBy: r.updatedBy, updatedAt: r.updatedAt.toISOString() }));
-    this.redis.set(FLAG_CACHE_KEY, JSON.stringify(stored), "EX", SHARED_CACHE_TTL_SECONDS).catch(() => undefined);
+    this.redis?.set(FLAG_CACHE_KEY, JSON.stringify(stored), "EX", SHARED_CACHE_TTL_SECONDS).catch(() => undefined);
     return new Map(stored.map((r) => [r.key, r]));
   }
 

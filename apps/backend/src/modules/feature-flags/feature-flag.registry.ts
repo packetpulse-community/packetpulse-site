@@ -104,6 +104,14 @@ export const FEATURE_FLAGS: readonly FeatureFlagDefinition[] = [
     changePermission: PERMISSIONS.ADMIN_MANAGE_SETTINGS,
     public: true,
   },
+  {
+    key: "infrastructure.redis",
+    description:
+      "Owner request 24 Nov 2026. On (default): the backend uses Redis for background jobs, sign-in counters and realtime. Off: it makes no connection to Redis; jobs and counters are kept in the database and realtime runs inside one process. The backend reads this switch only when it starts, so a change applies after the next restart or deploy. The environment variable REDIS_MODE, when set, wins over this switch. Super admin only.",
+    defaultValue: true,
+    changePermission: PERMISSIONS.INFRASTRUCTURE_MANAGE,
+    public: false,
+  },
 ];
 
 export const FLAG_BY_KEY = new Map(FEATURE_FLAGS.map((f) => [f.key, f] as const));

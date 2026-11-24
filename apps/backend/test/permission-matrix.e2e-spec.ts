@@ -63,7 +63,7 @@ const ROLE_MATRIX: Record<string, string[]> = {
 const ROLES = Object.keys(ROLE_MATRIX);
 
 // Permissions that no role holds on purpose: only the super_admin bypass passes (DEC-015, PRD-044).
-const SUPER_ADMIN_ONLY = ["policies:manage"];
+const SUPER_ADMIN_ONLY = ["policies:manage", "infrastructure:manage"];
 
 // Routes that anyone may call without signing in. A new @Public route must be added here
 // on purpose.

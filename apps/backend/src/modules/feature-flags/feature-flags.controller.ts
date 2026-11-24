@@ -5,6 +5,7 @@ import { AllowDuringMaintenance, CurrentUser, Public, RequirePermission, PERMISS
 import type { AccessTokenPayload } from "../identity";
 import { FeatureFlagsService } from "./feature-flags.service";
 import { FeatureFlagsAdminService } from "./feature-flags-admin.service";
+import { RedisModeStatusService } from "./redis-mode-status.service";
 
 class UpdateFeatureFlagDto extends createZodDto(UpdateFeatureFlagSchema) {}
 
@@ -36,6 +37,20 @@ export class AdminFeatureFlagsController {
   @RequirePermission(PERMISSIONS.ADMIN_MANAGE_SETTINGS)
   @Put(":key")
   update(@Param("key") key: string, @Body() dto: UpdateFeatureFlagDto, @CurrentUser() admin: AccessTokenPayload) {
-    return this.admin.update(key, dto, admin.sub);
+    return this.admin.update(key, dto, admin.sub, { roles: admin.roles, permissions: admin.permissions });
+  }
+}
+
+// The Redis switch page (owner request 24 Nov 2026): current mode, pending mode and queue depth.
+// Changing the mode is the ordinary PUT /admin/feature-flags/infrastructure.redis (super admin only,
+// reason required, audited); this endpoint only reads.
+@Controller("admin/infrastructure")
+export class AdminInfrastructureController {
+  constructor(private readonly status: RedisModeStatusService) {}
+
+  @RequirePermission(PERMISSIONS.ADMIN_MANAGE_SETTINGS)
+  @Get("redis")
+  redis() {
+    return this.status.status();
   }
 }

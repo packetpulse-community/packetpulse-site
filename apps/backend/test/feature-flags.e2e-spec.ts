@@ -23,10 +23,12 @@ describe("Feature switches (e2e)", () => {
   let redis: Redis;
   const adminEmail = "e2e-flags-admin@example.com";
   const memberEmail = "e2e-flags-member@example.com";
+  const superEmail = "e2e-flags-super@example.com";
   const password = "Passw0rd!2345";
   const REASON = "Pausing for the planned data migration";
   let admin: Actor;
   let member: Actor;
+  let superAdmin: Actor;
 
   const put = (key: string, body: object) => admin.put(`/api/admin/feature-flags/${key}`).send(body);
   async function reset() {
@@ -45,7 +47,7 @@ describe("Feature switches (e2e)", () => {
     prisma = app.get(PrismaService);
     flags = app.get(FeatureFlagsService);
     redis = app.get(REDIS_CLIENT);
-    await prisma.user.deleteMany({ where: { email: { in: [adminEmail, memberEmail] } } });
+    await prisma.user.deleteMany({ where: { email: { in: [adminEmail, memberEmail, superEmail] } } });
     const tokens = app.get(TokenService);
     const make = async (email: string, role: string) => {
       const user = await prisma.user.create({
@@ -63,6 +65,7 @@ describe("Feature switches (e2e)", () => {
     };
     const adminCookie = await make(adminEmail, "admin");
     const memberCookie = await make(memberEmail, "member");
+    const superCookie = await make(superEmail, "super_admin");
     // Signed access tokens, no /login: nothing here depends on the sign-up or login flows.
     const as = (cookie: string) => ({
       get: (path: string) => request(app.getHttpServer()).get(path).set("Cookie", cookie),
@@ -71,6 +74,7 @@ describe("Feature switches (e2e)", () => {
     });
     admin = as(adminCookie);
     member = as(memberCookie);
+    superAdmin = as(superCookie);
     await reset();
   });
 
@@ -78,7 +82,7 @@ describe("Feature switches (e2e)", () => {
 
   afterAll(async () => {
     await reset();
-    await prisma.user.deleteMany({ where: { email: { in: [adminEmail, memberEmail] } } });
+    await prisma.user.deleteMany({ where: { email: { in: [adminEmail, memberEmail, superEmail] } } });
     await app.close();
   });
 
@@ -100,6 +104,40 @@ describe("Feature switches (e2e)", () => {
     await put("pages.fees", { enabled: true, reason: REASON }).expect(200);
     const on = await request(app.getHttpServer()).get("/api/feature-flags").expect(200);
     expect(on.body.flags["pages.fees"]).toBe(true);
+  });
+
+  describe("infrastructure.redis (owner request 24 Nov 2026)", () => {
+    const KEY = "infrastructure.redis";
+
+    it("is registered on by default, not public, and super-admin only", async () => {
+      const def = FEATURE_FLAGS.find((f) => f.key === KEY);
+      expect(def).toMatchObject({ defaultValue: true, public: false, changePermission: "infrastructure:manage" });
+      const res = await request(app.getHttpServer()).get("/api/feature-flags").expect(200);
+      expect(res.body.flags).not.toHaveProperty(KEY);
+    });
+
+    it("an ordinary admin cannot change it; a super admin can, with a reason, and it is audited", async () => {
+      await put(KEY, { enabled: false, reason: REASON }).expect(403);
+      expect(await prisma.featureFlag.findUnique({ where: { key: KEY } })).toBeNull();
+      await superAdmin.put(`/api/admin/feature-flags/${KEY}`).send({ enabled: false }).expect(400); // reason required
+      await superAdmin.put(`/api/admin/feature-flags/${KEY}`).send({ enabled: false, reason: REASON }).expect(200);
+      const row = await prisma.featureFlag.findUniqueOrThrow({ where: { key: KEY } });
+      expect(row.enabled).toBe(false);
+      const log = await prisma.adminActivityLog.findFirst({ where: { targetId: KEY }, orderBy: { createdAt: "desc" } });
+      expect(log).toMatchObject({ action: "site_settings_changed", reason: REASON });
+    });
+
+    it("the status endpoint shows current and pending mode, the queues and that a restart is needed", async () => {
+      await superAdmin.put(`/api/admin/feature-flags/${KEY}`).send({ enabled: false, reason: REASON }).expect(200);
+      const res = await admin.get("/api/admin/infrastructure/redis").expect(200);
+      // This test process booted with Redis on (REDIS_MODE unset, switch default), so only pending changed.
+      expect(res.body.current).toMatchObject({ mode: "on" });
+      expect(res.body.pending).toMatchObject({ mode: "off" });
+      expect(res.body).toMatchObject({ restartRequired: true, driver: "bullmq", envOverride: false });
+      expect(res.body.queues.map((q: { queue: string }) => q.queue).sort()).toEqual(["assessments", "data-rights", "email", "fanout", "resume-parse"]);
+      expect(res.body.queues[0]).toEqual(expect.objectContaining({ waiting: expect.any(Number), delayed: expect.any(Number) }));
+      await member.get("/api/admin/infrastructure/redis").expect(403);
+    });
   });
 
   describe("public read endpoint", () => {
