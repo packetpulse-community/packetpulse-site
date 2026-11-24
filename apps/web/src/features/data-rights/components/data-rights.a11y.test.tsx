@@ -8,6 +8,8 @@ import { ConfirmErasureDialog } from "./ConfirmErasureDialog";
 import { ErasurePanel } from "./ErasurePanel";
 import { ExportPanel } from "./ExportPanel";
 import { RetentionPanel } from "./RetentionPanel";
+import { GrievancePanel } from "./GrievancePanel";
+import { RequestsPanel } from "./RequestsPanel";
 
 vi.mock("next/link", () => ({
   default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
@@ -148,5 +150,38 @@ describe("retention and admin list", () => {
     expect(body.querySelectorAll("button, a")).toHaveLength(0);
     expect(body.textContent).toContain("Deletion requested");
     expect(body.textContent).toContain("Deleted member");
+  });
+});
+
+describe("requests and grievance contact (SCR-038)", () => {
+  it("lists each request with Open, In progress or Done in words", async () => {
+    const body = await check(<RequestsPanel requests={[req({ status: "preparing" }), req({ id: "r2", kind: "erasure", status: "scheduled", requestedAt: "2026-11-02T10:00:00.000Z", scheduledFor: "2026-12-02T10:00:00.000Z" })]} />);
+    const rows = [...body.querySelectorAll("li")].map((li) => li.textContent);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toContain("Delete my account");
+    expect(rows[0]).toContain("Open");
+    expect(rows[1]).toContain("In progress");
+    mounted?.unmount();
+    document.body.innerHTML = "";
+    const done = await check(<RequestsPanel requests={[req({ status: "ready" })]} />);
+    expect(done.textContent).toContain("Done");
+  });
+
+  it("says plainly when there is no request", async () => {
+    const body = await check(<RequestsPanel requests={[null, null]} />);
+    expect(body.textContent).toContain("You have not made a request yet");
+  });
+
+  it("shows the grievance contact with the reply time, as a mail link", async () => {
+    const body = await check(<GrievancePanel contact={{ name: "Asha Rao", email: "grievance@example.test", responseTime: "a reply within 5 working days" }} />);
+    expect(body.textContent).toContain("Asha Rao");
+    expect(body.textContent).toContain("You will get a reply within 5 working days.");
+    expect(body.querySelector('a[href="mailto:grievance@example.test"]')).not.toBeNull();
+  });
+
+  it("says the contact is not set up and points to the contact page", async () => {
+    const body = await check(<GrievancePanel contact={null} />);
+    expect(body.textContent).toContain("not set up yet");
+    expect(body.querySelector('a[href="/contact"]')).not.toBeNull();
   });
 });

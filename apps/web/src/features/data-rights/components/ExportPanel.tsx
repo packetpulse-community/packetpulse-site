@@ -29,7 +29,7 @@ export function ExportPanel({ request, enabled, availableDays, busy, error, onRe
       <CardHeader>
         <CardTitle id="export-title">Download my data</CardTitle>
         <CardDescription>
-          A zip of JSON files with your profile, consents, skills, forum and blog content, quiz results, notification settings and file details. It never includes anyone else&apos;s data.
+          A zip of JSON files with your profile, consents, skills, forum and blog content, quiz results and any extra time approved for you, notifications and how they were delivered, likes, sessions and file details. It never includes anyone else&apos;s data.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">

@@ -12,6 +12,9 @@ import { exportIsWorking } from "../lib/data-rights-logic";
 import { ConfirmErasureDialog } from "./ConfirmErasureDialog";
 import { ErasurePanel } from "./ErasurePanel";
 import { ExportPanel } from "./ExportPanel";
+import { GrievancePanel } from "./GrievancePanel";
+import { RequestsPanel } from "./RequestsPanel";
+import { WithdrawConsentSection } from "@/features/privacy/components/WithdrawConsentSection";
 import { RetentionPanel } from "./RetentionPanel";
 
 function apiMessage(err: unknown, fallback: string) {
@@ -120,6 +123,7 @@ export function DataRightsCentre() {
 
   return (
     <div className="flex flex-col gap-6">
+      <RequestsPanel requests={[data.export, data.erasure]} />
       <ExportPanel
         request={data.export}
         enabled={data.exportEnabled}
@@ -131,16 +135,12 @@ export function DataRightsCentre() {
         onDiscard={() => discard.mutate()}
       />
       <section aria-labelledby="other-rights" className="rounded-grove-card border border-border bg-surface p-4 text-sm">
-        <h2 id="other-rights" className="font-semibold">Correct or withdraw</h2>
-        <ul className="mt-2 flex flex-col gap-1">
-          <li>
-            Correct your details in your <Link href="/profile" className="underline">profile</Link>.
-          </li>
-          <li>
-            Review and withdraw consents in <Link href="/settings/privacy" className="underline">privacy and consent</Link>.
-          </li>
-        </ul>
+        <h2 id="other-rights" className="font-semibold">Correct my data</h2>
+        <p className="mt-2">
+          Change your details, skills and resume in your <Link href="/profile" className="underline">profile</Link>.
+        </p>
       </section>
+      <WithdrawConsentSection />
       <ErasurePanel
         request={data.erasure}
         graceDays={data.graceDays}
@@ -153,6 +153,7 @@ export function DataRightsCentre() {
         onCancel={() => cancel.mutate()}
       />
       <RetentionPanel />
+      <GrievancePanel contact={data.grievance} />
       <ConfirmErasureDialog
         open={dialogOpen}
         onClose={() => setDialogOpen(false)}

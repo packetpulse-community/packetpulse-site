@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { DataRequestView } from "@packetpulse/types";
 import { RETENTION_RULES } from "@packetpulse/types";
-import { adminTone, erasureIsScheduled, erasureState, exportIsOpen, exportIsWorking, exportState, formatDate, periodText } from "./data-rights-logic";
+import { adminTone, erasureIsScheduled, erasureState, exportIsOpen, exportIsWorking, exportState, formatDate, periodText, requestStage } from "./data-rights-logic";
 
 const base: DataRequestView = {
   id: "r1",
@@ -71,5 +71,20 @@ describe("formatting", () => {
     expect(adminTone("failed")).toBe("danger");
     expect(adminTone("scheduled")).toBe("warning");
     expect(adminTone("expired")).toBe("neutral");
+  });
+});
+
+describe("request stages (SCR-038: Open, In progress, Done)", () => {
+  it.each([
+    ["requested", "Open"],
+    ["scheduled", "Open"],
+    ["preparing", "In progress"],
+    ["ready", "Done"],
+    ["completed", "Done"],
+    ["cancelled", "Cancelled"],
+    ["expired", "Expired"],
+    ["failed", "Could not finish"],
+  ] as const)("%s shows as %s", (status, stage) => {
+    expect(requestStage({ status }).stage).toBe(stage);
   });
 });

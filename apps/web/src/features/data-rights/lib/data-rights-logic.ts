@@ -48,6 +48,28 @@ export function exportState(r: DataRequestView | null, availableDays: number): R
   }
 }
 
+// SCR-038: "requests show Open, In progress, Done". Applied best suggestion, awaiting owner review: the
+// mapping of the eight internal statuses, and a word of their own for the three that end otherwise.
+export type RequestStage = "Open" | "In progress" | "Done" | "Cancelled" | "Expired" | "Could not finish";
+export function requestStage(r: Pick<DataRequestView, "status">): { stage: RequestStage; tone: StatusTone } {
+  switch (r.status) {
+    case "requested":
+    case "scheduled":
+      return { stage: "Open", tone: r.status === "scheduled" ? "warning" : "information" };
+    case "preparing":
+      return { stage: "In progress", tone: "information" };
+    case "ready":
+    case "completed":
+      return { stage: "Done", tone: "success" };
+    case "cancelled":
+      return { stage: "Cancelled", tone: "neutral" };
+    case "expired":
+      return { stage: "Expired", tone: "neutral" };
+    case "failed":
+      return { stage: "Could not finish", tone: "danger" };
+  }
+}
+
 export const exportIsOpen = (r: DataRequestView | null) => !!r && ["requested", "preparing", "ready"].includes(r.status);
 export const exportIsWorking = (r: DataRequestView | null) => !!r && (r.status === "requested" || r.status === "preparing");
 

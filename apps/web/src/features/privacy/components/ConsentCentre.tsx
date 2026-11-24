@@ -56,7 +56,7 @@ export function ConsentCentre() {
   );
 }
 
-function ConsentList({ view }: { view: MyConsentView }) {
+export function ConsentList({ view, title = "Your consents", description = "Each choice is saved with the date and the version you saw. You can withdraw an optional choice at any time; withdrawing is as easy as giving.", id = "consent" }: { view: MyConsentView; title?: string; description?: string; id?: string }) {
   const queryClient = useQueryClient();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pending, setPending] = useState<string | null>(null);
@@ -84,12 +84,10 @@ function ConsentList({ view }: { view: MyConsentView }) {
   });
 
   return (
-    <Card id="consent">
+    <Card id={id}>
       <CardHeader>
-        <CardTitle>Your consents</CardTitle>
-        <CardDescription>
-          Each choice is saved with the date and the version you saw. You can withdraw an optional choice at any time; withdrawing is as easy as giving.
-        </CardDescription>
+        <CardTitle>{title}</CardTitle>
+        <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent>
         <ul className="flex flex-col divide-y divide-border">
