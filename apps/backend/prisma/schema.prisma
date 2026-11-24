@@ -1633,3 +1633,48 @@ model MemberExperience {
   @@index([userId])
   @@map("member_experience")
 }
+
+// Redis OFF mode (owner request 24 Nov 2026, docs/ops/redis-usage.md). When the backend starts with
+// Redis off, background jobs live in this table instead of BullMQ: retries with backoff, an
+// idempotency key per queue, delayed jobs (run_at) that survive a restart, and a stalled-job
+// reclaim via locked_at. Rows are claimed with FOR UPDATE SKIP LOCKED. Unused when Redis is on.
+model BackgroundJob {
+  id             String    @id @default(uuid())
+  queue          String
+  name           String
+  data           Json
+  // waiting (run_at in the future = delayed) | active | completed | failed
+  status         String    @default("waiting")
+  runAt          DateTime  @default(now()) @map("run_at")
+  attemptsMade   Int       @default(0) @map("attempts_made")
+  maxAttempts    Int       @default(1) @map("max_attempts")
+  backoffType    String    @default("exponential") @map("backoff_type")
+  backoffDelayMs Int       @default(0) @map("backoff_delay_ms")
+  stalledCount   Int       @default(0) @map("stalled_count")
+  // Repeated add() with the same key on the same queue returns the existing row (TASK-016).
+  idempotencyKey String?   @map("idempotency_key")
+  lockedAt       DateTime? @map("locked_at")
+  lockedBy       String?   @map("locked_by")
+  lastError      String?   @map("last_error")
+  finishedAt     DateTime? @map("finished_at")
+  // When a finished row may be deleted; also the window in which a repeated key is ignored.
+  expiresAt      DateTime? @map("expires_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  @@unique([queue, idempotencyKey])
+  @@index([queue, status, runAt])
+  @@index([status, lockedAt])
+  @@index([expiresAt])
+  @@map("background_jobs")
+}
+
+// Redis OFF mode: counters with an expiry (sign-in and email-code lockouts, resend limits, cooldowns).
+// One atomic upsert per increment. An expired row counts as absent and is purged by the job sweep.
+model RateCounter {
+  key       String   @id
+  value     Int      @default(0)
+  expiresAt DateTime @map("expires_at")
+
+  @@index([expiresAt])
+  @@map("rate_counters")
+}
