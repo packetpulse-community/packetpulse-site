@@ -7,7 +7,7 @@ import { AboutMission } from "@/features/landing/components/AboutMission";
 import { AboutOffer } from "@/features/landing/components/AboutOffer";
 import { AboutTeam } from "@/features/landing/components/AboutTeam";
 import { FinalCta } from "@/features/landing/components/FinalCta";
-import { Footer } from "@/features/landing/components/Footer";
+import { PublicFooter } from "@/features/landing/components/PublicFooter";
 
 export const metadata: Metadata = {
   title: "About | PacketPulse",
@@ -26,7 +26,7 @@ export default function AboutPage() {
         <AboutTeam />
         <FinalCta />
       </main>
-      <Footer />
+      <PublicFooter />
     </MarketingBackground>
   );
 }

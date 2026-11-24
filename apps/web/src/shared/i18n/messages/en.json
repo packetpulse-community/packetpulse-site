@@ -161,6 +161,10 @@
   "footer.quickLinks": "Quick Links",
   "footer.contactUs": "Contact Us",
   "footer.copyright": "© {year} Packet Pulse. All rights reserved.",
+  "footer.legal": "Legal",
+  "footer.fees": "Fees",
+  "footer.privacy": "Privacy",
+  "footer.terms": "Terms",
 
   "status.notFound.title": "Page not found",
   "status.notFound.body": "We could not find that page. Go to your dashboard, or",

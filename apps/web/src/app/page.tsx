@@ -9,7 +9,7 @@ import { LoopExplainer } from "@/features/landing/components/LoopExplainer";
 import { LatestResources } from "@/features/landing/components/LatestResources";
 import { Faq } from "@/features/landing/components/Faq";
 import { FinalCta } from "@/features/landing/components/FinalCta";
-import { Footer } from "@/features/landing/components/Footer";
+import { PublicFooter } from "@/features/landing/components/PublicFooter";
 import { feesPageEnabled } from "@/features/landing/api/public-flags";
 
 export const metadata = {
@@ -59,7 +59,7 @@ export default async function LandingPage() {
         <Faq showFees={showFees} />
         <FinalCta />
       </main>
-      <Footer />
+      <PublicFooter />
     </MarketingBackground>
   );
 }

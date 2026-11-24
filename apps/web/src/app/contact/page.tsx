@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { MapPin, Mail, Phone } from "lucide-react";
 import { MarketingBackground } from "@/features/landing/components/MarketingBackground";
 import { Navbar } from "@/features/landing/components/Navbar";
-import { Footer } from "@/features/landing/components/Footer";
+import { PublicFooter } from "@/features/landing/components/PublicFooter";
 import { ContactForm } from "@/features/landing/components/ContactForm";
 import { Reveal } from "@/shared/components/Reveal";
 
@@ -62,7 +62,7 @@ export default function ContactPage() {
           </Reveal>
         </div>
       </main>
-      <Footer />
+      <PublicFooter />
     </MarketingBackground>
   );
 }

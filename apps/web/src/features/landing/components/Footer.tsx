@@ -50,7 +50,9 @@ const SOCIAL_LINKS = [
   { href: "https://www.linkedin.com/in/sumit-kashyap-443635250", label: "LinkedIn", Icon: LinkedinIcon },
 ];
 
-export function Footer() {
+// Doc 2 s7: "Footer: Fees, privacy, terms, contact; not repeated inside the app | Trust links without clutter".
+// Fees shows only while the `pages.fees` switch is on: the server wrapper (PublicFooter) reads it and fails closed.
+export function Footer({ showFees = false }: { showFees?: boolean }) {
   const t = useT();
   return (
     <footer className="border-t border-border bg-surface">
@@ -121,8 +123,29 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-border py-6 text-center text-sm text-text-secondary">
-        {t("footer.copyright", { year: new Date().getFullYear() })}
+      <div className="container flex flex-col items-center gap-3 border-t border-border py-6 text-sm text-text-secondary">
+        <nav aria-label={t("footer.legal")}>
+          <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+            {showFees && (
+              <li>
+                <Link href="/fees" className={QUICK_LINK_CLASS}>
+                  {t("footer.fees")}
+                </Link>
+              </li>
+            )}
+            <li>
+              <Link href="/privacy" className={QUICK_LINK_CLASS}>
+                {t("footer.privacy")}
+              </Link>
+            </li>
+            <li>
+              <Link href="/terms" className={QUICK_LINK_CLASS}>
+                {t("footer.terms")}
+              </Link>
+            </li>
+          </ul>
+        </nav>
+        <p>{t("footer.copyright", { year: new Date().getFullYear() })}</p>
       </div>
     </footer>
   );

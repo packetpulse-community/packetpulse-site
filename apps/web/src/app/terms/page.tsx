@@ -1,6 +1,6 @@
 import { MarketingBackground } from "@/features/landing/components/MarketingBackground";
 import { Navbar } from "@/features/landing/components/Navbar";
-import { Footer } from "@/features/landing/components/Footer";
+import { PublicFooter } from "@/features/landing/components/PublicFooter";
 
 export default function TermsPage() {
   return (
@@ -18,7 +18,7 @@ export default function TermsPage() {
           .
         </p>
       </main>
-      <Footer />
+      <PublicFooter />
     </MarketingBackground>
   );
 }

@@ -161,6 +161,10 @@
   "footer.quickLinks": "त्वरित लिंक",
   "footer.contactUs": "संपर्क करें",
   "footer.copyright": "© {year} Packet Pulse. सर्वाधिकार सुरक्षित।",
+  "footer.legal": "कानूनी",
+  "footer.fees": "शुल्क",
+  "footer.privacy": "गोपनीयता",
+  "footer.terms": "शर्तें",
 
   "status.notFound.title": "पेज नहीं मिला",
   "status.notFound.body": "हमें वह पेज नहीं मिला। अपने डैशबोर्ड पर जाएँ, या",

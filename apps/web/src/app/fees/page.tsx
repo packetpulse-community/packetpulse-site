@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MarketingBackground } from "@/features/landing/components/MarketingBackground";
 import { Navbar } from "@/features/landing/components/Navbar";
-import { Footer } from "@/features/landing/components/Footer";
+import { PublicFooter } from "@/features/landing/components/PublicFooter";
 import { feesPageEnabled } from "@/features/landing/api/public-flags";
 import { FeesPage } from "@/features/fees/components/FeesPage";
 
@@ -24,7 +24,7 @@ export default async function FeesRoute() {
       <main id="main" tabIndex={-1} className="outline-none">
         <FeesPage />
       </main>
-      <Footer />
+      <PublicFooter />
     </MarketingBackground>
   );
 }
