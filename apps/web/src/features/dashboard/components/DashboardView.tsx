@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bell, LayoutDashboard } from "lucide-react";
-import type { ForumReputation, NotificationListResponse, ProfileSummary } from "@packetpulse/types";
+import type { ForumMyActivity, ForumReputation, NotificationListResponse, ProfileSummary } from "@packetpulse/types";
 import { PageHeader } from "@/shared/components/PageHeader";
 import { CandidateTypeConfirmation } from "@/features/profile/components/CandidateTypeConfirmation";
 import { CompletenessCard, ReadinessCard } from "@/features/profile/components/ProfileSummaryCards";
@@ -27,13 +27,14 @@ export interface DashboardViewProps {
   summary: ProfileSummary | null;
   certificateCount: number | null;
   reputation: ForumReputation | null;
+  activity: ForumMyActivity | null;
   notifications: NotificationListResponse | null;
 }
 
-export function DashboardView({ firstName, isApproved, summary, certificateCount, reputation, notifications }: DashboardViewProps) {
+export function DashboardView({ firstName, isApproved, summary, certificateCount, reputation, activity, notifications }: DashboardViewProps) {
   const router = useRouter();
   const retry = () => router.refresh();
-  const input = { summary, certificateCount, reputation };
+  const input = { summary, certificateCount, reputation, activity };
   const step = nextStep(input);
   const unread = notifications?.unreadCount ?? 0;
 

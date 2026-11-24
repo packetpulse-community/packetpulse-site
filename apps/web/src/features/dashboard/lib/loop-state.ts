@@ -1,8 +1,8 @@
-import type { ForumReputation, ProfileSummary } from "@packetpulse/types";
+import type { ForumMyActivity, ForumReputation, ProfileSummary } from "@packetpulse/types";
 import { LOOP_STAGES, type LoopStageId } from "./loop-stages";
 
 // What the member's loop looks like, from data that exists TODAY and nothing else (SCR-004, G5):
-// the profile summary (required details, skills, resume), quizzes and certificates, forum reputation.
+// the profile summary (required details, skills, resume), quizzes and certificates, forum reputation and the member's own forum counts.
 // A stage whose feature is not built is "unavailable": it never shows progress, a percentage or a tick.
 //
 // Applied best suggestion, awaiting owner review: what counts as "done" for each stage below.
@@ -23,6 +23,13 @@ export interface LoopInput {
   /** Number of certificates the member has earned; null when the data could not be loaded. */
   certificateCount: number | null;
   reputation: ForumReputation | null;
+  /** The member's own counts (GET /forums/me/activity, F14); null when the call failed. */
+  activity: ForumMyActivity | null;
+}
+
+/** Asked, answered, or earned reputation: any of these is a contribution to Connect. */
+function contributed({ reputation, activity }: Pick<LoopInput, "reputation" | "activity">): boolean {
+  return (activity ? activity.threadsAsked + activity.repliesGiven + activity.acceptedAnswers > 0 : false) || (!!reputation && (reputation.points > 0 || reputation.acceptedAnswers > 0));
 }
 
 const STATE_LABEL: Record<LoopState, string> = {
@@ -38,7 +45,7 @@ function plural(n: number, one: string, many: string) {
 }
 
 export function computeLoop(input: LoopInput): LoopStageStatus[] {
-  const { summary, certificateCount, reputation } = input;
+  const { summary, certificateCount, reputation, activity } = input;
   const status = (id: LoopStageId, state: LoopState, detail: string): LoopStageStatus => ({ id, state, stateLabel: STATE_LABEL[state], detail });
 
   const skillsListed = summary?.completeness.items.find((i) => i.key === "skills")?.done ?? false;
@@ -60,10 +67,16 @@ export function computeLoop(input: LoopInput): LoopStageStatus[] {
           skillsListed ? "Your listed skills are shown as self declared. Verification is not available yet." : "Verification is not available yet. Add a skill to your profile first.",
         );
       case "connect":
-        if (!reputation) return status("connect", "error", "We could not check your forum activity just now.");
-        return reputation.points > 0 || reputation.acceptedAnswers > 0
-          ? status("connect", "done", `Forum reputation ${reputation.points} (${reputation.level}). ${plural(reputation.acceptedAnswers, "accepted answer", "accepted answers")}.`)
-          : status("connect", "not-started", "No accepted or helpful answers yet. Reputation counts those, not how much you post.");
+        if (!reputation && !activity) return status("connect", "error", "We could not check your forum activity just now.");
+        if (!contributed(input)) return status("connect", "not-started", "No questions asked or answers given yet. Reputation counts accepted and helpful answers, not how much you post.");
+        return status(
+          "connect",
+          "done",
+          [
+            activity ? `${plural(activity.threadsAsked, "question", "questions")} asked, ${plural(activity.repliesGiven, "answer", "answers")} given.` : null,
+            reputation ? `Forum reputation ${reputation.points} (${reputation.level}), ${plural(reputation.acceptedAnswers, "accepted answer", "accepted answers")}.` : null,
+          ].filter(Boolean).join(" "),
+        );
       case "get-hired":
         return status(
           "get-hired",
@@ -107,7 +120,7 @@ const FIRST_ACTIONS = {
  * onboarding flow asks (PRD-003: "the screen lists what is missing"), then the first-action options from WF-001.
  */
 export function nextStep(input: LoopInput): NextStep | null {
-  const { summary, certificateCount, reputation } = input;
+  const { summary, certificateCount } = input;
   if (!summary) return null;
   if (summary.missing.length > 0) {
     const first = summary.missing[0]!;
@@ -124,7 +137,7 @@ export function nextStep(input: LoopInput): NextStep | null {
     };
   }
   const skillsListed = summary.completeness.items.find((i) => i.key === "skills")?.done ?? false;
-  const hasContributed = !!reputation && (reputation.points > 0 || reputation.acceptedAnswers > 0);
+  const hasContributed = contributed(input);
   const options = [
     ...(certificateCount === 0 ? [FIRST_ACTIONS.assessment] : []),
     ...(!hasContributed ? [FIRST_ACTIONS.question] : []),
@@ -154,9 +167,9 @@ export interface ChecklistItem {
 
 /** Getting-started list (SCR-004). Every item comes from real data or says it is not tracked. */
 export function gettingStarted(input: LoopInput): ChecklistItem[] {
-  const { summary, certificateCount, reputation } = input;
+  const { summary, certificateCount, activity } = input;
   const item = (key: string) => summary?.completeness.items.find((i) => i.key === key)?.done ?? false;
-  const hasContributed = !!reputation && (reputation.points > 0 || reputation.acceptedAnswers > 0);
+  const hasContributed = contributed(input);
   return [
     { id: "type", label: "Confirm Fresher or Experienced", done: summary ? summary.candidateType !== null && !summary.candidateTypeNeedsConfirmation : false, href: "#confirm-type" },
     { id: "details", label: "Complete your required details", done: summary ? summary.missing.length === 0 : false, href: "/profile" },
@@ -166,9 +179,10 @@ export function gettingStarted(input: LoopInput): ChecklistItem[] {
     {
       id: "forum",
       label: "Ask or answer a question in the forums",
-      done: hasContributed ? true : null,
+      // Tracked now: asking or answering counts. Only a failed call leaves it unknown.
+      done: hasContributed ? true : activity ? false : null,
       href: "/forums",
-      note: hasContributed ? undefined : "Questions you ask are not counted here yet",
+      note: hasContributed || activity ? undefined : "Could not load",
     },
   ];
 }

@@ -20,10 +20,11 @@ async function part<T>(read: Promise<T>): Promise<T | null> {
 export default async function DashboardPage() {
   const cookieHeader = (await cookies()).toString();
   const user = await getCurrentUser();
-  const [summary, certificates, reputation, notifications] = await Promise.all([
+  const [summary, certificates, reputation, activity, notifications] = await Promise.all([
     part(memberDashboardServerApi.summary(cookieHeader)),
     part(memberDashboardServerApi.certificates(cookieHeader)),
     user ? part(memberDashboardServerApi.reputation(user.id, cookieHeader)) : Promise.resolve(null),
+    part(memberDashboardServerApi.forumActivity(cookieHeader)),
     part(memberDashboardServerApi.notifications(cookieHeader)),
   ]);
 
@@ -34,6 +35,7 @@ export default async function DashboardPage() {
       summary={summary}
       certificateCount={certificates ? certificates.length : null}
       reputation={reputation}
+      activity={activity}
       notifications={notifications}
     />
   );

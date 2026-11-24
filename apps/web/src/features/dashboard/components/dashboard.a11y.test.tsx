@@ -21,7 +21,7 @@ const notes = (n: number): NotificationListResponse =>
   ({ items: Array.from({ length: n }, (_, i) => ({ id: `n${i}`, type: "approval", payload: { approved: true }, readAt: i ? "2026-11-20T00:00:00Z" : null, createdAt: "2026-11-21T10:00:00Z" })), unreadCount: n ? 1 : 0, page: 1, pageSize: 5, total: n }) as unknown as NotificationListResponse;
 const props = (over: Partial<DashboardViewProps> = {}): DashboardViewProps => ({
   firstName: "Asha", isApproved: true, summary: buildProfileSummary(facts()), certificateCount: 0,
-  reputation: { userId: "u", points: 0, level: "New", acceptedAnswers: 0 }, notifications: notes(2), ...over,
+  reputation: { userId: "u", points: 0, level: "New", acceptedAnswers: 0 }, activity: { threadsAsked: 0, repliesGiven: 0, acceptedAnswers: 0 }, notifications: notes(2), ...over,
 });
 
 let mounted: Rendered | undefined;
@@ -84,7 +84,7 @@ describe("Dashboard (SCR-004)", () => {
   });
 
   it("errors: every failed part shows a message and a retry, and the loop still renders", async () => {
-    const c = await show(props({ summary: null, certificateCount: null, reputation: null, notifications: null }));
+    const c = await show(props({ summary: null, certificateCount: null, reputation: null, activity: null, notifications: null }));
     expect(c.textContent).toContain("We could not load your next step.");
     expect(c.textContent).toContain("We could not load your profile summary.");
     expect(c.textContent).toContain("We could not load your activity.");
