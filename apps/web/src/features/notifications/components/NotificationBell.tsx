@@ -27,7 +27,7 @@ export function NotificationBell() {
 
   useRealtime((payload) => {
     const n = payload as { type: string; payload: Record<string, unknown> };
-    toast(describeNotification(n.type, n.payload));
+    toast(describeNotification(n.type, n.payload, t));
   });
 
   async function handleMarkRead(id: string) {
@@ -61,7 +61,7 @@ export function NotificationBell() {
                   onClick={() => handleMarkRead(n.id)}
                   className={`w-full rounded-grove-tag px-2 py-2 text-start text-sm hover:bg-accent ${n.readAt ? "text-muted-foreground" : "font-medium"}`}
                 >
-                  {describeNotification(n.type, n.payload)}
+                  {describeNotification(n.type, n.payload, t)}
                 </button>
               </li>
             ))}
