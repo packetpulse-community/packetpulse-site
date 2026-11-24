@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { FORUM_REPORT_REASONS, FORUM_REPORT_REASON_LABELS, type ForumReportReason } from "@packetpulse/types";
+import { FORUM_REPORT_REASONS, type ForumReportReason } from "@packetpulse/types";
 import { Button } from "@/shared/ui/primitives/Button";
+import { useT } from "@/shared/i18n";
 import { Dialog } from "@/shared/ui/primitives/Dialog";
 import { forumErrorMessage } from "../api/forums.api";
 
@@ -17,6 +18,7 @@ interface ReportDialogProps {
 // limit are shown inside the dialog in the server's own words.
 export function ReportDialog({ open, onClose, what, onSubmit }: ReportDialogProps) {
   const id = useId();
+  const t = useT();
   const [reason, setReason] = useState<ForumReportReason | "">("");
   const [details, setDetails] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -35,7 +37,7 @@ export function ReportDialog({ open, onClose, what, onSubmit }: ReportDialogProp
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!reason) {
-      setError("Choose what is wrong with this post.");
+      setError(t("forums.report.choose"));
       return;
     }
     setBusy(true);
@@ -44,32 +46,32 @@ export function ReportDialog({ open, onClose, what, onSubmit }: ReportDialogProp
       await onSubmit({ reason, details: details.trim() || undefined });
       setSent(true);
     } catch (err) {
-      setError(forumErrorMessage(err, "Could not send the report. Please try again."));
+      setError(forumErrorMessage(err, t("forums.report.failed")));
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <Dialog open={open} onClose={onClose} title={`Report this ${what}`} description="A moderator reviews every report. Reports about passwords, keys or harassment are answered first.">
+    <Dialog open={open} onClose={onClose} title={t(what === "thread" ? "forums.report.titleThread" : "forums.report.titleReply")} description={t("forums.report.description")}>
       {sent ? (
         <div className="flex flex-col gap-3">
-          <p role="status">✓ Thank you. The moderators will review your report.</p>
-          <Button onClick={onClose}>Close</Button>
+          <p role="status">✓ {t("forums.report.thanks")}</p>
+          <Button onClick={onClose}>{t("common.close")}</Button>
         </div>
       ) : (
         <form onSubmit={submit} noValidate className="flex flex-col gap-3">
           <fieldset className="flex flex-col gap-2" aria-describedby={error ? `${id}-error` : undefined}>
-            <legend className="text-sm font-medium">What is wrong?</legend>
+            <legend className="text-sm font-medium">{t("forums.report.legend")}</legend>
             {FORUM_REPORT_REASONS.map((r) => (
               <label key={r} className="flex items-center gap-2 text-sm">
                 <input type="radio" name={`${id}-reason`} value={r} checked={reason === r} onChange={() => setReason(r)} />
-                {FORUM_REPORT_REASON_LABELS[r]}
+                {t(`forums.report.reason.${r}`)}
               </label>
             ))}
           </fieldset>
           <label htmlFor={`${id}-details`} className="text-sm font-medium">
-            More detail (optional)
+            {t("forums.report.detail")}
           </label>
           <textarea
             id={`${id}-details`}
@@ -86,10 +88,10 @@ export function ReportDialog({ open, onClose, what, onSubmit }: ReportDialogProp
           )}
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={busy}>
-              {busy ? "Sending…" : "Send report"}
+              {busy ? t("common.sending") : t("forums.report.send")}
             </Button>
           </div>
         </form>

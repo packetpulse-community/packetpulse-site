@@ -1,5 +1,8 @@
+"use client";
+
 import { Check } from "lucide-react";
 import { cn } from "@/shared/utils/cn";
+import { useT } from "@/shared/i18n";
 
 // Multi-step flows (DES-012, Document 2 section 10): "Step indicator with step names; save and continue
 // later; a Back button that keeps entries; the final step shows a review before submit."
@@ -26,16 +29,17 @@ export interface StepperProps {
  * Current step, Not started yet) and a glyph, never colour alone. The current step has aria-current="step".
  */
 export function Stepper({ steps, current, onStepSelect, className }: StepperProps) {
+  const t = useT();
   return (
-    <nav aria-label="Progress" className={className}>
+    <nav aria-label={t("ui.stepper.progress")} className={className}>
       <p className="mb-2 text-small text-text-secondary tabular-nums">
-        Step {Math.min(current + 1, steps.length)} of {steps.length}: <span className="font-medium text-text">{steps[current]?.label}</span>
+        {t("ui.stepper.stepOf", { current: Math.min(current + 1, steps.length), total: steps.length })}: <span className="font-medium text-text">{steps[current]?.label}</span>
       </p>
       <ol className="flex flex-wrap gap-x-2 gap-y-2 sm:flex-nowrap">
         {steps.map((step, i) => {
           const done = i < current;
           const active = i === current;
-          const state = done ? "Completed" : active ? "Current step" : "Not started yet";
+          const state = done ? t("ui.stepper.completed") : active ? t("ui.stepper.current") : t("ui.stepper.upcoming");
           const body = (
             <>
               <span
@@ -91,7 +95,8 @@ export interface StepActionsProps {
 }
 
 /** Back on the left, Save and continue later in the middle, Continue or Submit bottom-right (DES-008: one primary action). */
-export function StepActions({ isFirst, isLast, onBack, onNext, onSaveLater, pending, submitLabel = "Submit", className }: StepActionsProps) {
+export function StepActions({ isFirst, isLast, onBack, onNext, onSaveLater, pending, submitLabel, className }: StepActionsProps) {
+  const t = useT();
   const base =
     "inline-flex min-h-10 items-center justify-center rounded-grove-control px-4 text-sm font-medium focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-grove-focus focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [@media(pointer:coarse)]:min-h-11";
   return (
@@ -99,17 +104,17 @@ export function StepActions({ isFirst, isLast, onBack, onNext, onSaveLater, pend
       <div className="flex flex-wrap items-center gap-2">
         {!isFirst && (
           <button type="button" onClick={onBack} disabled={pending} className={cn(base, "border border-control bg-surface text-text hover:bg-surface-subtle")}>
-            Back
+            {t("ui.stepper.back")}
           </button>
         )}
         {onSaveLater && (
           <button type="button" onClick={onSaveLater} disabled={pending} className={cn(base, "text-primary-text underline underline-offset-4 hover:bg-surface-subtle")}>
-            Save and continue later
+            {t("ui.stepper.saveLater")}
           </button>
         )}
       </div>
       <button type="button" onClick={onNext} disabled={pending} className={cn(base, "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-pressed")}>
-        {pending ? "Working…" : isLast ? submitLabel : "Continue"}
+        {pending ? t("ui.stepper.working") : isLast ? (submitLabel ?? t("ui.stepper.submit")) : t("ui.stepper.continue")}
       </button>
     </div>
   );
@@ -139,6 +144,7 @@ export function ReviewList({
   headingLevel?: "h2" | "h3" | "h4";
   className?: string;
 }) {
+  const t = useT();
   return (
     <div className={cn("flex flex-col gap-4", className)}>
       {sections.map((section) => (
@@ -148,10 +154,10 @@ export function ReviewList({
             <button
               type="button"
               onClick={() => onChange(section.stepId)}
-              aria-label={`Change ${section.title}`}
+              aria-label={t("ui.stepper.changeSection", { section: section.title })}
               className="min-h-10 rounded-grove-control px-2 text-small font-medium text-primary-text underline underline-offset-4 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-grove-focus [@media(pointer:coarse)]:min-h-11"
             >
-              Change
+              {t("ui.stepper.change")}
             </button>
           </div>
           <dl className="grid grid-cols-[minmax(0,10rem)_1fr] gap-x-3 gap-y-1.5 text-small">
@@ -159,7 +165,7 @@ export function ReviewList({
               <div key={item.label} className="contents">
                 <dt className="text-text-secondary">{item.label}</dt>
                 <dd className="min-w-0 [overflow-wrap:anywhere]">
-                  {item.value === undefined || item.value === null || item.value === "" ? <span className="text-text-secondary">Not provided</span> : item.value}
+                  {item.value === undefined || item.value === null || item.value === "" ? <span className="text-text-secondary">{t("ui.notProvided")}</span> : item.value}
                 </dd>
               </div>
             ))}

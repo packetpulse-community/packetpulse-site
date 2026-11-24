@@ -1,5 +1,8 @@
+"use client";
+
 import { useId } from "react";
 import { cn } from "@/shared/utils/cn";
+import { useT } from "@/shared/i18n";
 import { CardFrame, CardHeading, CardMeta } from "./CardFrame";
 
 // Form section card (Document 2 section 8): heading, why-we-ask text, fields, errors, save; actions:
@@ -24,6 +27,7 @@ export interface FormSectionProps {
 
 export function FormSection({ title, why, visibility, errors = [], children, actions, headingLevel = "h2", className }: FormSectionProps) {
   const id = useId();
+  const t = useT();
   return (
     <CardFrame as="section" aria-labelledby={`${id}-title`} className={cn("gap-4", className)}>
       <div className="flex flex-col gap-1">
@@ -36,7 +40,7 @@ export function FormSection({ title, why, visibility, errors = [], children, act
       {errors.length > 0 && (
         <div role="alert" className="rounded-grove-control border border-danger bg-danger-soft p-3 text-small text-danger">
           <p className="font-semibold">
-            {errors.length === 1 ? "1 thing needs fixing" : `${errors.length} things need fixing`}
+            {t(errors.length === 1 ? "ui.form.errors.one" : "ui.form.errors.many", { count: errors.length })}
           </p>
           <ul className="mt-1 list-disc pl-5">
             {errors.map((e) => (

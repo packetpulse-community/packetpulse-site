@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { FORUM_REASON_MIN } from "@packetpulse/types";
 import { useAuth } from "@/shared/auth/AuthProvider";
+import { useFormatters, useT } from "@/shared/i18n";
 import { Button } from "@/shared/ui/primitives/Button";
 import { forumErrorMessage, forumsClientApi } from "../api/forums.api";
 import type { ForumGuidelinesStatus } from "../api/forums.api";
@@ -14,6 +15,8 @@ import { GUIDELINES_STATUS_KEY } from "./NewThreadForm";
 // new version. Both show their errors inline.
 export function GuidelinesActions({ status }: { status: ForumGuidelinesStatus | null }) {
   const router = useRouter();
+  const t = useT();
+  const f = useFormatters();
   const qc = useQueryClient();
   const auth = useAuth();
   const canEdit = auth?.roles.includes("super_admin") || auth?.permissions.includes("admin:manage-settings");
@@ -33,7 +36,7 @@ export function GuidelinesActions({ status }: { status: ForumGuidelinesStatus | 
       setAccepted(true);
       qc.invalidateQueries({ queryKey: GUIDELINES_STATUS_KEY });
     } catch (e) {
-      setError(forumErrorMessage(e));
+      setError(forumErrorMessage(e, t("common.somethingWrong")));
     } finally {
       setBusy(false);
     }
@@ -41,8 +44,8 @@ export function GuidelinesActions({ status }: { status: ForumGuidelinesStatus | 
 
   async function publish(e: React.FormEvent) {
     e.preventDefault();
-    if (body.trim().length < 50) return setEditError("The guidelines need at least 50 characters.");
-    if (reason.trim().length < FORUM_REASON_MIN) return setEditError(`Give a reason of at least ${FORUM_REASON_MIN} characters.`);
+    if (body.trim().length < 50) return setEditError(t("forums.guidelines.edit.short"));
+    if (reason.trim().length < FORUM_REASON_MIN) return setEditError(t("forums.reason.short", { min: FORUM_REASON_MIN }));
     setBusy(true);
     setEditError(null);
     try {
@@ -60,11 +63,11 @@ export function GuidelinesActions({ status }: { status: ForumGuidelinesStatus | 
     <div className="flex flex-col gap-4">
       {status &&
         (accepted ? (
-          <p role="status">✓ You accepted the community guidelines{status.acceptedAt ? ` on ${new Date(status.acceptedAt).toLocaleDateString("en-IN", { dateStyle: "long" })}` : ""}.</p>
+          <p role="status">✓ {status.acceptedAt ? t("forums.guidelines.acceptedOn", { date: f.date(status.acceptedAt) }) : t("forums.guidelines.accepted")}</p>
         ) : (
           <div className="flex flex-col gap-2">
             <Button onClick={accept} disabled={busy} className="w-fit">
-              {busy ? "Saving…" : "I accept the community guidelines"}
+              {busy ? t("common.saving") : t("forums.guidelines.accept")}
             </Button>
             {error && (
               <p role="alert" className="text-sm text-danger">
@@ -76,17 +79,17 @@ export function GuidelinesActions({ status }: { status: ForumGuidelinesStatus | 
 
       {canEdit && !editing && (
         <Button variant="outline" onClick={() => setEditing(true)} className="w-fit">
-          Publish a new version
+          {t("forums.guidelines.edit.open")}
         </Button>
       )}
       {canEdit && editing && (
         <form onSubmit={publish} noValidate className="flex flex-col gap-2 rounded-grove-card border border-border bg-surface p-3">
           <label htmlFor="guidelines-body" className="text-sm font-medium">
-            New text (one rule per line)
+            {t("forums.guidelines.edit.body")}
           </label>
           <textarea id="guidelines-body" rows={10} value={body} onChange={(e) => setBody(e.target.value)} className="rounded-grove-control border border-input bg-background px-3 py-2" />
           <label htmlFor="guidelines-reason" className="text-sm font-medium">
-            Reason for the change (recorded in the audit log)
+            {t("forums.guidelines.edit.reason")}
           </label>
           <input id="guidelines-reason" value={reason} onChange={(e) => setReason(e.target.value)} className="rounded-grove-control border border-input bg-background px-3 py-2" />
           {editError && (
@@ -96,10 +99,10 @@ export function GuidelinesActions({ status }: { status: ForumGuidelinesStatus | 
           )}
           <div className="flex gap-2">
             <Button type="submit" disabled={busy}>
-              {busy ? "Publishing…" : "Publish version"}
+              {busy ? t("forums.guidelines.edit.publishing") : t("forums.guidelines.edit.publish")}
             </Button>
             <Button type="button" variant="outline" onClick={() => setEditing(false)}>
-              Cancel
+              {t("common.cancel")}
             </Button>
           </div>
         </form>

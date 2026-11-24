@@ -1,4 +1,7 @@
+"use client";
+
 import { MessageSquare, ThumbsUp } from "lucide-react";
+import { useT } from "@/shared/i18n";
 import { StatusChip, type StatusTone } from "@/shared/ui/primitives/StatusChip";
 import { CardActions, CardFrame, CardHeading, CardLink, CardMeta, Chip } from "./CardFrame";
 import { buttonVariants } from "@/shared/ui/primitives/Button";
@@ -23,6 +26,7 @@ export interface PostCardProps {
 }
 
 export function PostCard({ title, mode, author, time, timeIso, replies, useful, status, href, headingLevel, className }: PostCardProps) {
+  const t = useT();
   return (
     <CardFrame interactive className={className}>
       <CardHeading as={headingLevel}>
@@ -38,18 +42,18 @@ export function PostCard({ title, mode, author, time, timeIso, replies, useful, 
       <CardMeta className="flex flex-wrap items-center gap-4 tabular-nums">
         <span className="inline-flex items-center gap-1">
           <MessageSquare aria-hidden="true" className="h-4 w-4" />
-          {replies} {replies === 1 ? "reply" : "replies"}
+          {t(replies === 1 ? "ui.post.reply" : "ui.post.replies", { count: replies })}
         </span>
         {useful !== undefined && (
           <span className="inline-flex items-center gap-1">
             <ThumbsUp aria-hidden="true" className="h-4 w-4" />
-            {useful} useful
+            {t("ui.post.useful", { count: useful })}
           </span>
         )}
       </CardMeta>
       <CardActions>
         <span aria-hidden="true" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "pointer-events-none")}>
-          Open
+          {t("ui.open")}
         </span>
       </CardActions>
     </CardFrame>

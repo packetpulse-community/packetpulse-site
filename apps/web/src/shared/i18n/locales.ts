@@ -7,7 +7,13 @@
 //
 // English is imported statically because it is the fallback for every language and is always bundled. The other
 // files are loaded on demand (`load`), so the browser only ever receives the language the server chose.
-import en from "./messages/en.json";
+import enBase from "./messages/en.json";
+// Member-module messages (community, notifications, profile, onboarding, skills, privacy, certificates,
+// resources, recordings, blogs and the shared cards and stepper) live in their own files so that
+// sessions working on other screens do not collide with them. They are merged here into one catalogue.
+import enMembers from "./messages/members.en.json";
+
+const en = { ...enBase, ...enMembers };
 
 export type Messages = Readonly<Record<string, string>>;
 
@@ -30,7 +36,7 @@ export interface LocaleDefinition {
 export const LOCALES = {
   en: { code: "en", nativeName: "English", englishName: "English", dir: "ltr", intl: "en-IN", script: "latin", load: async () => en },
   // Applied best suggestion, awaiting owner review: needs native review.
-  hi: { code: "hi", nativeName: "हिन्दी", englishName: "Hindi", dir: "ltr", intl: "hi-IN", script: "devanagari", load: async () => (await import("./messages/hi.json")).default },
+  hi: { code: "hi", nativeName: "हिन्दी", englishName: "Hindi", dir: "ltr", intl: "hi-IN", script: "devanagari", load: async () => ({ ...(await import("./messages/hi.json")).default, ...(await import("./messages/members.hi.json")).default }) },
 } as const satisfies Record<string, LocaleDefinition>;
 
 export type LocaleCode = keyof typeof LOCALES;

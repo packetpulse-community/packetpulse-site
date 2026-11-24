@@ -1,5 +1,8 @@
+"use client";
+
 import { CardLink, CardMeta, CARD_BASE, CARD_INTERACTIVE } from "./CardFrame";
 import { cn } from "@/shared/utils/cn";
+import { useT } from "@/shared/i18n";
 
 // Notification item (Document 2 section 8): title, message, time, unread marker; action: open the record.
 // No sensitive data in previews: the caller passes already-safe text. The unread marker is a dot plus the
@@ -19,9 +22,10 @@ export interface NotificationItemProps {
 }
 
 export function NotificationItem({ title, message, time, timeIso, unread, href, onOpen, actions, className }: NotificationItemProps) {
+  const t = useT();
   const heading = (
     <p className={cn("text-body text-text", unread ? "font-semibold" : "font-normal text-text-secondary")}>
-      {unread && <span className="sr-only">Unread: </span>}
+      {unread && <span className="sr-only">{t("ui.notification.unreadPrefix")} </span>}
       {href ? (
         <CardLink href={href} onClick={onOpen}>
           {title}

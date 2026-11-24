@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import { FORUM_REASON_MAX, FORUM_REASON_MIN } from "@packetpulse/types";
 import { Button } from "@/shared/ui/primitives/Button";
+import { useT } from "@/shared/i18n";
 import { Dialog } from "@/shared/ui/primitives/Dialog";
 import { forumErrorMessage } from "../api/forums.api";
 
@@ -21,6 +22,7 @@ interface ReasonDialogProps {
 // dialog, tied to the field, so the person never loses what they typed.
 export function ReasonDialog({ open, onClose, title, description, confirmLabel, onConfirm, destructive = false }: ReasonDialogProps) {
   const id = useId();
+  const t = useT();
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -36,7 +38,7 @@ export function ReasonDialog({ open, onClose, title, description, confirmLabel, 
     e.preventDefault();
     const text = reason.trim();
     if (text.length < FORUM_REASON_MIN) {
-      setError(`Give a reason of at least ${FORUM_REASON_MIN} characters.`);
+      setError(t("forums.reason.short", { min: FORUM_REASON_MIN }));
       return;
     }
     setBusy(true);
@@ -45,7 +47,7 @@ export function ReasonDialog({ open, onClose, title, description, confirmLabel, 
       await onConfirm(text);
       onClose();
     } catch (err) {
-      setError(forumErrorMessage(err, "Could not save. Please try again."));
+      setError(forumErrorMessage(err, t("forums.reason.saveFailed")));
     } finally {
       setBusy(false);
     }
@@ -55,7 +57,7 @@ export function ReasonDialog({ open, onClose, title, description, confirmLabel, 
     <Dialog open={open} onClose={onClose} title={title} description={description} destructive={destructive}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-3">
         <label htmlFor={`${id}-reason`} className="text-sm font-medium">
-          Reason (recorded in the audit log)
+          {t("forums.reason.label")}
         </label>
         <textarea
           id={`${id}-reason`}
@@ -74,10 +76,10 @@ export function ReasonDialog({ open, onClose, title, description, confirmLabel, 
         )}
         <div className="flex justify-end gap-2">
           <Button type="button" variant="outline" onClick={onClose}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button type="submit" variant={destructive ? "destructive" : "default"} disabled={busy}>
-            {busy ? "Saving…" : confirmLabel}
+            {busy ? t("common.saving") : confirmLabel}
           </Button>
         </div>
       </form>

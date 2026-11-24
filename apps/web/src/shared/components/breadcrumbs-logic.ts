@@ -22,6 +22,8 @@ export const ROUTE_TITLES: Readonly<Record<string, RouteTitle>> = {
   "/recordings": { label: "Recordings" },
   "/recordings/*": { label: "Recording" },
   "/forums": { label: "Forums" },
+  "/forums/new": { label: "Ask a question" },
+  "/forums/guidelines": { label: "Community guidelines" },
   "/forums/*": { label: "Thread" },
   "/quizzes": { label: "Quizzes" },
   "/quizzes/new": { label: "New quiz" },
