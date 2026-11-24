@@ -12,26 +12,24 @@ import {
 } from "@packetpulse/types";
 import { privacyApi, privacyKeys } from "../api/privacy.api";
 import { ApiError, apiFieldErrors } from "@/shared/api/http-client";
+import { useFormatters, useT } from "@/shared/i18n";
+import { useLeaveGuard } from "@/shared/hooks/useLeaveGuard";
 import { Button } from "@/shared/ui/primitives/Button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/primitives/Card";
+import { FormSection } from "@/shared/ui/cards";
 import { ErrorState } from "@/shared/ui/primitives/ErrorState";
 import { Skeleton, SkeletonScreen } from "@/shared/ui/primitives/Skeleton";
-
-const LEVEL_LABEL: Record<ProfileVisibilityLevel, { title: string; hint: string }> = {
-  private: { title: "Only me and PacketPulse staff", hint: "Other members cannot see it." },
-  members: { title: "Signed-in members", hint: "Any approved member can see it on your profile." },
-};
 
 type Draft = Record<ProfilePrivacyField, ProfileVisibilityLevel>;
 
 // SCR-012 (privacy part): who can see each profile field. Default is private (DEC-015, PRD-052);
 // there is no public option. Enforced by the server: this form only records the choice.
 export function ProfileVisibilityForm() {
+  const t = useT();
   const { data, isPending, isError, refetch } = useQuery({ queryKey: privacyKeys.visibility, queryFn: privacyApi.getVisibility });
 
   if (isPending) {
     return (
-      <SkeletonScreen label="Loading your profile privacy settings" className="flex flex-col gap-4">
+      <SkeletonScreen label={t("privacy.visibility.loading")} className="flex flex-col gap-4">
         <Skeleton className="h-64 w-full" />
       </SkeletonScreen>
     );
@@ -39,9 +37,9 @@ export function ProfileVisibilityForm() {
   if (isError) {
     return (
       <ErrorState
-        title="We could not load your privacy settings."
-        description="Check your connection and try again. Nothing was changed."
-        retry={{ label: "Try again", onClick: () => void refetch() }}
+        title={t("privacy.visibility.error.title")}
+        description={t("privacy.visibility.error.body")}
+        retry={{ label: t("common.tryAgain"), onClick: () => void refetch() }}
       />
     );
   }
@@ -49,6 +47,8 @@ export function ProfileVisibilityForm() {
 }
 
 function VisibilityBody({ view }: { view: ProfilePrivacyView }) {
+  const t = useT();
+  const f = useFormatters();
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState<Draft>(view.settings);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -57,6 +57,7 @@ function VisibilityBody({ view }: { view: ProfilePrivacyView }) {
   // A refetch (or a save elsewhere) replaces the baseline.
   useEffect(() => setDraft(view.settings), [view]);
   const dirty = PROFILE_PRIVACY_FIELDS.some((f) => draft[f] !== view.settings[f]);
+  useLeaveGuard(dirty, t("privacy.visibility.leaveWarning"));
 
   const save = useMutation({
     mutationFn: () => {
@@ -69,27 +70,21 @@ function VisibilityBody({ view }: { view: ProfilePrivacyView }) {
     },
     onSuccess: (updated) => {
       queryClient.setQueryData(privacyKeys.visibility, updated);
-      toast.success("Privacy settings saved.");
+      toast.success(t("privacy.visibility.saved"));
     },
     // Entered choices stay on screen when the save fails.
     onError: (err) => {
       const fields = apiFieldErrors(err);
       setFieldErrors(fields);
       if (Object.keys(fields).length === 0) {
-        setRootError(err instanceof ApiError ? ((err.body as { message?: string } | null)?.message ?? "") || "Could not save your settings. Try again." : "Could not save your settings. Try again.");
+        setRootError(err instanceof ApiError ? ((err.body as { message?: string } | null)?.message ?? "") || t("privacy.visibility.saveFailed") : t("privacy.visibility.saveFailed"));
       }
     },
   });
 
   return (
-    <Card id="visibility">
-      <CardHeader>
-        <CardTitle>Who can see your profile</CardTitle>
-        <CardDescription>
-          Everything starts private. PacketPulse staff can always see your profile to run the community. Your name and photo are shown next to your posts.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+    <div id="visibility">
+      <FormSection title={t("privacy.visibility.title")} why={t("privacy.visibility.why")} visibility={t("privacy.visibility.visibility")}>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -103,8 +98,8 @@ function VisibilityBody({ view }: { view: ProfilePrivacyView }) {
             const errId = `visibility-err-${field}`;
             return (
               <fieldset key={field} className="flex flex-col gap-2" aria-describedby={fieldErrors[field] ? errId : undefined}>
-                <legend className="font-medium">{meta.label}</legend>
-                <p className="text-sm text-text-secondary">{meta.description}</p>
+                <legend className="font-medium">{t.dynamic(`privacy.field.${field}.label`, meta.label)}</legend>
+                <p className="text-sm text-text-secondary">{t.dynamic(`privacy.field.${field}.description`, meta.description)}</p>
                 <div className="flex flex-col gap-2 sm:flex-row sm:gap-6">
                   {(["private", "members"] as const).map((level) => {
                     const id = `visibility-${field}-${level}`;
@@ -120,8 +115,8 @@ function VisibilityBody({ view }: { view: ProfilePrivacyView }) {
                           className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
                         />
                         <label htmlFor={id} className="flex flex-col">
-                          <span className="font-medium">{LEVEL_LABEL[level].title}</span>
-                          <span className="text-xs text-text-secondary">{LEVEL_LABEL[level].hint}</span>
+                          <span className="font-medium">{t(`privacy.level.${level}.title`)}</span>
+                          <span className="text-xs text-text-secondary">{t(`privacy.level.${level}.hint`)}</span>
                         </label>
                       </div>
                     );
@@ -137,9 +132,9 @@ function VisibilityBody({ view }: { view: ProfilePrivacyView }) {
           })}
 
           <div className="rounded-grove-control border border-border bg-surface-subtle p-3 text-sm">
-            <p className="font-medium">Always private</p>
+            <p className="font-medium">{t("privacy.visibility.always")}</p>
             <p className="text-text-secondary">
-              {view.alwaysPrivate.map((f) => f.label).join(" and ")} are never shown to other members, whatever you choose above.
+              {t("privacy.visibility.alwaysBody", { fields: view.alwaysPrivate.map((f) => f.label).join(t("privacy.banner.and")) })}
             </p>
           </div>
 
@@ -151,16 +146,16 @@ function VisibilityBody({ view }: { view: ProfilePrivacyView }) {
 
           <div className="flex items-center gap-3">
             <Button type="submit" loading={save.isPending} disabled={!dirty && !save.isPending}>
-              Save privacy settings
+              {t("privacy.visibility.save")}
             </Button>
             {!dirty && view.updatedAt && (
               <span className="text-xs text-text-secondary">
-                Last saved <time dateTime={view.updatedAt}>{new Date(view.updatedAt).toLocaleString("en-IN")}</time>
+                {t("privacy.visibility.lastSaved", { when: f.dateTime(view.updatedAt) })}
               </span>
             )}
           </div>
         </form>
-      </CardContent>
-    </Card>
+      </FormSection>
+    </div>
   );
 }

@@ -7,6 +7,9 @@ import {
   type ConsentPurpose,
   type MyConsentItem,
 } from "@packetpulse/types";
+import { createTranslator, type Translator } from "@/shared/i18n/translate";
+import { formatDateTime } from "@/shared/i18n/format";
+import type { LocaleCode } from "@/shared/i18n/locales";
 
 // Pure helpers for the consent step and the consent centre (TASK-025), kept out of the components
 // so they can be unit tested.
@@ -29,23 +32,22 @@ export function missingRequiredMessage(missing: readonly ConsentPurpose[]): stri
   return `Accept the ${names.join(" and the ")} to create an account`;
 }
 
-const dateFormat = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
-export function formatConsentTime(iso: string | null): string {
+const english = createTranslator("en");
+
+/** "17 Oct 2026, 3:30 pm IST" through the shared formatter (Document 2 section 11.3). */
+export function formatConsentTime(iso: string | null, locale: LocaleCode = "en"): string {
   if (!iso) return "";
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? "" : dateFormat.format(d);
+  return Number.isNaN(new Date(iso).getTime()) ? "" : formatDateTime(iso, locale);
 }
 
-export function statusText(item: Pick<MyConsentItem, "status" | "outdated" | "acceptedVersion" | "changedAt">): string {
-  const when = formatConsentTime(item.changedAt);
-  if (item.status === "not_given") return "Not given yet";
-  if (item.status === "withdrawn") return when ? `Withdrawn on ${when}` : "Withdrawn";
-  const base = when ? `Accepted on ${when}` : "Accepted";
-  return item.outdated ? `${base} (version ${item.acceptedVersion}). A newer version needs your review.` : `${base} (version ${item.acceptedVersion})`;
+export function statusText(item: Pick<MyConsentItem, "status" | "outdated" | "acceptedVersion" | "changedAt">, t: Translator = english): string {
+  const when = formatConsentTime(item.changedAt, t.locale);
+  if (item.status === "not_given") return t("privacy.status.notGiven");
+  if (item.status === "withdrawn") return when ? t("privacy.status.withdrawnOn", { when }) : t("privacy.status.withdrawn");
+  const base = when ? t("privacy.status.acceptedOn", { when }) : t("privacy.status.accepted");
+  return item.outdated ? t("privacy.status.acceptedOutdated", { base, version: String(item.acceptedVersion) }) : t("privacy.status.acceptedVersion", { base, version: String(item.acceptedVersion) });
 }
 
-export function historyText(entry: Pick<ConsentHistoryEntry, "action" | "policyVersion" | "source">): string {
-  const verb = entry.action === "granted" ? "Accepted" : "Withdrawn";
-  const where = { registration: "at sign-up", consent_centre: "in the consent centre", recapture: "when the policy changed" }[entry.source];
-  return `${verb} version ${entry.policyVersion} ${where}`;
+export function historyText(entry: Pick<ConsentHistoryEntry, "action" | "policyVersion" | "source">, t: Translator = english): string {
+  return t(`privacy.history.${entry.action}.${entry.source}`, { version: String(entry.policyVersion) });
 }

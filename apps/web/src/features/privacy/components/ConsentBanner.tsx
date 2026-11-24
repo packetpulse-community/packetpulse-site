@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
+import { useT } from "@/shared/i18n";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/primitives/Alert";
 import { buttonVariants } from "@/shared/ui/primitives/Button";
 import { cn } from "@/shared/utils/cn";
@@ -14,6 +15,7 @@ import { useAuth } from "@/shared/auth/AuthProvider";
 // when the request fails (the consent centre shows its own error).
 export function ConsentBanner() {
   const user = useAuth();
+  const t = useT();
   const pathname = usePathname();
   const { data } = useQuery({
     queryKey: privacyKeys.consents,
@@ -28,12 +30,12 @@ export function ConsentBanner() {
 
   return (
     <Alert variant="grove-warning">
-      <AlertTitle>Please review our updated policies</AlertTitle>
+      <AlertTitle>{t("privacy.banner.title")}</AlertTitle>
       <AlertDescription>
-        The {names.join(" and the ")} {names.length > 1 ? "have" : "has"} changed. Read {names.length > 1 ? "them" : "it"} and accept to keep your consent record up to date.
+        {t(names.length > 1 ? "privacy.banner.many" : "privacy.banner.one", { names: names.join(t("privacy.banner.and")) })}
       </AlertDescription>
       <Link href="/settings/privacy#consent" className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "mt-3")}>
-        Review and accept
+        {t("privacy.banner.action")}
       </Link>
     </Alert>
   );
