@@ -90,7 +90,7 @@ export function LoginForm({
       {justRegistered && <Alert variant="grove-success">{t("auth.login.registered")}</Alert>}
       {passwordReset && <Alert variant="grove-success">{t("auth.login.passwordReset")}</Alert>}
 
-      <form onSubmit={handleSubmit((dto) => mutation.mutate({ ...dto, captchaToken: captcha.token }))} noValidate>
+      <form method="post" onSubmit={handleSubmit((dto) => mutation.mutate({ ...dto, captchaToken: captcha.token }))} noValidate>
         <FormSection
           title={t("auth.login.section")}
           why={t("auth.login.why")}

@@ -1,9 +1,9 @@
 import Link from "next/link";
-import Image from "next/image";
+import { BrandLogo } from "@/shared/components/BrandLogo";
 import { SessionAwareBanner } from "@/shared/auth/SessionAwareBanner";
 import { getT } from "@/shared/i18n/server";
 
-// The frame of every auth screen (Document 2 section 7): a centred column on the page background, the logo,
+// The frame of every auth screen (Document 2 section 7): a centred column on the page background, the wordmark (OPEN-02),
 // the signed-in banner when the browser looks signed in, then the screen itself (page header and form sections,
 // which are the cards). Wide enough for the Join form, one column on phones.
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -15,8 +15,8 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
       </Link>
 
       <div className="w-full max-w-xl">
-        <Link href="/" className="mx-auto mb-8 flex w-fit items-center justify-center">
-          <Image src="/logo.png" alt={t("brand.name")} width={140} height={54} className="h-14 w-auto" priority />
+        <Link href="/" className="mx-auto mb-8 flex w-fit items-center justify-center rounded-grove-control">
+          <BrandLogo priority />
         </Link>
 
         <SessionAwareBanner />

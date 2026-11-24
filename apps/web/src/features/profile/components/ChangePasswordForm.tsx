@@ -58,7 +58,7 @@ export function ChangePasswordForm() {
   });
 
   return (
-    <form onSubmit={handleSubmit((dto) => mutation.mutate({ currentPassword: dto.currentPassword, newPassword: dto.newPassword }))} noValidate className="flex max-w-xl flex-col gap-4">
+    <form method="post" onSubmit={handleSubmit((dto) => mutation.mutate({ currentPassword: dto.currentPassword, newPassword: dto.newPassword }))} noValidate className="flex max-w-xl flex-col gap-4">
       <PasswordField id="currentPassword" autoComplete="current-password" label={t("auth.field.currentPassword")} error={errors.currentPassword?.message} {...register("currentPassword")} />
       <PasswordField
         id="newPassword"

@@ -172,6 +172,7 @@ export function RegisterForm() {
       />
 
       <form
+        method="post"
         onSubmit={handleSubmit(onSubmit, () => {
           setAttempt((n) => n + 1);
           void consentsComplete(false);

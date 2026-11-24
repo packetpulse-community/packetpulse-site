@@ -50,7 +50,7 @@ function RequestOtpStep({ onRequested }: { onRequested: (email: string) => void 
   });
 
   return (
-    <form onSubmit={handleSubmit((dto) => mutation.mutate({ ...dto, captchaToken: captcha.token }))} noValidate>
+    <form method="post" onSubmit={handleSubmit((dto) => mutation.mutate({ ...dto, captchaToken: captcha.token }))} noValidate>
       <FormSection
         title={t("auth.forgot.email.section")}
         why={t("auth.forgot.email.why")}
@@ -89,7 +89,7 @@ function VerifyOtpStep({ email, onVerified, onBack }: { email: string; onVerifie
   });
 
   return (
-    <form onSubmit={handleSubmit((dto) => mutation.mutate({ ...dto, captchaToken: captcha.token }))} noValidate>
+    <form method="post" onSubmit={handleSubmit((dto) => mutation.mutate({ ...dto, captchaToken: captcha.token }))} noValidate>
       <FormSection
         title={t("auth.forgot.code.section")}
         why={t("auth.forgot.code.why", { email })}
@@ -149,7 +149,7 @@ function ResetPasswordStep({ tempToken }: { tempToken: string }) {
 
   const passwordRegistration = useNewPasswordRegistration(register("password"), { setError: setError as never, clearErrors: clearErrors as never, errorType: () => errors.password?.type });
   return (
-    <form onSubmit={handleSubmit((dto) => mutation.mutate({ tempToken: dto.tempToken, password: dto.password }))} noValidate>
+    <form method="post" onSubmit={handleSubmit((dto) => mutation.mutate({ tempToken: dto.tempToken, password: dto.password }))} noValidate>
       <FormSection
         title={t("auth.forgot.reset.section")}
         why={t("auth.forgot.reset.why")}
