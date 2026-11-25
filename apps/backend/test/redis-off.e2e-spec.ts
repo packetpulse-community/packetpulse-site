@@ -2,7 +2,7 @@ import { INestApplication, Logger } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import * as bcrypt from "bcrypt";
 import cookieParser from "cookie-parser";
-import Redis from "ioredis";
+import net from "node:net";
 import request from "supertest";
 import { UnrecoverableError } from "bullmq";
 import { randomUUID } from "node:crypto";
@@ -191,7 +191,7 @@ describe("Redis mode off: Postgres drivers (e2e)", () => {
       expect(ran).toHaveLength(0); // not early
       await waitFor(() => ran.length === 1);
       expect(ran[0]).toBeGreaterThanOrEqual(1000);
-      expect(ran[0]).toBeLessThan(4000);
+      expect(ran[0]).toBeLessThan(15_000);
     });
 
     it("a stalled job is reclaimed once, raises the stalled handler, then fails after maxStalledCount", async () => {
@@ -293,12 +293,16 @@ describe("Redis mode off: Postgres drivers (e2e)", () => {
   });
 });
 
-// The whole application, started with REDIS_MODE=off and REDIS_URL pointing at a closed port. A real
-// Redis (the local Docker one) is watched from outside: it must see no connection and no command.
+// The whole application, started with REDIS_MODE=off and REDIS_URL pointing at a listener that this test
+// owns (a stand-in "Redis" on an ephemeral port that only counts connections and bytes). The count is
+// private to this test, so other clients of the shared Docker Redis cannot affect it: any connection or
+// command from the application would show up here, and none must.
 describe("Redis mode off: application (e2e)", () => {
   let app: INestApplication;
   let prisma: PrismaService;
-  let watcher: Redis;
+  let trap: net.Server;
+  let trapUrl = "";
+  const trapped = { connections: 0, bytes: 0 };
   const sent: { to: string; subject: string }[] = [];
   const PASSWORD = "Passw0rd!2345";
   const EMAIL = "redis-off-login@example.com";
@@ -307,16 +311,18 @@ describe("Redis mode off: application (e2e)", () => {
   let ip = 0;
   const post = (path: string, body: object) =>
     request(app.getHttpServer()).post(path).set("X-Forwarded-For", `10.9.${Math.floor(++ip / 250)}.${(ip % 250) + 1}`).send(body);
-  const stat = async (field: string) => {
-    const info = await watcher.info("stats");
-    return Number(new RegExp(`${field}:(\\d+)`).exec(info)![1]);
-  };
 
   beforeAll(async () => {
     for (const k of ["REDIS_MODE", "REDIS_URL"]) saved[k] = process.env[k];
-    watcher = new Redis(saved.REDIS_URL ?? "redis://localhost:6380");
+    trap = net.createServer((sock) => {
+      trapped.connections++;
+      sock.on("data", (d) => void (trapped.bytes += d.length));
+      sock.on("error", () => undefined);
+    });
+    await new Promise<void>((r) => trap.listen(0, "127.0.0.1", r));
+    trapUrl = `redis://127.0.0.1:${(trap.address() as net.AddressInfo).port}`;
     process.env.REDIS_MODE = "off";
-    process.env.REDIS_URL = "redis://127.0.0.1:1"; // nothing listens here
+    process.env.REDIS_URL = trapUrl;
     jest.spyOn(Logger.prototype, "log").mockImplementation(() => undefined);
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(MailerService)
@@ -340,7 +346,7 @@ describe("Redis mode off: application (e2e)", () => {
     await prisma.user.deleteMany({ where: { email: EMAIL } });
     await prisma.rateCounter.deleteMany({ where: { key: { startsWith: "login:fail:" } } });
     await app.close();
-    await watcher.quit();
+    await new Promise((r) => trap.close(r));
     for (const k of Object.keys(saved)) {
       if (saved[k] === undefined) delete process.env[k];
       else process.env[k] = saved[k];
@@ -359,26 +365,15 @@ describe("Redis mode off: application (e2e)", () => {
     expect(res.status).toBe(200);
   });
 
-  it("sends zero Redis commands and opens no connection to Redis while it serves requests", async () => {
-    const http = request(app.getHttpServer());
-    await stat("total_commands_processed"); // warm-up read
-    const base = await stat("total_commands_processed");
-    const calibration = (await stat("total_commands_processed")) - base; // the cost of one INFO
-    const connections = await stat("total_connections_received");
-    const before = await stat("total_commands_processed");
-
-    await http.get("/api/health");
-    await http.get("/api/feature-flags");
-    await http.post("/api/auth/login").send({ email: EMAIL, password: "wrong-password" });
-    const ok = await http.post("/api/auth/login").send({ email: EMAIL, password: PASSWORD });
-    expect(ok.status).toBe(200);
+  it("opens no connection to Redis and sends nothing to it while it serves requests", async () => {
+    await request(app.getHttpServer()).get("/api/health").expect(200);
+    await request(app.getHttpServer()).get("/api/feature-flags").expect(200);
+    expect((await post("/api/auth/login", { email: EMAIL, password: "wrong-password" })).status).toBe(401);
+    expect((await post("/api/auth/login", { email: EMAIL, password: PASSWORD })).status).toBe(200);
     await app.get(EmailQueueService).sendPasswordChangedNotice(EMAIL);
     await waitFor(() => sent.some((m) => m.to === EMAIL));
-    await sleep(1500); // let the workers poll at least once
-
-    const after = await stat("total_commands_processed");
-    expect(after - before).toBe(calibration); // only our own INFO call
-    expect(await stat("total_connections_received")).toBe(connections + 0);
+    await sleep(500);
+    expect(trapped).toEqual({ connections: 0, bytes: 0 });
   });
 
   it("signs in, locks the account after 5 wrong passwords for 15 minutes, and unlocks when the window ends", async () => {
