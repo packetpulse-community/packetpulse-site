@@ -135,6 +135,7 @@ describe("Redis mode off: Postgres drivers (e2e)", () => {
       await d.queue(q).add("x", {}, { attempts: 3, backoff: { type: "fixed", delay: 30 }, jobId: "always" });
       await waitFor(async () => (await d.queue(q).getState("always")) === "failed");
       expect((await d.queue(q).getJob("always"))!.attemptsMade).toBe(3);
+      expect(calls).toBe(3);
     });
 
     it("concurrency limit: never more than N jobs at once", async () => {
