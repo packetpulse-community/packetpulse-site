@@ -77,6 +77,18 @@ a new `ScrollRegion` primitive makes sideways-scrolling content keyboard reachab
 Already fine and verified: toasts use sonner's polite live region, reduced motion is honoured, the shared
 `Dialog` traps focus and returns it, 375 px never scrolls the page sideways (the scan reports it).
 
+### Run of 25 Nov 2026: Home, Fees, Join form, Dashboard and Your data (F15)
+
+Against a **production build** (`next build --webpack` of the committed tree in a scratch copy, then `next start`), a local backend on its own port and local test members (a new member and one with a forum question and answer, deleted afterwards). `pages.fees` was switched on in the local database. Light and Dark, 1280 px and 375 px.
+
+| Pages | Runs | Before | After | Findings and fixes |
+| --- | --- | --- | --- | --- |
+| Home `/`, Fees `/fees` (flag on), Join form `/register`, `/contact`, `/privacy` | 20 | 0 | **0** | The new footer links (Fees, Privacy, Terms) pass |
+| Dashboard `/dashboard` (new member with missing details; member with forum activity) | 16 | 8 | **0** | The account menu button's name ("Account menu") did not contain its visible text, on every signed-in page (WCAG 2.5.3). Fixed in `AppTopbar` and `AdminTopbar`: the name now comes from the button's content and the decorative initials are hidden from it |
+| Your data `/settings/data-rights` (same two members) and Privacy `/settings/privacy` | 24 | 22 | **0** | Same button; consent list headings jumped from h2 to h4 (fixed to h3 by the privacy work); the retention table scrolled sideways at 375 px without keyboard access (now `ScrollRegion`) |
+
+Not covered: the dashboard error state and the loading skeletons (they are covered by the component scan in `dashboard.a11y.test.tsx` and `data-rights.a11y.test.tsx`), and 320 px / 200 % zoom.
+
 **Not scanned (gaps to know about):**
 
 - Pages that need data the local database does not have: `/blogs/[slug]`, `/forums/[id]`,
