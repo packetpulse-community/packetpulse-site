@@ -76,6 +76,7 @@ const PUBLIC_ROUTES = new Set([
   "POST /api/auth/login",
   "POST /api/auth/refresh",
   "POST /api/auth/forgotpassword",
+  "POST /api/auth/password-check", // OPEN-13: asks only whether a password is in a known breach; no account, nothing stored
   "POST /api/auth/verifyotp",
   "POST /api/auth/resetpassword",
   "POST /api/auth/verify-email",
