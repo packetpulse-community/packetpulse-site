@@ -64,7 +64,7 @@ export function AdminTopbar({ user, onMenuClick }: AdminTopbarProps) {
             aria-label={user.firstName ? `${user.firstName}, ${t("header.account")}` : t("header.account")}
             className="flex min-h-11 items-center gap-2 text-sm text-foreground hover:text-primary-text"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+            <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
               {initials || "A"}
             </span>
             <span className="hidden md:block">{user.firstName}</span>
