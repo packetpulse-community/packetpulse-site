@@ -47,9 +47,9 @@ async function show(code: "en" | "hi", ui: React.ReactElement) {
 }
 
 const pages = [
-  { name: "resources", href: "/resources", api: h.res, row: resource, call: (sp: object) => ResourcesPage({ searchParams: Promise.resolve(sp) }) },
-  { name: "recordings", href: "/recordings", api: h.rec, row: recording, call: (sp: object) => RecordingsPage({ searchParams: Promise.resolve(sp) }) },
-  { name: "articles", href: "/blogs", api: h.blog, row: post, call: (sp: object) => BlogsPage({ searchParams: Promise.resolve(sp) }) },
+  { name: "resources", href: "/resources", api: h.res, row: resource, call: (sp: Record<string, string | undefined>) => ResourcesPage({ searchParams: Promise.resolve(sp) }) },
+  { name: "recordings", href: "/recordings", api: h.rec, row: recording, call: (sp: Record<string, string | undefined>) => RecordingsPage({ searchParams: Promise.resolve(sp) }) },
+  { name: "articles", href: "/blogs", api: h.blog, row: post, call: (sp: Record<string, string | undefined>) => BlogsPage({ searchParams: Promise.resolve(sp) }) },
 ] as const;
 
 describe.each(["en", "hi"] as const)("catalogue lists (%s)", (code) => {

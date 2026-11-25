@@ -30,7 +30,14 @@ export function BreadcrumbTitle({ title }: { title: string }) {
   const { set } = useContext(TitleContext);
   useEffect(() => {
     set({ path: pathname, title });
-    return () => set(null);
+    // The browser tab title follows the page's H1 (Document 3 section 3). Done here, not with generateMetadata, so
+    // opening a page does not fetch it twice (views and downloads are counted when the item is read).
+    const previous = document.title;
+    document.title = title;
+    return () => {
+      set(null);
+      document.title = previous;
+    };
   }, [pathname, title, set]);
   return null;
 }

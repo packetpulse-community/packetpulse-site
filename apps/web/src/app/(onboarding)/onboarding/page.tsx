@@ -6,7 +6,12 @@ import { safeNext } from "@/shared/auth/safe-next";
 import { AuthProvider } from "@/shared/auth/AuthProvider";
 import { onboardingServerApi } from "@/features/onboarding/api/onboarding.api";
 import { OnboardingFlow } from "@/features/onboarding/components/OnboardingFlow";
+import { getT } from "@/shared/i18n/server";
 import { skillsServerApi } from "@/features/skills/api/skills.api";
+
+export async function generateMetadata() {
+  return { title: (await getT())("onboarding.title") };
+}
 
 interface OnboardingPageProps {
   searchParams: Promise<{ next?: string }>;

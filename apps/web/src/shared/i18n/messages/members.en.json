@@ -426,6 +426,7 @@
   "onboarding.step.work": "Your work and goals",
   "onboarding.step.work.description": "Your role and goals help us show you the right jobs and learning.",
   "onboarding.stillNeeded": "Still needed before you can apply for jobs",
+  "onboarding.title": "Set up your profile",
   "onboarding.underAge.back": "Back to enter the date again",
   "onboarding.underAge.body": "The date you entered shows you are under {age}, so we cannot create a profile for you. We have not saved the date you typed, and nothing else will be added to your account.",
   "onboarding.underAge.delete": "Delete my account",

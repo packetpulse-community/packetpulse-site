@@ -16,6 +16,10 @@ import { FilterChipLinks } from "@/shared/ui/lists/FilterChipLinks";
 import { PageLinks } from "@/shared/ui/lists/PageLinks";
 import { cn } from "@/shared/utils/cn";
 
+export async function generateMetadata() {
+  return { title: (await getT())("forums.title") };
+}
+
 // SCR-010 Community (Document 3): "Search, filter by mode, ask, request a mentor". Mentor requests are M4
 // and are not built here. States (DES-001): loading is the shell's skeleton, empty (first use, and zero
 // results after a search), error with a retry link that keeps the filters, and the list itself.

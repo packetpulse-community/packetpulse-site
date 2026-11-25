@@ -7,6 +7,10 @@ import { formatDate } from "@/shared/i18n/format";
 import { PageHeader } from "@/shared/components/PageHeader";
 import { ErrorState } from "@/shared/ui/primitives/ErrorState";
 
+export async function generateMetadata() {
+  return { title: (await getT())("forums.guidelines.title") };
+}
+
 // SCR-046 (PRD-054): the rules, the steps a moderator takes and the appeals route. Linked from every post form.
 // The guideline text itself is the published legal-style policy, so it stays in the language it was written
 // in (English) until counsel approves a translation; the page around it is translated.

@@ -6,6 +6,10 @@ import { getT } from "@/shared/i18n/server";
 import { PageHeader } from "@/shared/components/PageHeader";
 import { ErrorState } from "@/shared/ui/primitives/ErrorState";
 
+export async function generateMetadata() {
+  return { title: (await getT())("forums.new.title") };
+}
+
 // The ask-a-question form on its own page (a long task; Document 3 section 3: "dialogs become full screens for
 // long tasks"). Keeping it off the list leaves the list with one primary action (DES-008).
 export default async function NewThreadPage() {

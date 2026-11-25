@@ -410,7 +410,7 @@ function ReviewStep({ data, busy, onBack, onChange, onFinish }: { data: Onboardi
   const f = useFormatters();
   const v = data.values;
   const experienced = data.candidateType === "experienced";
-  const domain = v.domain === "other" ? v.domainOther : v.domain ? t(`details.domain.${v.domain}`) : null;
+  const domain = v.domain === "other" ? v.domainOther : v.domain ? t.dynamic(`details.domain.${v.domain}`, v.domain) : null;
   const sections: ReviewSection[] = [
     { stepId: "choice", title: t("onboarding.step.choice"), items: [{ label: t("details.type.legend"), value: data.candidateType ? t(`details.type.${data.candidateType}`) : null }] },
     {
