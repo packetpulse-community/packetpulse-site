@@ -67,7 +67,7 @@
   "nav.item.network-tools": "Network Tools",
   "nav.item.quizzes": "Quizzes",
   "nav.item.certificates": "My certificates",
-  "nav.item.forums": "Forums",
+  "nav.item.forums": "Community",
   "nav.item.blogs": "Blogs",
   "nav.item.profile": "Profile",
   "nav.item.notification-settings": "Notification settings",
@@ -92,7 +92,6 @@
   "nav.item.reviews": "Reviews",
 
   "nav.mobileLabel.resources": "Learn",
-  "nav.mobileLabel.forums": "Community",
   "nav.mobileLabel.tools": "Practice",
 
   "palette.title": "Command palette",
@@ -111,6 +110,7 @@
   "crumb.resource": "Resource",
   "crumb.recordings": "Recordings",
   "crumb.recording": "Recording",
+  "crumb.community": "Community",
   "crumb.forums": "Forums",
   "crumb.thread": "Thread",
   "crumb.quizzes": "Quizzes",

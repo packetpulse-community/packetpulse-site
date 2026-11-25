@@ -67,7 +67,7 @@
   "nav.item.network-tools": "नेटवर्क टूल्स",
   "nav.item.quizzes": "क्विज़",
   "nav.item.certificates": "मेरे प्रमाणपत्र",
-  "nav.item.forums": "फ़ोरम",
+  "nav.item.forums": "समुदाय",
   "nav.item.blogs": "ब्लॉग",
   "nav.item.profile": "प्रोफ़ाइल",
   "nav.item.notification-settings": "सूचना सेटिंग",
@@ -92,7 +92,6 @@
   "nav.item.reviews": "समीक्षाएँ",
 
   "nav.mobileLabel.resources": "सीखें",
-  "nav.mobileLabel.forums": "समुदाय",
   "nav.mobileLabel.tools": "अभ्यास",
 
   "palette.title": "कमांड पैलेट",
@@ -111,6 +110,7 @@
   "crumb.resource": "संसाधन",
   "crumb.recordings": "रिकॉर्डिंग",
   "crumb.recording": "रिकॉर्डिंग",
+  "crumb.community": "समुदाय",
   "crumb.forums": "फ़ोरम",
   "crumb.thread": "थ्रेड",
   "crumb.quizzes": "क्विज़",

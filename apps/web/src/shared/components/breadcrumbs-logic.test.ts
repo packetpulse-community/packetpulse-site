@@ -13,7 +13,7 @@ describe("buildCrumbs", () => {
   it("names a thread, never its id", () => {
     expect(buildCrumbs(`/forums/${UUID}`)).toEqual([
       { label: "Home", labelKey: "crumb.home", href: "/dashboard" },
-      { label: "Forums", labelKey: "crumb.forums", href: "/forums" },
+      { label: "Community", labelKey: "crumb.community", href: "/forums" },
       { label: "Thread", labelKey: "crumb.thread", href: null },
     ]);
   });

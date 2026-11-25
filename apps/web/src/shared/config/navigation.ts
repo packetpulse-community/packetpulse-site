@@ -107,7 +107,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: "certificates", label: "My certificates", href: "/certificates", icon: Award, group: "assessments", access: "signed-in", area: "app", keywords: ["assessments", "certificate", "badge"] },
 
   // Community = Forums and Blogs
-  { id: "forums", label: "Forums", href: "/forums", icon: Users, group: "community", access: "signed-in", primary: true, mobileLabel: "Community", area: "app", keywords: ["community", "discuss", "ask", "threads"] },
+  { id: "forums", label: "Community", href: "/forums", icon: Users, group: "community", access: "signed-in", primary: true, area: "app", keywords: ["community", "discuss", "ask", "threads"] },
   { id: "blogs", label: "Blogs", href: "/blogs", icon: BookOpen, group: "community", access: "signed-in", area: "app", openToUnapproved: true, keywords: ["community", "articles", "posts"] },
 
   // Profile
