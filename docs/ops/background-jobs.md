@@ -1,10 +1,70 @@
-# Background jobs (BullMQ)
+# Background jobs (BullMQ, or Postgres when Redis is off)
 
-Slow or fallible work runs off the request thread on Redis-backed BullMQ queues, owned by
-`apps/backend/src/modules/notifications`. Settings live in
-`infrastructure/queue/queue-config.ts`.
+Slow or fallible work runs off the request thread on queues. Code talks to a `JobQueue`
+(`apps/backend/src/common/jobs`), never to BullMQ directly, and one of two drivers is active for the whole
+process, chosen when the backend starts (see "Redis mode" below):
 
-## Queues and options
+- **Redis mode on (default):** BullMQ on Redis, exactly as before.
+- **Redis mode off:** the `background_jobs` table in Postgres. No connection to Redis is made.
+
+Email and fan-out settings live in `apps/backend/src/modules/notifications/infrastructure/queue/queue-config.ts`.
+A processor is a class marked `@JobProcessor(queue, settings)` with a `process(job)` method and optional
+`onCompleted`, `onFailed`, `onStalled`, `onError`; a registry starts one worker per processor with the active driver.
+
+## Queues
+
+| Queue | Processor | Owner | Attempts | Backoff | Concurrency | What it does |
+|---|---|---|---|---|---|---|
+| `email` | `EmailProcessor` | notifications | 5 | exponential from 10 s | 1, limiter 2 jobs/s | sends one email |
+| `fanout` | `FanoutProcessor` | notifications | 3 | exponential from 2 s | 5 | writes the `notifications` row, pushes over the socket, asks the dispatcher |
+| `data-rights` | `DataRightsProcessor` | data-rights | export `EXPORT_MAX_ATTEMPTS`, erase 5 | exponential from 30 s / 60 s | 2 | member export, account erasure, hourly sweep (due erasures, expired exports, retention) |
+| `resume-parse` | `ResumeProcessor` | resumes | 3 | exponential from 30 s | 1 | reads an uploaded resume; sweep every 10 minutes (re-queue lost parses, drop abandoned uploads) |
+| `assessments` | `AssessmentProcessor` | quizzes | 1 | n/a | 1 | daily certificate-expiry reminders (follow-up F13) |
+
+The schedulers (data-rights hourly, resume-parse every 10 minutes, assessments daily) are off under `NODE_ENV=test`
+unless `DATA_RIGHTS_SCHEDULER`, `RESUMES_SCHEDULER` or `ASSESSMENT_SCHEDULER` is `on`.
+
+## Redis mode (owner request 24 Nov 2026)
+
+Production uses a hosted Redis billed per command, so the owner can run production with Redis off and switch it on
+when the milestones are final. The mode is decided **once, when the backend starts**; it is never hot-switched.
+
+Precedence: environment variable `REDIS_MODE=on|off` wins; otherwise the database switch `infrastructure.redis`
+(Admin, Feature switches; super admin only, a reason is required, the change is audited; default on); otherwise on.
+The page shows the **current** mode (what this process booted with), the **pending** mode (what the switch says now),
+and waiting, delayed, active and failed jobs per queue, and says that a change applies after the next restart.
+`GET /api/admin/infrastructure/redis` returns the same.
+
+| Concern | Redis on | Redis off |
+|---|---|---|
+| Jobs | BullMQ | `background_jobs` table, `FOR UPDATE SKIP LOCKED` |
+| Schedulers | BullMQ job schedulers | in-process timer; a Postgres advisory lock and a key per period insert one job per period, so with several instances it still runs once |
+| Sign-in, reset-code and email-code counters, resend cap, cooldown | Redis `INCR`/`EXPIRE`/`SET NX` | `rate_counters` table, one atomic upsert per increment, same limits |
+| Realtime push and presence | Redis pub/sub and a Redis set | in-process (one backend instance) |
+| Feature switches | database, 5 s in-process cache, shared Redis cache | database and the same 5 s cache |
+| Admin system status | pings Redis | reports Redis as off, no ping |
+
+**What stays identical in both modes (TASK-016, TEST-009):** a failed job retries with backoff and a job is not run
+twice for the same idempotency key; a permanent failure (`UnrecoverableError`) does not retry; a stalled job is put back once
+(`maxStalledCount` 1), then failed, and the stalled handler logs the `"alert":true` line and calls the webhook; concurrency
+and the email limiter apply; delayed jobs (quiet hours) survive a restart.
+
+**Postgres driver details.** Rows are claimed by status `waiting` and `run_at <= now`; delay and retry backoff are `run_at`.
+A worker looks for work every **15 to 30 seconds** (random, so instances do not line up) and at once when a job is added in
+the same process, and sooner when a known job is due earlier. While a job runs its lock is renewed every `lockDuration/2`; a
+check every `stalledInterval` reclaims jobs whose lock is older than `lockDuration`. Finished rows are removed after 24 h
+(completed) or 7 days (failed), the same retention as above, and that is also how long a repeated idempotency key is ignored.
+Idle cost is one cheap indexed query per queue every 15 to 30 s plus one stalled check per queue every 2 minutes.
+
+**What switching does to jobs.** Jobs are not moved between Redis and the table. Jobs still waiting in Redis when the backend
+restarts with Redis off are not run until Redis mode is on again (the page shows these counts before you switch); jobs in the
+table wait the same way when Redis mode comes back. Switch when the queues are empty, or accept that delayed emails wait.
+
+**What Redis off gives up:** realtime events and "online now" work only inside one backend process, so a second backend
+instance would not deliver pushes raised by the first (run one instance, or leave Redis on); job pick-up from another instance
+is up to 30 s later than BullMQ; counters and jobs cost database round trips instead of Redis commands.
+
+## Email and fan-out options
 
 | Queue | Worker | Attempts | Backoff | Concurrency | Notes |
 |---|---|---|---|---|---|
@@ -13,7 +73,8 @@ Slow or fallible work runs off the request thread on Redis-backed BullMQ queues,
 
 Retention: completed jobs 24h (max 10k); failed jobs 7 days (max 5k). Redis cannot grow
 without limit, and failures stay visible for a week.
-Stall settings: `lockDuration` 30s, `stalledInterval` 30s, `maxStalledCount` 1.
+Stall settings: `lockDuration` 30s, `stalledInterval` 120s (was 30s), `maxStalledCount` 1; `drainDelay` 60s (BullMQ default 5s)
+so an idle worker wakes once a minute instead of every five seconds. A new job still wakes a blocked worker at once.
 `QUEUE_BACKOFF_MS` (optional env) overrides the retry base delay; tests only.
 
 ## Idempotency keys

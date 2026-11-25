@@ -33,7 +33,8 @@ Validated at boot by `apps/backend/src/common/config/env.schema.ts`; the process
 | `PORT` | no (default `4000`) | no | HTTP port. Render injects its own. |
 | `PLATFORM_MODE` | no (default `docker`) | no | `docker` = local Postgres/Redis, own JWT auth, Socket.IO. `supabase` = Supabase Postgres/Auth/Realtime/Storage. |
 | `DATABASE_URL` | yes | **yes** (contains password) | Prisma connection string. Local: compose Postgres. Supabase: the Session-mode pooler string (not the IPv6-only direct host), plus `?connect_timeout=20`. |
-| `REDIS_URL` | yes | **yes** if it has a password | Redis for BullMQ jobs and throttling. |
+| `REDIS_URL` | yes when Redis mode is on | **yes** if it has a password | Redis for BullMQ jobs, sign-in counters and realtime. Not needed when `REDIS_MODE=off`. |
+| `REDIS_MODE` | no | no | `on` or `off`, read once at backend start. `off` = no connection to Redis at all (jobs and counters in Postgres, realtime in-process, one backend instance). Wins over the `infrastructure.redis` switch; unset = the switch decides, default on. Local development keeps Docker Redis on. See `docs/ops/background-jobs.md`. |
 | `JWT_ACCESS_SECRET` | yes, min 32 chars | **yes** | Signs access tokens. `openssl rand -base64 48`. |
 | `JWT_REFRESH_SECRET` | yes, min 32 chars | **yes** | Signs refresh tokens. Different from the access secret. |
 | `JWT_ACCESS_EXPIRES_IN` | no (default `15m`) | no | Access token lifetime. |

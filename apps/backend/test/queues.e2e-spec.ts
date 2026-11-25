@@ -114,6 +114,18 @@ describe.each(REDIS_MODES)("Background jobs (e2e), Redis mode %s", (mode) => {
     await realDbRef?.$disconnect();
   });
 
+  // ON-mode polling fix (docs/ops/redis-usage.md): drainDelay 60 s instead of 5 s must not slow delivery.
+  it("workers idle with a long drainDelay still pick up a new job at once", async () => {
+    const { STALL_SETTINGS } = jest.requireActual("../src/modules/notifications/infrastructure/queue/queue-config") as typeof import("../src/modules/notifications/infrastructure/queue/queue-config");
+    expect(STALL_SETTINGS).toMatchObject({ drainDelay: 60, stalledInterval: 120_000, lockDuration: 30_000, maxStalledCount: 1 });
+    await new Promise((r) => setTimeout(r, 1500)); // the workers are idle and blocked
+    const started = Date.now();
+    const job = await emails.sendPasswordResetOtp("fast@example.com", "246810");
+    await waitFor(async () => (await emailQueue.getState(job.id!)) === "completed");
+    expect(Date.now() - started).toBeLessThan(1500);
+    expect(mailer.sends).toBe(1);
+  });
+
   it("a job that fails twice then succeeds is sent exactly once and completes", async () => {
     mailer.failNext = 2;
     const job = await emails.sendPasswordResetOtp("retry@example.com", "123456");

@@ -6,9 +6,26 @@ Measured on 22 Nov 2026 against the **local Docker Redis only** (an isolated dat
 
 An idle backend (no traffic at all) sends about **80 Redis commands a minute**, roughly **115,000 a day and 3.5 million in 30 days**. A normal request adds **0 to 3**. The cost comes from background job polling, not from requests.
 
+## 1a. Redis mode switch and the polling fix (24 Nov 2026)
+
+Two changes followed this measurement (owner request):
+
+1. **Redis can be switched off at start.** `REDIS_MODE=off` (or the super-admin switch `infrastructure.redis`, applied at the next restart) makes the backend open no connection to Redis and send **0 commands**: jobs and sign-in counters use Postgres, realtime runs in-process. See `docs/ops/background-jobs.md` ("Redis mode") and `docs/ops/environments.md`. A test boots the app with `REDIS_URL` on a closed port and asserts a local Redis sees no new connection and no command.
+2. **ON-mode polling fix.** All five workers now use `drainDelay` 60 s (BullMQ default 5 s) and `stalledInterval` 120 s (was 30 s). A new job still wakes a blocked worker at once; a test asserts a job added to an idle worker finishes in under 1.5 s.
+
+Measured with the method in section 6 (isolated Redis database 11, empty working directory, e2e lock held, `monitor` for 62 s after 25 s of warm-up, `lua`-internal calls excluded), five workers (email, fanout, data-rights, resume-parse, assessments):
+
+| | Commands per minute (idle) | By command | Per day | Per 30 days |
+| --- | --- | --- | --- | --- |
+| Before (drainDelay 5 s, stalledInterval 30 s) | **94** | 52 `EVALSHA`, 42 `BZPOPMIN` | about 135,000 | about 4.1 million |
+| After (drainDelay 60 s, stalledInterval 120 s) | **40** | 20 `EVALSHA`, 20 `BZPOPMIN` | about 58,000 | about 1.7 million |
+| Redis mode off | **0** | none | 0 | 0 |
+
+The fix gives about 2.3 times fewer idle commands, less than the 5 to 8 times estimated in section 5: BullMQ still wakes each worker a few times a minute whatever `drainDelay` says. The "before" figure is the same build with the two old settings put back, not an older commit. The remaining 40 a minute is what only Redis mode off removes. In Redis mode off the idle cost moves to the database: about 3 indexed claim queries a minute per queue (15 to 30 s polling, a few of them skipped when a known job is due sooner) and one stalled check per queue every 2 minutes (counted from the code, not measured).
+
 ## 2. Idle cost: BullMQ
 
-Four queues each run a worker that waits on Redis (`BZPOPMIN`) and checks for stalled jobs (`EVALSHA`):
+Five queues each run (the table lists the four measured on 22 Nov; the assessments queue adds about 14 a minute) a worker that waits on Redis (`BZPOPMIN`) and checks for stalled jobs (`EVALSHA`):
 
 | Queue | Worker | Idle commands per minute (measured) |
 | --- | --- | --- |
@@ -53,11 +70,12 @@ To find out which: run `CLIENT LIST` against the hosted Redis and compare the cl
 
 | Option | Expected effect | Cost |
 | --- | --- | --- |
-| Long `drainDelay` (for example 60 s instead of 5 s) and a longer `stalledInterval` on the four workers. A new job still wakes a blocked worker at once, so delivery speed is unchanged | Estimated 5 to 8 times fewer idle commands; to be measured after the change | Small change in `queue-config.ts` and the processors |
+| Long `drainDelay` (60 s instead of 5 s) and a longer `stalledInterval` on the five workers. A new job still wakes a blocked worker at once, so delivery speed is unchanged | **Applied 24 Nov 2026**: measured 94 to 40 commands a minute (section 1a) | `queue-config.ts` |
+| Redis mode off (`REDIS_MODE=off`) | **Applied 24 Nov 2026**: 0 commands | Realtime only inside one instance; see background-jobs.md |
 | Run workers only in one process or one instance | Divides idle cost by the instance count | Deployment setting |
 | Use a Redis with no per-command billing (for example Render's own Redis in the same region, or a fixed-price plan) | Removes the per-command bill and a round trip to another region | Hosting change (DEC-023 needs an owner decision) |
 | Remove the keep-warm ping | Lets the free Render instance sleep when idle (idle cost falls to zero while asleep) | First request after sleep takes 30 to 60 s |
 
 ## 6. How to repeat the measurement
 
-Start the backend from an empty working directory so no `.env` is loaded, with explicit environment variables: local `DATABASE_URL` and `REDIS_URL` (use a spare database number such as `/9`), dummy secrets of the required length, `PLATFORM_MODE=docker`. Hold `flock /tmp/packetpulse-e2e.lock` so no test shares the Redis. Run `docker exec packetpulse-dev-redis-1 redis-cli monitor` for 60 seconds and count lines for that database number, ignoring the ones whose origin is `lua`.
+Start the backend from an empty working directory so no `.env` is loaded, with explicit environment variables: local `DATABASE_URL` and `REDIS_URL` (use a spare database number, and check `CLIENT LIST` first: another session may already use it, which doubled the first attempt at the "after" figure. This measurement used `/11`), dummy secrets of the required length, `PLATFORM_MODE=docker`. Hold `flock /tmp/packetpulse-e2e.lock` so no test shares the Redis. Run `docker exec packetpulse-dev-redis-1 redis-cli monitor` for 60 seconds and count lines for that database number, ignoring the ones whose origin is `lua`.
