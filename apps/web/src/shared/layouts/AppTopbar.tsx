@@ -79,7 +79,8 @@ export function AppTopbar() {
             onClick={() => setMenuOpen((o) => !o)}
             aria-haspopup="menu"
             aria-expanded={menuOpen}
-            aria-label={t("header.account")}
+            // The accessible name must start with the visible name (WCAG 2.5.3, axe label-content-name-mismatch).
+            aria-label={auth?.firstName ? `${auth?.firstName}, ${t("header.account")}` : t("header.account")}
             className="flex min-h-11 items-center gap-2 text-sm text-foreground hover:text-primary-text"
           >
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">

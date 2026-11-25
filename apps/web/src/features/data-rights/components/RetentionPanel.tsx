@@ -1,5 +1,6 @@
 import { RETENTION_RULES } from "@packetpulse/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/primitives/Card";
+import { ScrollRegion } from "@/shared/ui/primitives/ScrollRegion";
 import { periodText } from "../lib/data-rights-logic";
 
 // "The page lists what is kept for legal reasons and for how long" (SCR-038). Read from the same
@@ -12,7 +13,7 @@ export function RetentionPanel() {
         <CardDescription>Data is removed automatically when its time is up. The audit log is never edited.</CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="overflow-x-auto">
+        <ScrollRegion label="Retention periods by kind of data">
           <table className="w-full min-w-[28rem] text-left text-sm">
             <caption className="sr-only">Retention periods by kind of data</caption>
             <thead>
@@ -30,7 +31,7 @@ export function RetentionPanel() {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       </CardContent>
     </Card>
   );
