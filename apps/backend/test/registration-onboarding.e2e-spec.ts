@@ -3,10 +3,9 @@ import { Test } from "@nestjs/testing";
 import cookieParser from "cookie-parser";
 import { createHash } from "node:crypto";
 import request from "supertest";
-import type Redis from "ioredis";
 import { AppModule } from "../src/app.module";
 import { PrismaService } from "../src/prisma/prisma.service";
-import { REDIS_CLIENT } from "../src/common/redis/redis.constants";
+import { counterStore } from "./helpers/counter-store";
 import { EmailQueueService } from "../src/modules/notifications";
 import { EmailCodeService } from "../src/modules/identity/application/services/email-code.service";
 import { EmailVerificationService } from "../src/modules/identity/application/services/email-verification.service";
@@ -31,7 +30,7 @@ const hashEmail = (email: string) => createHash("sha256").update(email.trim().to
 interface Ctx {
   app: INestApplication;
   prisma: PrismaService;
-  redis: Redis;
+  redis: ReturnType<typeof counterStore>;
   flags: FeatureFlagsService;
   codes: string[];
   links: string[];
@@ -48,7 +47,7 @@ async function boot(): Promise<Ctx> {
   const ctx = {
     app,
     prisma: app.get(PrismaService),
-    redis: app.get<Redis>(REDIS_CLIENT),
+    redis: counterStore(app),
     flags: app.get(FeatureFlagsService),
     codes: [] as string[],
     links: [] as string[],
@@ -275,7 +274,7 @@ describe("Email code: lockout, single use and resend limits (service level)", ()
   });
 
   it("the hourly cap stops a flood to one address", async () => {
-    await ctx.redis.set(`emailcode:sends:${hashEmail(emailOf("11"))}`, "5", "EX", 3600);
+    await ctx.redis.set(`emailcode:sends:${hashEmail(emailOf("11"))}`, 5, 3600);
     await expect(codes.assertCanSend(emailOf("11"))).rejects.toMatchObject({ status: 429 });
   });
 });

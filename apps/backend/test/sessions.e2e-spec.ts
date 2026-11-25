@@ -2,12 +2,11 @@ import { HttpException, INestApplication, UnauthorizedException } from "@nestjs/
 import { Test } from "@nestjs/testing";
 import * as bcrypt from "bcrypt";
 import cookieParser from "cookie-parser";
-import Redis from "ioredis";
 import { AppModule } from "../src/app.module";
 import { PrismaService } from "../src/prisma/prisma.service";
 import { AuthService } from "../src/modules/identity/application/services/auth.service";
 import { TokenService } from "../src/modules/identity/application/services/token.service";
-import { REDIS_CLIENT } from "../src/common/redis/redis.constants";
+import { counterStore } from "./helpers/counter-store";
 
 // TEST-007 (session limits, SEC-05) and TEST-013 (per-account login lockout, TASK-013).
 // Refresh-token rows are made through TokenService and back-dated with Prisma, so no test waits.
@@ -16,7 +15,7 @@ describe("Sessions and login lockout (e2e)", () => {
   let prisma: PrismaService;
   let tokens: TokenService;
   let auth: AuthService;
-  let redis: Redis;
+  let redis: ReturnType<typeof counterStore>;
 
   const PASSWORD = "Passw0rd!2345";
   const EMAILS = {
@@ -30,7 +29,7 @@ describe("Sessions and login lockout (e2e)", () => {
   const ago = (ms: number) => new Date(Date.now() - ms);
 
   async function clearLoginCounters() {
-    const keys = await redis.keys("login:fail:*");
+    const keys = await redis.keys("login:fail:");
     if (keys.length > 0) await redis.del(...keys);
   }
 
@@ -66,7 +65,7 @@ describe("Sessions and login lockout (e2e)", () => {
     prisma = app.get(PrismaService);
     tokens = app.get(TokenService);
     auth = app.get(AuthService);
-    redis = app.get<Redis>(REDIS_CLIENT);
+    redis = counterStore(app);
     await cleanup();
   });
 
@@ -181,10 +180,10 @@ describe("Sessions and login lockout (e2e)", () => {
       expect(await statusOf(attempt(EMAILS.lock, PASSWORD))).toBe(200);
     });
 
-    it("the lock ends when its Redis window ends", async () => {
+    it("the lock ends when its counter window ends", async () => {
       for (let i = 0; i < 5; i++) await statusOf(attempt(EMAILS.lock, "wrong-password"));
       expect(await statusOf(attempt(EMAILS.lock, PASSWORD))).toBe(429);
-      const [key] = await redis.keys("login:fail:*");
+      const [key] = await redis.keys("login:fail:");
       expect(await redis.ttl(key)).toBeGreaterThan(0);
       expect(await redis.ttl(key)).toBeLessThanOrEqual(15 * 60);
       await redis.del(key);
