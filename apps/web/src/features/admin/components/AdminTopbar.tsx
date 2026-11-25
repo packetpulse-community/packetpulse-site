@@ -60,14 +60,14 @@ export function AdminTopbar({ user, onMenuClick }: AdminTopbarProps) {
             onClick={() => setMenuOpen((o) => !o)}
             aria-haspopup="menu"
             aria-expanded={menuOpen}
-            // The accessible name must start with the visible name (WCAG 2.5.3, axe label-content-name-mismatch).
-            aria-label={user.firstName ? `${user.firstName}, ${t("header.account")}` : t("header.account")}
             className="flex min-h-11 items-center gap-2 text-sm text-foreground hover:text-primary-text"
           >
             <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
               {initials || "A"}
             </span>
             <span className="hidden md:block">{user.firstName}</span>
+            {/* Name from content, so it always contains the visible first name (WCAG 2.5.3). */}
+            <span className="sr-only">{t("header.account")}</span>
             <ChevronDown className={cn("h-4 w-4 transition-transform", menuOpen && "rotate-180")} />
           </button>
 
