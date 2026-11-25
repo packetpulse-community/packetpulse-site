@@ -41,13 +41,13 @@ async function show(code: "en" | "hi", ui: React.ReactElement) {
 
 const item = (over = {}) => ({
   purpose: "privacy_policy", label: "Privacy Policy", description: "How we use your data.", required: true, withdrawable: false, status: "granted", outdated: false, needsAction: false,
-  acceptedVersion: "1.0", changedAt: "2026-11-01T10:00:00Z", policy: { version: "1.0", summary: "We keep your data safe.", documentPath: "/privacy" }, ...over,
+  acceptedVersion: 1, changedAt: "2026-11-01T10:00:00Z", policy: { version: 1, summary: "We keep your data safe.", documentPath: "/privacy" }, ...over,
 });
 
 describe.each(["en", "hi"] as const)("consent centre (%s)", (code) => {
   it("lists consents with the status in words, history with dates, and passes axe", async () => {
     api.myConsents.mockResolvedValue({ items: [item(), item({ purpose: "marketing", label: "News", withdrawable: true, status: "not_given", changedAt: null, acceptedVersion: null })], needsAction: false,
-      history: [{ id: "h1", label: "Privacy Policy", action: "granted", policyVersion: "1.0", source: "registration", createdAt: "2026-11-01T10:00:00Z" }] });
+      history: [{ id: "h1", label: "Privacy Policy", action: "granted", policyVersion: 1, source: "registration", createdAt: "2026-11-01T10:00:00Z" }] });
     await show(code, <ConsentCentre />);
     expect(document.querySelectorAll("time")).toHaveLength(2); // one history entry in the mobile list and one in the table
     expect(document.body.textContent).toContain("2026");
@@ -85,8 +85,8 @@ describe.each(["en", "hi"] as const)("profile visibility (%s)", (code) => {
 describe("consent history sentences", () => {
   it("are built from messages, so Hindi is not English", async () => {
     const hi = createTranslator("hi", await LOCALES.hi.load());
-    expect(historyText({ action: "granted", policyVersion: "2.0", source: "registration" })).toBe("Accepted version 2.0 at sign-up");
-    expect(historyText({ action: "granted", policyVersion: "2.0", source: "registration" }, hi)).not.toMatch(/Accepted/);
+    expect(historyText({ action: "granted", policyVersion: 2, source: "registration" })).toBe("Accepted version 2 at sign-up");
+    expect(historyText({ action: "granted", policyVersion: 2, source: "registration" }, hi)).not.toMatch(/Accepted/);
     expect(statusText({ status: "not_given", outdated: false, acceptedVersion: null, changedAt: null } as never)).toBe("Not given yet");
   });
 });
