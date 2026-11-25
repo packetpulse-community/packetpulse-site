@@ -74,11 +74,13 @@ export default async function RecordingsPage({ searchParams }: { searchParams: P
         </>
       )}
 
+      {!(result !== null && result.data.length === 0 && !catalog.filtered) && (
       <CalloutBox headingLevel="h2" title={t("recordings.host.title")} description={t("recordings.host.body")}>
-        <Link href="/contact" className={buttonVariants({ variant: "outline" })}>
-          {t("recordings.host.action")}
-        </Link>
-      </CalloutBox>
+          <Link href="/contact" className={buttonVariants({ variant: "outline" })}>
+            {t("recordings.host.action")}
+          </Link>
+        </CalloutBox>
+      )}
     </div>
   );
 }

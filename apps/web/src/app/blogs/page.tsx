@@ -82,11 +82,13 @@ export default async function BlogsPage({ searchParams }: { searchParams: Promis
         </>
       )}
 
+      {!(result !== null && result.data.length === 0 && !catalog.filtered) && (
       <CalloutBox headingLevel="h2" title={t("blogs.share.title")} description={t("blogs.share.body")}>
-        <Link href="/contact" className={buttonVariants({ variant: "outline" })}>
-          {t("blogs.share.action")}
-        </Link>
-      </CalloutBox>
+          <Link href="/contact" className={buttonVariants({ variant: "outline" })}>
+            {t("blogs.share.action")}
+          </Link>
+        </CalloutBox>
+      )}
     </div>
   );
 }

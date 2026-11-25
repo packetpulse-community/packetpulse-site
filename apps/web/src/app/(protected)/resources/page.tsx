@@ -80,11 +80,13 @@ export default async function ResourcesPage({ searchParams }: { searchParams: Pr
         </>
       )}
 
+      {!(result !== null && result.data.length === 0 && !catalog.filtered) && (
       <CalloutBox headingLevel="h2" title={t("resources.share.title")} description={t("resources.share.body")}>
-        <Link href="/contact" className={buttonVariants({ variant: "outline" })}>
-          {t("resources.share.action")}
-        </Link>
-      </CalloutBox>
+          <Link href="/contact" className={buttonVariants({ variant: "outline" })}>
+            {t("resources.share.action")}
+          </Link>
+        </CalloutBox>
+      )}
     </div>
   );
 }

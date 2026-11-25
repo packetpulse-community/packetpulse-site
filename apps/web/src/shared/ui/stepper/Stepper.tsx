@@ -35,7 +35,13 @@ export function Stepper({ steps, current, onStepSelect, className }: StepperProp
       <p className="mb-2 text-small text-text-secondary tabular-nums">
         {t("ui.stepper.stepOf", { current: Math.min(current + 1, steps.length), total: steps.length })}: <span className="font-medium text-text">{steps[current]?.label}</span>
       </p>
-      <ol className="flex flex-wrap gap-x-2 gap-y-2 sm:flex-nowrap">
+      {/* Phones: a progress bar and the line above; the full step list stays in the page for assistive technology. */}
+      <div aria-hidden="true" className="mb-2 flex gap-1 sm:hidden">
+        {steps.map((step, i) => (
+          <span key={step.id} className={cn("h-1.5 flex-1 rounded-grove-pill", i <= current ? "module-progress" : "bg-grove-subtle")} />
+        ))}
+      </div>
+      <ol className="flex flex-wrap gap-x-2 gap-y-2 max-sm:sr-only lg:flex-nowrap">
         {steps.map((step, i) => {
           const done = i < current;
           const active = i === current;
